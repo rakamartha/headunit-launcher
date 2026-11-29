@@ -30,6 +30,7 @@ function createPage() {
     const bridge = {
         readGpsCheckpoint: () => checkpoint,
         readGpsBatch: () => JSON.stringify(queue.slice(0, 120)),
+        readLatestGpsFix: () => queue.length ? JSON.stringify(queue[queue.length - 1]) : '',
         commitGpsBatch: (through, snapshot) => {
             if (commitFails) return false;
             checkpoint = snapshot;
@@ -61,6 +62,7 @@ function createPage() {
     ` + gps + '\nrestoreNativeGpsSession();', context);
     return {
         run: code => vm.runInContext(code, context),
+        elements,
         stats: () => vm.runInContext(`({km:sessionDistKm,seconds:sessionSeconds,odo:odometerKm,total:totalMonthlyKm,
             start:sessionStartClock,end:lastMovingTimestamp,route:currentSessionRouteEncoded(),
             trips:tripHistoryArr.length,service:serviceComponents[0].remainingKm,ready:gpsJournalReady})`, context)
@@ -109,3 +111,32 @@ assert.equal(page.stats().trips, oldTrips + 1, '5-minute rule and new boot reset
 assert.equal(page.stats().start, '12.10');
 assert.equal(queue.length, 0);
 console.log('GPS journal OK: hidden-camera replay, real times, route, restart, atomic ACK failure, odometer/service dedup, stops, reboot.');
+
+// Android Auto: newest location renders first; historical points are accounting only.
+checkpoint = ''; queue = []; id = 0;
+virtualNow = tripStart + 600000;
+addFixes(300, tripStart, 100000, -6.2);
+page = createPage();
+page.run(`
+    var pans = [], markers = [], routeRenders = [];
+    mapInstance = { panTo: point => pans.push(point) };
+    carMarker = { setLatLng: point => markers.push(point) };
+    routePolyline = { setLatLngs: points => routeRenders.push(JSON.stringify(points)) };
+    drainNativeGpsJournal();
+`);
+assert.equal(page.run('markers.length'), 1);
+assert(Math.abs(page.run('markers[0][0]') - (-6.2 + 299 * 0.00018)) < 1e-9, 'map jumps directly to newest fix, not first journal batch');
+assert.equal(page.run('routeRenders.length'), 0, 'old route is not animated during catch-up');
+assert.equal(page.elements.get('session-dist')?.innerText || '', '', 'do not animate partial distance counters');
+assert.equal(+page.elements.get('speed-value').innerText, 36, 'live speed while old fixes are processed');
+page.run('drainNativeGpsJournal();drainNativeGpsJournal();saveNativeGpsCheckpoint(true);');
+assert.equal(page.run('markers.length'), 1, 'old fixes do not move marker back');
+assert.equal(page.run('pans.length'), 1);
+assert.equal(page.run('routeRenders.length'), 1, 'route rendered once after full catch-up');
+assert.equal(page.stats().seconds, 598);
+assert(page.stats().total > 5.9 && page.stats().total < 6.1, 'all 300 fixes still count');
+assert.equal(queue.length, 0);
+virtualNow += 20000;
+page.run('drainNativeGpsJournal()');
+assert.equal(+page.elements.get('speed-value').innerText, 0, 'cached stale live fix must not show moving speed');
+console.log('GPS display OK: latest-first position/speed, no historical pan or partial totals, single route render, full distance, stale fix.');

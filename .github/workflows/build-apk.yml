@@ -41,6 +41,7 @@ jobs:
           node tools/test-route-backlog.js
           node tools/test-map-recovery.js
           node tools/test-brightness.js
+          node tools/test-app-long-press.js
 
       - name: Setup JDK 17
         uses: actions/setup-java@v4

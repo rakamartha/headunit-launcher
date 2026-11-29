@@ -1228,6 +1228,8 @@
     let gpsJournalLastId = 0;
     let gpsJournalBoot = null;
     let gpsJournalLastWall = 0;
+    let gpsLatestDisplayFix = null;
+    let gpsDisplayedMapSignature = '';
     let gpsCheckpointLastSavedAt = 0;
     try {
         if (window.AndroidBridge && window.AndroidBridge.readGpsCheckpoint) {
@@ -1536,7 +1538,8 @@
 
     function centerMapOnCar() {
         if (mapInstance) {
-            mapInstance.setView([currentLat, currentLng], 17, { animate: true });
+            const fix = gpsLatestDisplayFix;
+            mapInstance.setView(fix ? [fix.lat, fix.lng] : [currentLat, currentLng], 17, { animate: false });
         }
         showToast('Peta dipusatkan ke posisi GPS saat ini');
     }
@@ -1724,10 +1727,12 @@
         lastDistanceAccuracyMeters = null;
         lastMovingTimestamp = null;
         routeSegments = [];
-        if (routePolyline) routePolyline.setLatLngs(routeSegments);
-        document.getElementById('session-dist').innerText = '0.0 km';
-        document.getElementById('session-time').innerText = '00:00';
-        document.getElementById('session-max').innerText = '0 km/j';
+        if (routePolyline && !gpsJournalDraining) routePolyline.setLatLngs(routeSegments);
+        if (!gpsJournalDraining) {
+            document.getElementById('session-dist').innerText = '0.0 km';
+            document.getElementById('session-time').innerText = '00:00';
+            document.getElementById('session-max').innerText = '0 km/j';
+        }
     }
 
     function upsertCurrentSessionToHistory(force, publishRoute) {
@@ -1809,12 +1814,15 @@
     const SERVICE_AUTO_PUBLISH_MIN_KM = 10;
     const seenSyncNonces = new Set();
     const publishedRouteSignatures = new Map();
+    const routeSentAt = new Map();
+    const routeAcknowledged = new Map();
+    const routeAttemptedAt = new Map();
     let routePublishInFlight = false;
 
     // Riwayat lokal menjadi outbox tahan restart. Maksimal 3 rute per batch;
     // kirim ulang setelah membuka aplikasi agar HP dapat mengejar riwayat.
     async function flushTripRouteBacklog(includeCurrent) {
-        if (routePublishInFlight) return;
+        if (routePublishInFlight || !syncSession || !navigator.onLine || typeof PDTransport === 'undefined' || !PDTransport.ready() || syncQuotaBlockedUntil > Date.now()) return;
         routePublishInFlight = true;
         try {
             let sent = 0;
@@ -1823,7 +1831,11 @@
                 if (trip.tripId === currentSessionId && includeCurrent !== true) continue;
                 if (!trip.route) continue;
                 const signature = JSON.stringify(trip.route);
-                if (publishedRouteSignatures.get(trip.tripId) === signature) continue;
+                if (routeAcknowledged.get(trip.tripId) === signature) continue;
+                if (publishedRouteSignatures.get(trip.tripId) === signature && Date.now() - (routeSentAt.get(trip.tripId) || 0) < AUTO_STATE_PUSH_INTERVAL_MS) continue;
+                const attempt = routeAttemptedAt.get(trip.tripId);
+                if (attempt && attempt.signature === signature && Date.now() - attempt.at < AUTO_STATE_PUSH_INTERVAL_MS) continue;
+                routeAttemptedAt.set(trip.tripId, { signature, at: Date.now() });
                 await publishTripRoute(trip);
                 if (++sent >= 3) break;
             }
@@ -1846,7 +1858,6 @@
         if (!syncSession || !navigator.onLine) return;
         if (typeof PDTransport === 'undefined' || !PDTransport.ready()) return;
         if (syncQuotaBlockedUntil > Date.now()) return;
-        if (publishedRouteSignatures.get(trip.tripId) === routeSignature) return true;
         try {
             const sealed = await PDSync.seal(syncSession, 'route', {
                 tripId: trip.tripId,
@@ -1857,6 +1868,7 @@
             if (sealed.length > PDTransport.maxPayloadBytes()) return;
             await postSyncMessage(syncSession.stateTopic, sealed);
             publishedRouteSignatures.set(trip.tripId, routeSignature);
+            routeSentAt.set(trip.tripId, Date.now());
             return true;
         } catch (e) {
             if (e && e.status === 429) markSyncQuotaExhausted(e);
@@ -2141,6 +2153,22 @@
     function handleServiceEnvelope(env) {
         if (!env || !env.payload || rememberNonce(env.nonce)) return;
         const payload = env.payload;
+        if (payload.kind === 'route_ack' && typeof payload.tripId === 'string' && typeof payload.signature === 'string') {
+            const trip = tripHistoryArr.find(t => t.tripId === payload.tripId);
+            if (trip && JSON.stringify(trip.route) === payload.signature) routeAcknowledged.set(trip.tripId, payload.signature);
+            return;
+        }
+        if (payload.kind === 'route_request' && Array.isArray(payload.tripIds)) {
+            for (const id of payload.tripIds.slice(0, 12)) {
+                if (typeof id !== 'string') continue;
+                routeAcknowledged.delete(id);
+                publishedRouteSignatures.delete(id);
+                routeSentAt.delete(id);
+                routeAttemptedAt.delete(id);
+            }
+            flushTripRouteBacklog(true);
+            return;
+        }
         if (payload.part && payload.total > 1) {
             const snapshotKey = payload.snapshotId || payload.updatedAt;
             if (!serviceChunkState || serviceChunkState.snapshotKey !== snapshotKey) {
@@ -2276,6 +2304,7 @@
     const MIN_DISTANCE_DELTA_KM = 0.008;
 
     function setGpsBadge(text, color) {
+        if (gpsJournalDraining) return;
         const badge = document.getElementById('gps-badge');
         if (!badge) return;
         badge.innerText = text;
@@ -2312,7 +2341,7 @@
                 routeSegments.shift();
             }
         }
-        if (routePolyline) routePolyline.setLatLngs(routeSegments);
+        if (routePolyline && !gpsJournalDraining) routePolyline.setLatLngs(routeSegments);
     }
 
     let lastRawSpeedKmh = 0;
@@ -2327,8 +2356,15 @@
             totalMaxSpeedKmh = calibrated;
             writeStorageThrottled('gc_max_speed_kmh_v1', String(totalMaxSpeedKmh));
         }
+        if (!gpsJournalDraining) {
+            renderSpeedValue(calibrated);
+            document.getElementById('session-max').innerText = sessionMaxSpeed + ' km/j';
+        }
+    }
+
+    // Render murni: menampilkan fix terbaru tidak boleh mendahului hitungan trip.
+    function renderSpeedValue(calibrated) {
         document.getElementById('speed-value').innerText = calibrated;
-        document.getElementById('session-max').innerText = sessionMaxSpeed + ' km/j';
         const ratio = Math.min(1, calibrated / 180);
         const dashOffset = calibrated === 0 ? 277 : Math.max(0, 283 - (283 * ratio));
         document.getElementById('speed-arc').style.strokeDashoffset = dashOffset;
@@ -2360,16 +2396,9 @@
         if (canShowOnMap) {
             currentLat = lat;
             currentLng = lng;
-            const coordText = document.getElementById('map-coord-text');
-            if (coordText) coordText.innerText = 'GPS Aktif: ' + lat.toFixed(5) + ', ' + lng.toFixed(5);
-            if (mapInstance && carMarker) {
-                carMarker.setLatLng([lat, lng]);
-                const arrowEl = document.getElementById('car-arrow');
-                if (arrowEl && bearing) arrowEl.style.transform = 'rotate(' + bearing + 'deg)';
-                if (!hasFirstGpsFix || reportedSpeed >= 1) {
-                    mapInstance.panTo([lat, lng], { animate: false });
-                    hasFirstGpsFix = true;
-                }
+            if (!gpsJournalDraining) {
+                renderGpsMapFix({ lat, lng, bearing, speed: reportedSpeed,
+                    wall: Number.isFinite(recordedAt) ? recordedAt : Date.now(), elapsed: fixElapsedMs });
             }
         }
 
@@ -2469,7 +2498,7 @@
             if (odometerCalibrated) {
                 odometerKm += distanceDeltaKm;
                 writeStorageThrottled('gc_odo_km_v6', odometerKm.toFixed(2));
-                syncOdometerInput();
+                if (!gpsJournalDraining) syncOdometerInput();
             }
             if (sessionDistKm > longestTripKm) {
                 longestTripKm = sessionDistKm;
@@ -2486,8 +2515,10 @@
                 }
             }
             writeStorageThrottled('gc_total_km_v6', totalMonthlyKm.toFixed(2));
-            document.getElementById('session-dist').innerText = sessionDistKm.toFixed(1) + ' km';
-            renderTotalKm();
+            if (!gpsJournalDraining) {
+                document.getElementById('session-dist').innerText = sessionDistKm.toFixed(1) + ' km';
+                renderTotalKm();
+            }
 
             if (startsNewRouteSegment && lastDistanceFixElapsedMs !== null) {
                 if (routeStartAnchor) {
@@ -2511,7 +2542,7 @@
                 writeStorageThrottled('gc_total_sec_v8', String(totalDrivingSeconds));
                 const mins = String(Math.floor(sessionSeconds / 60)).padStart(2, '0');
                 const secs = String(sessionSeconds % 60).padStart(2, '0');
-                document.getElementById('session-time').innerText = mins + ':' + secs;
+                if (!gpsJournalDraining) document.getElementById('session-time').innerText = mins + ':' + secs;
             }
         }
         if (effectiveSpeedKmh >= 2 || acceptedMovement) {
@@ -2599,8 +2630,61 @@
         gpsJournalReady = true;
     }
 
+    function renderGpsMapFix(fix) {
+        gpsLatestDisplayFix = fix;
+        const fresh = Date.now() - fix.wall <= 10000;
+        const text = document.getElementById('map-coord-text');
+        if (text) text.innerText = (fresh ? 'GPS Aktif: ' : 'GPS Terakhir: ') + fix.lat.toFixed(5) + ', ' + fix.lng.toFixed(5);
+        const signature = [fix.boot, fix.elapsed, fix.lat, fix.lng].join(':');
+        if (signature === gpsDisplayedMapSignature) return;
+        gpsDisplayedMapSignature = signature;
+        if (mapInstance && carMarker) {
+            carMarker.setLatLng([fix.lat, fix.lng]);
+            const arrow = document.getElementById('car-arrow');
+            if (arrow && Number.isFinite(fix.bearing)) arrow.style.transform = 'rotate(' + fix.bearing + 'deg)';
+            if (!hasFirstGpsFix || fix.speed >= 1) {
+                mapInstance.panTo([fix.lat, fix.lng], { animate: false });
+                hasFirstGpsFix = true;
+            }
+        }
+    }
+
+    function refreshLatestGpsDisplay() {
+        try {
+            if (window.AndroidBridge && window.AndroidBridge.readLatestGpsFix) {
+                const raw = window.AndroidBridge.readLatestGpsFix();
+                if (raw) {
+                    const fix = JSON.parse(raw);
+                    if (Number.isFinite(fix.lat) && Number.isFinite(fix.lng) && Math.abs(fix.lat) <= 90 && Math.abs(fix.lng) <= 180 &&
+                        Number.isFinite(fix.wall) && fix.wall <= Date.now() + 1000 && fix.accuracy <= MAX_MAP_ACCURACY_METERS) {
+                        gpsLatestDisplayFix = fix;
+                    }
+                }
+            }
+        } catch (error) { console.warn('GPS live gagal dibaca', error); }
+        const fix = gpsLatestDisplayFix;
+        if (!fix) return;
+        renderGpsMapFix(fix);
+        const fresh = Date.now() - fix.wall <= 10000;
+        const accurate = fix.accuracy === undefined || fix.accuracy <= MAX_GPS_ACCURACY_METERS;
+        const speed = fresh && accurate && fix.hasSpeed && Number.isFinite(fix.speed) && fix.speed >= 0 && fix.speed <= MAX_PLAUSIBLE_SPEED_KMH ? fix.speed : 0;
+        renderSpeedValue(speed > 0 ? Math.min(MAX_PLAUSIBLE_SPEED_KMH, Math.max(0, Math.round(speed + gpsOffset))) : 0);
+        setGpsBadge(fresh && accurate ? 'GPS REAL-TIME' : 'GPS TERTAHAN', fresh && accurate ? 'green' : 'yellow');
+    }
+
+    function renderGpsSessionTotals() {
+        document.getElementById('session-dist').innerText = sessionDistKm.toFixed(1) + ' km';
+        document.getElementById('session-time').innerText = String(Math.floor(sessionSeconds / 60)).padStart(2, '0') + ':' + String(sessionSeconds % 60).padStart(2, '0');
+        document.getElementById('session-max').innerText = sessionMaxSpeed + ' km/j';
+        syncOdometerInput();
+        renderTotalKm();
+        if (routePolyline) routePolyline.setLatLngs(routeSegments);
+    }
+
     function drainNativeGpsJournal() {
         if (!gpsJournalReady || gpsJournalDraining) return;
+        // Posisi live independen dari urutan penghitungan journal lama.
+        refreshLatestGpsDisplay();
         let fixes;
         try { fixes = JSON.parse(window.AndroidBridge.readGpsBatch()); }
         catch (error) { console.warn('GPS journal gagal dibaca', error); return; }
@@ -2630,6 +2714,8 @@
             saveNativeGpsCheckpoint(fixes.length === 120);
             // Proses backlog bertahap, beri browser kesempatan menggambar UI.
             if (fixes.length === 120 && gpsJournalReady) { setTimeout(drainNativeGpsJournal, 50); return; }
+            renderGpsSessionTotals();
+            refreshLatestGpsDisplay();
             queueAutoSyncPayload(false);
         }
         if (Date.now() - gpsJournalLastWall > 5000) window.onNativeGpsStale();
@@ -3314,6 +3400,7 @@
         activeCategory = cat;
         renderCategories();
         const grid = document.getElementById('apps-grid');
+        bindAppDrawerGestures(grid);
         const filtered = cat === 'Semua' ? installedAppsList : installedAppsList.filter(a => a.cat === cat);
 
         if (filtered.length === 0) {
@@ -3322,17 +3409,98 @@
         }
 
         grid.innerHTML = filtered.map(a => {
-            const safeName = String(a.name).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
             const displayName = escapeHtml(a.name);
             const iconHtml = appIconInnerHtml(a, 'width:64px; height:64px; border-radius:16px; object-fit:contain; filter:drop-shadow(0 6px 14px rgba(0,0,0,0.5));', 'width:64px; height:64px; border-radius:16px; background:linear-gradient(135deg, var(--btn-primary), var(--accent-main)); display:flex; align-items:center; justify-content:center; font-size:24px; font-weight:900; color:#fff;');
             return `
-                <button onclick="openApp('${a.pkg}', '${safeName}')" style="background:none; border:none; display:flex; flex-direction:column; align-items:center; gap:6px; color:#fff; width:100%; overflow:hidden;">
+                <button data-app-pkg="${escapeHtml(a.pkg)}" data-app-label="${displayName}" title="Tekan lama untuk Uninstall / Info aplikasi" style="background:none; border:none; display:flex; flex-direction:column; align-items:center; gap:6px; color:#fff; width:100%; overflow:hidden; -webkit-touch-callout:none;">
                     ${iconHtml}
                     <span style="font-size:11px; font-weight:700; color:var(--text-muted); max-width:110px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${displayName}</span>
                 </button>
             `;
         }).join('');
         queueAppIconHydration(grid);
+    }
+
+    function bindAppDrawerGestures(grid) {
+        if (!grid || grid.dataset.appGesturesBound) return;
+        grid.dataset.appGesturesBound = '1';
+        let hold = null;
+        let suppressedButton = null;
+        let ignoreMouseUntil = 0;
+        const buttonFor = event => {
+            const button = event.target.closest('[data-app-pkg]');
+            return button && grid.contains(button) ? button : null;
+        };
+        const cancelHold = () => {
+            if (hold) clearTimeout(hold.timer);
+            hold = null;
+        };
+        const showMenu = button => {
+            suppressedButton = button;
+            if (window.AndroidBridge && window.AndroidBridge.showAppActions) {
+                window.AndroidBridge.showAppActions(button.dataset.appPkg);
+            } else showToast('Uninstall / Info aplikasi tersedia di aplikasi Android');
+        };
+        const start = event => {
+            if (event.type === 'mousedown' && Date.now() < ignoreMouseUntil) return;
+            cancelHold();
+            if (event.button !== undefined && event.button !== 0) return;
+            if (event.isPrimary === false || (event.touches && event.touches.length !== 1)) return;
+            const button = buttonFor(event);
+            if (!button) return;
+            suppressedButton = null;
+            const point = event.touches ? event.touches[0] : event;
+            if (event.touches) ignoreMouseUntil = Date.now() + 1500;
+            hold = { x: point.clientX, y: point.clientY, button, timer: setTimeout(() => {
+                hold = null;
+                if (grid.contains(button)) showMenu(button);
+            }, 600) };
+        };
+        const move = event => {
+            if (!hold) return;
+            const point = event.touches ? event.touches[0] : event;
+            if (!point || Math.hypot(point.clientX - hold.x, point.clientY - hold.y) > 12) {
+                suppressedButton = hold.button;
+                cancelHold();
+            }
+        };
+        if (window.PointerEvent) {
+            grid.addEventListener('pointerdown', start);
+            grid.addEventListener('pointermove', move);
+            window.addEventListener('pointerup', cancelHold);
+            window.addEventListener('pointercancel', cancelHold);
+        } else {
+            grid.addEventListener('touchstart', start, { passive: true });
+            grid.addEventListener('touchmove', move, { passive: true });
+            const touchEnd = () => { ignoreMouseUntil = Date.now() + 1500; cancelHold(); };
+            window.addEventListener('touchend', touchEnd);
+            window.addEventListener('touchcancel', touchEnd);
+            grid.addEventListener('mousedown', start);
+            grid.addEventListener('mousemove', move);
+            window.addEventListener('mouseup', cancelHold);
+        }
+        grid.addEventListener('scroll', () => {
+            if (hold) suppressedButton = hold.button;
+            cancelHold();
+        }, { passive: true });
+        window.addEventListener('blur', cancelHold);
+        grid.addEventListener('contextmenu', event => {
+            const button = buttonFor(event);
+            if (!button) return;
+            event.preventDefault();
+            cancelHold();
+            if (suppressedButton !== button) showMenu(button);
+        });
+        grid.addEventListener('click', event => {
+            const button = buttonFor(event);
+            if (!button) return;
+            cancelHold();
+            if (suppressedButton === button) {
+                event.preventDefault();
+                return;
+            }
+            openApp(button.dataset.appPkg, button.dataset.appLabel);
+        });
     }
 
     function openApp(pkg, label) {

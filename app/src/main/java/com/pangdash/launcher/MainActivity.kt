@@ -144,6 +144,7 @@ class MainActivity : Activity() {
 
     private var lastPushedVolumePercent: Int = -1
     private var lastPushedBrightnessPercent: Int = -1
+    private var refreshAppsOnResume = false
     private val minBrightnessPercent = 20
     private var hasPromptedWriteSettings: Boolean = false
 
@@ -1023,6 +1024,13 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
+        if (refreshAppsOnResume) {
+            refreshAppsOnResume = false
+            cachedAppsJson = null
+            cachedAppsMetaJson = null
+            appIconCache.clear()
+            webView?.evaluateJavascript("if(window.loadRealInstalledApps) window.loadRealInstalledApps(true);", null)
+        }
         hideSystemUI()
         try {
             val canUseLocation = Build.VERSION.SDK_INT < Build.VERSION_CODES.M ||
@@ -1296,6 +1304,9 @@ class MainActivity : Activity() {
 
         @JavascriptInterface
         fun readGpsBatch(): String = try { GpsJournal.get(context).batch() } catch (_: Exception) { "[]" }
+
+        @JavascriptInterface
+        fun readLatestGpsFix(): String = try { GpsJournal.get(context).latestFix() } catch (_: Exception) { "" }
 
         @JavascriptInterface
         fun readGpsCheckpoint(): String = try { GpsJournal.get(context).checkpoint() } catch (_: Exception) { "" }
@@ -2041,6 +2052,41 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun getSystemVolume(): Int {
             return readCurrentSystemVolumePercent()
+        }
+
+        @JavascriptInterface
+        fun showAppActions(packageName: String) {
+            if (!packageName.matches(Regex("^[A-Za-z0-9_]+(\\.[A-Za-z0-9_]+)+$"))) return
+            runOnUiThread {
+                try {
+                    val app = packageManager.getApplicationInfo(packageName, 0)
+                    val label = packageManager.getApplicationLabel(app).toString()
+                    android.app.AlertDialog.Builder(this@MainActivity)
+                        .setTitle(label)
+                        .setItems(arrayOf("Uninstall", "Info aplikasi")) { _, which ->
+                            try {
+                                if (which == 0) {
+                                    val systemApp = app.flags and (android.content.pm.ApplicationInfo.FLAG_SYSTEM or android.content.pm.ApplicationInfo.FLAG_UPDATED_SYSTEM_APP) != 0
+                                    if (packageName == context.packageName || systemApp) {
+                                        Toast.makeText(context, "Aplikasi sistem/launcher tidak dihapus dari menu ini. Gunakan Info aplikasi untuk opsi yang tersedia.", Toast.LENGTH_LONG).show()
+                                    } else {
+                                        refreshAppsOnResume = true
+                                        startActivity(Intent(Intent.ACTION_DELETE, Uri.fromParts("package", packageName, null)))
+                                    }
+                                } else {
+                                    refreshAppsOnResume = true
+                                    startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)))
+                                }
+                            } catch (_: Exception) {
+                                Toast.makeText(context, "Tidak dapat membuka pengaturan aplikasi", Toast.LENGTH_SHORT).show()
+                            }
+                        }
+                        .setNegativeButton("Batal", null)
+                        .show()
+                } catch (_: Exception) {
+                    Toast.makeText(context, "Aplikasi tidak ditemukan. Segarkan daftar aplikasi.", Toast.LENGTH_SHORT).show()
+                }
+            }
         }
 
         @JavascriptInterface

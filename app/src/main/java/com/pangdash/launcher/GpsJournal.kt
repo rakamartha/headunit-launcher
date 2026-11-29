@@ -36,6 +36,11 @@ class GpsJournal private constructor(context: Context) : SQLiteOpenHelper(contex
         "SELECT payload FROM checkpoint WHERE id=1", null
     ).use { if (it.moveToFirst()) it.getString(0) else "" }
 
+    // Untuk tampilan live saja; tidak mengubah urutan/ACK journal akuntansi.
+    @Synchronized fun latestFix(): String = readableDatabase.rawQuery(
+        "SELECT payload FROM fixes ORDER BY id DESC LIMIT 1", null
+    ).use { if (it.moveToFirst()) it.getString(0) else "" }
+
     @Synchronized fun commit(throughId: Long, snapshot: String): Boolean {
         if (throughId < 0 || snapshot.length > 2_000_000) return false
         org.json.JSONObject(snapshot) // Tolak checkpoint yang tidak utuh.

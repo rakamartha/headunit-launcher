@@ -37,6 +37,7 @@ async function run() {
     await vm.runInContext('flushTripRouteBacklog()', context);
     assert.equal(sent.length, 0);
     fail = false;
+    vm.runInContext('routeAttemptedAt.clear()', context);
     await vm.runInContext('flushTripRouteBacklog()', context);
     assert.equal(sent.length, 3, 'bounded batch after network recovers');
     await vm.runInContext('flushTripRouteBacklog()', context);
@@ -51,6 +52,7 @@ async function run() {
     ]);
     assert.equal(sent.length, 8, 'changed route retried without concurrent duplicate batches');
     vm.runInContext('publishedRouteSignatures.clear()', context);
+    vm.runInContext('routeAttemptedAt.clear()', context);
     await vm.runInContext('flushTripRouteBacklog()', context);
     assert.equal(sent.length, 11, 'restart can replay routes from persisted history');
     console.log('Route backlog OK: offline, failure/retry, batch limit, history, dedup, update, restart.');
