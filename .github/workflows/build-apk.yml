@@ -37,6 +37,8 @@ jobs:
       - name: Validasi aset HTML/JS
         run: |
           node tools/validate-assets.js
+          node tools/test-ota.js
+          node tools/test-service-checkpoint.js
           node tools/test-gps-journal.js
           node tools/test-route-backlog.js
           node tools/test-map-recovery.js
@@ -52,13 +54,13 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v3
 
-      # P2-10: lint menjadi gate. abortOnError=true di build.gradle.kts,
-      # sehingga error lint menggagalkan workflow sebelum APK dibangun.
-      - name: Lint Android
+      # P2-10: unit test + lint menjadi gate. abortOnError=true di build.gradle.kts,
+      # sehingga error lint atau unit test menggagalkan workflow sebelum APK dibangun.
+      - name: Unit Test & Lint Android
         run: |
           set -euo pipefail
           chmod +x gradlew
-          ./gradlew :app:lintDebug --console=plain
+          ./gradlew :app:testDebugUnitTest :app:lintDebug --console=plain
 
       - name: Upload laporan lint saat gagal
         if: failure()
@@ -159,13 +161,15 @@ jobs:
         run: |
           set -euo pipefail
           SHA256=$(sha256sum "$APK_PATH" | awk '{print $1}')
+          SHA_FILE="${APK_PATH}.sha256"
+          printf '%s  %s\n' "$SHA256" "$APK_PATH" > "$SHA_FILE"
           NOTES="Rilis resmi PangDash Headunit Launcher v${VER_NAME} (Build ${VER_CODE}). SHA256: ${SHA256}"
 
           if gh release view "$TAG_NAME" >/dev/null 2>&1; then
-            gh release upload "$TAG_NAME" "$APK_PATH" --clobber
+            gh release upload "$TAG_NAME" "$APK_PATH" "$SHA_FILE" --clobber
             gh release edit "$TAG_NAME" --title "PangDash v${VER_NAME}" --notes "$NOTES" --latest
           else
-            gh release create "$TAG_NAME" "$APK_PATH" \
+            gh release create "$TAG_NAME" "$APK_PATH" "$SHA_FILE" \
               --title "PangDash v${VER_NAME}" \
               --notes "$NOTES" \
               --latest

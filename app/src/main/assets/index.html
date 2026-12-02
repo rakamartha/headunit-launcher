@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta http-equiv="Content-Security-Policy" content="frame-src 'none'; child-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
     <title>PangDash - Android Headunit Launcher (1280x720)</title>
     <!-- Aset lokal: UI tetap tampil walau headunit boot tanpa internet -->
     <!-- Tailwind statis: hanya preflight + utilitas yang dipakai (runtime 412 KB dihapus) -->
@@ -347,10 +348,10 @@
                         <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
                     </div>
                     <div>
-                        <div style="font-size:11px; font-weight:900; color:#6ee7b7; letter-spacing:0.12em;">SISTEM MUTAKHIR</div>
-                        <h3 style="font-size:21px; font-weight:900; color:#ffffff; margin:6px 0 4px 0;">Sudah Versi Terbaru</h3>
+                        <div id="ota-latest-eyebrow" style="font-size:11px; font-weight:900; color:#6ee7b7; letter-spacing:0.12em;">SISTEM MUTAKHIR</div>
+                        <h3 id="ota-latest-title" style="font-size:21px; font-weight:900; color:#ffffff; margin:6px 0 4px 0;">Sudah Versi Terbaru</h3>
                         <p id="ota-latest-desc" style="font-size:13px; color:var(--text-muted); margin:0; line-height:1.45;">
-                            PangDash v4.1.0 yang terinstal di headunit Anda saat ini sudah merupakan versi paling baru.
+                            PangDash v1.4 yang terinstal di headunit Anda saat ini sudah merupakan versi paling baru.
                         </p>
                     </div>
                     <button onclick="closeOtaModal()" style="width:100%; margin-top:8px; padding:13px; border-radius:14px; background:var(--squircle-bg); border:1px solid var(--border-subtle); color:#ffffff; font-size:13px; font-weight:900; cursor:pointer;">
@@ -1231,6 +1232,7 @@
     let gpsLatestDisplayFix = null;
     let gpsDisplayedMapSignature = '';
     let gpsCheckpointLastSavedAt = 0;
+    let gpsStaleReported = false;
     try {
         if (window.AndroidBridge && window.AndroidBridge.readGpsCheckpoint) {
             const raw = window.AndroidBridge.readGpsCheckpoint();
@@ -1449,7 +1451,6 @@
         recoverLiveMap();
         flushTripRouteBacklog();
         setTimeout(() => checkAndShowStartupServiceAlert(false), 450);
-        checkAndShowStartupServiceAlert(false);
     };
 
     // 3. PETA INTERAKTIF GPS REAL-TIME (MENGGUNAKAN GOOGLE MAPS TILES BEBAS API KEY + FALLBACK OSM)
@@ -2082,6 +2083,7 @@
         if (servicePublishTimer) clearTimeout(servicePublishTimer);
         servicePublishTimer = setTimeout(function () {
             servicePublishTimer = null;
+            if (typeof saveNativeGpsCheckpoint === 'function') saveNativeGpsCheckpoint(true);
             publishServiceSnapshot(true);
         }, immediate ? 500 : 3000);
     }
@@ -2143,6 +2145,9 @@
         }
         if (!changed) return false;
         saveServiceComponentsToStorage();
+        // Perbarui checkpoint SQLite segera agar edit servis dari PangLink tidak
+        // ter-rollback oleh checkpoint lama ketika headunit restart.
+        if (typeof saveNativeGpsCheckpoint === 'function') saveNativeGpsCheckpoint(true);
         renderServiceDashboard();
         if (selectedServiceCompId && typeof refreshServiceDetailUI === 'function') {
             refreshServiceDetailUI();
@@ -2493,7 +2498,7 @@
         if (acceptedMovement) {
             sessionDistKm += distanceDeltaKm;
             totalMonthlyKm += distanceDeltaKm;
-            if (typeof deductServiceComponentsKm === 'function') deductServiceComponentsKm(distanceDeltaKm);
+            if (typeof deductServiceComponentsKm === 'function') deductServiceComponentsKm(distanceDeltaKm, gpsJournalDraining);
             // Odometer aktual ikut bertambah hanya setelah pengguna mengisi nilai awal.
             if (odometerCalibrated) {
                 odometerKm += distanceDeltaKm;
@@ -2630,9 +2635,11 @@
         gpsJournalReady = true;
     }
 
+    const GPS_STALE_MS = 5000;
+
     function renderGpsMapFix(fix) {
         gpsLatestDisplayFix = fix;
-        const fresh = Date.now() - fix.wall <= 10000;
+        const fresh = Date.now() - fix.wall <= GPS_STALE_MS;
         const text = document.getElementById('map-coord-text');
         if (text) text.innerText = (fresh ? 'GPS Aktif: ' : 'GPS Terakhir: ') + fix.lat.toFixed(5) + ', ' + fix.lng.toFixed(5);
         const signature = [fix.boot, fix.elapsed, fix.lat, fix.lng].join(':');
@@ -2656,7 +2663,7 @@
                 if (raw) {
                     const fix = JSON.parse(raw);
                     if (Number.isFinite(fix.lat) && Number.isFinite(fix.lng) && Math.abs(fix.lat) <= 90 && Math.abs(fix.lng) <= 180 &&
-                        Number.isFinite(fix.wall) && fix.wall <= Date.now() + 1000 && fix.accuracy <= MAX_MAP_ACCURACY_METERS) {
+                        Number.isFinite(fix.wall) && fix.wall <= Date.now() + 2000 && fix.accuracy <= MAX_MAP_ACCURACY_METERS) {
                         gpsLatestDisplayFix = fix;
                     }
                 }
@@ -2665,8 +2672,9 @@
         const fix = gpsLatestDisplayFix;
         if (!fix) return;
         renderGpsMapFix(fix);
-        const fresh = Date.now() - fix.wall <= 10000;
+        const fresh = Date.now() - fix.wall <= GPS_STALE_MS;
         const accurate = fix.accuracy === undefined || fix.accuracy <= MAX_GPS_ACCURACY_METERS;
+        if (fresh && accurate) gpsStaleReported = false;
         const speed = fresh && accurate && fix.hasSpeed && Number.isFinite(fix.speed) && fix.speed >= 0 && fix.speed <= MAX_PLAUSIBLE_SPEED_KMH ? fix.speed : 0;
         renderSpeedValue(speed > 0 ? Math.min(MAX_PLAUSIBLE_SPEED_KMH, Math.max(0, Math.round(speed + gpsOffset))) : 0);
         setGpsBadge(fresh && accurate ? 'GPS REAL-TIME' : 'GPS TERTAHAN', fresh && accurate ? 'green' : 'yellow');
@@ -2718,7 +2726,14 @@
             refreshLatestGpsDisplay();
             queueAutoSyncPayload(false);
         }
-        if (Date.now() - gpsJournalLastWall > 5000) window.onNativeGpsStale();
+        if (Date.now() - gpsJournalLastWall > GPS_STALE_MS) {
+            if (!gpsStaleReported) {
+                gpsStaleReported = true;
+                window.onNativeGpsStale();
+            }
+        } else {
+            gpsStaleReported = false;
+        }
     }
     setInterval(drainNativeGpsJournal, 1000);
 
@@ -2749,6 +2764,7 @@
         localStorage.setItem('gc_max_speed_kmh_v1', '0');
         localStorage.setItem('gc_longest_km_v8', '0.0');
         localStorage.setItem('gc_active_days_v8', '[]');
+        if (typeof saveNativeGpsCheckpoint === 'function') saveNativeGpsCheckpoint(true);
         renderTotalKm();
         if (showNotice) showToast('Statistik bulan baru dimulai (' + key + ')');
         return true;
@@ -3298,7 +3314,7 @@
         const data = (app && app.icon) ? app.icon : (app ? appIconCache.get(app.pkg) : '');
         const label = escapeHtml(String((app && app.name) ? app.name : '?').charAt(0).toUpperCase());
         if (data && String(data).startsWith('data:image')) {
-            return `<img src="${data}" style="${imgStyle}" />`;
+            return `<img src="${escapeHtml(data)}" style="${imgStyle}" />`;
         }
         const pkg = escapeHtml((app && app.pkg) ? app.pkg : '');
         return `<span data-icon-pkg="${pkg}" data-icon-style="${escapeHtml(imgStyle)}" style="${letterStyle}">${label}</span>`;
@@ -3404,7 +3420,7 @@
         const filtered = cat === 'Semua' ? installedAppsList : installedAppsList.filter(a => a.cat === cat);
 
         if (filtered.length === 0) {
-            grid.innerHTML = `<div style="grid-column: span 6; color:rgba(216,180,254,0.7); font-size:13px; font-weight:700;">Belum ada aplikasi terinstal pada kategori ${cat}</div>`;
+            grid.innerHTML = `<div style="grid-column: span 6; color:rgba(216,180,254,0.7); font-size:13px; font-weight:700;">Belum ada aplikasi terinstal pada kategori ${escapeHtml(cat)}</div>`;
             return;
         }
 
@@ -4136,7 +4152,17 @@
                 comp.remKm = Math.max(0, Number((comp.remKm - deltaKm).toFixed(2)));
             }
         }
-        saveServiceComponentsToStorage();
+        // Tulis localStorage secara ter-throttle saat mengemudi / replay GPS;
+        // edit manual (skipAutoPublish && !gpsJournalDraining) tetap flush segera.
+        if (typeof writeStorageThrottled === 'function') {
+            writeStorageThrottled(
+                'gc_service_components_v13',
+                JSON.stringify(serviceComponents),
+                !!skipAutoPublish && !gpsJournalDraining
+            );
+        } else {
+            saveServiceComponentsToStorage();
+        }
         if (skipAutoPublish) return;
         // Snapshot servis otomatis dibatasi: maksimal tiap 5 menit atau 10 km.
         serviceKmSincePublish += deltaKm;
@@ -4226,10 +4252,31 @@
         showToast('Umur pakai ' + comp.name + ' berhasil direset ke 100% (Sehat)');
     }
 
+    function bindServiceCardActions(root) {
+        if (!root || (root.dataset && root.dataset.serviceActionsBound)) return;
+        if (root.dataset) root.dataset.serviceActionsBound = '1';
+        if (typeof root.addEventListener !== 'function') return;
+        root.addEventListener('click', function(event) {
+            const resetBtn = event.target && event.target.closest ? event.target.closest('[data-comp-action="reset"]') : null;
+            if (resetBtn && root.contains(resetBtn)) {
+                event.stopPropagation();
+                if (resetBtn.dataset && resetBtn.dataset.compId) {
+                    quickResetServiceComponent(resetBtn.dataset.compId);
+                }
+                return;
+            }
+            const detailCard = event.target && event.target.closest ? event.target.closest('[data-comp-action="detail"]') : null;
+            if (detailCard && root.contains(detailCard) && detailCard.dataset && detailCard.dataset.compId) {
+                openServiceCompDetail(detailCard.dataset.compId);
+            }
+        });
+    }
+
     // Render Grid 4 Kolom Kompak Horizontal dengan Tombol Reset & LinearProgressIndicator
     function renderServiceDashboard() {
         const container = document.getElementById('srv-categories-scroll');
         if (!container) return;
+        bindServiceCardActions(container);
 
         const urgentList = [];
         const warningList = [];
@@ -4272,8 +4319,9 @@
                 const subRemainingText = comp.hasKm
                     ? `${formatDotNumber(m.rKm)} km &bull; ${m.rDays} hari`
                     : `Sisa ${formatDotNumber(m.rDays)} hari (${m.estMonthYear})`;
+                const safeCompId = escapeHtml(comp.id);
                 return `
-                    <div onclick="openServiceCompDetail('${comp.id}')" style="background:var(--squircle-bg); border:1px solid ${m.borderColor}; border-radius:14px; padding:10px 11px; display:flex; flex-direction:column; justify-content:space-between; gap:8px; cursor:pointer; box-shadow:0 4px 14px rgba(0,0,0,0.35); transition:border-color 0.15s;">
+                    <div data-comp-id="${safeCompId}" data-comp-action="detail" style="background:var(--squircle-bg); border:1px solid ${m.borderColor}; border-radius:14px; padding:10px 11px; display:flex; flex-direction:column; justify-content:space-between; gap:8px; cursor:pointer; box-shadow:0 4px 14px rgba(0,0,0,0.35); transition:border-color 0.15s;">
                         <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
                             <div style="width:36px; height:36px; border-radius:10px; background:rgba(255,255,255,0.04); border:1px solid var(--border-subtle); display:flex; align-items:center; justify-content:center; flex-shrink:0;">
                                 ${getServiceComponentSvg(comp.iconKey, m.color, 26)}
@@ -4282,7 +4330,7 @@
                                 <div style="font-size:12px; font-weight:800; color:#ffffff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(comp.name)}</div>
                                 <div style="font-size:10px; font-weight:700; color:${m.color}; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:2px;">${subRemainingText}</div>
                             </div>
-                            <button onclick="event.stopPropagation(); quickResetServiceComponent('${comp.id}')" title="Reset Servis Komponen" style="padding:5px 9px; border-radius:8px; background:var(--border-subtle); border:1px solid var(--border-subtle); color:var(--accent-light); font-size:10px; font-weight:800; flex-shrink:0; cursor:pointer;">
+                            <button data-comp-id="${safeCompId}" data-comp-action="reset" title="Reset Servis Komponen" style="padding:5px 9px; border-radius:8px; background:var(--border-subtle); border:1px solid var(--border-subtle); color:var(--accent-light); font-size:10px; font-weight:800; flex-shrink:0; cursor:pointer;">
                                 Reset
                             </button>
                         </div>
@@ -4348,6 +4396,7 @@
             ? 'minmax(0, 1fr)'
             : 'repeat(2, minmax(0, 1fr))';
 
+        bindServiceCardActions(listEl);
         listEl.innerHTML = criticalItems.map(({ comp, m }, idx) => {
             const badgeText = m.isH7
                 ? `H-${m.rDays} JATUH TEMPO`
@@ -4374,7 +4423,7 @@
                             </div>
                             <div style="font-size:11px; font-weight:700; color:#f87171; margin-top:3px;">${detailText}</div>
                         </div>
-                        <button onclick="quickResetServiceComponent('${comp.id}')" style="padding:7px 11px; border-radius:9px; background:var(--border-subtle); border:1px solid var(--accent-light); color:var(--accent-light); font-size:11px; font-weight:800; flex-shrink:0; cursor:pointer;">
+                        <button data-comp-id="${escapeHtml(comp.id)}" data-comp-action="reset" style="padding:7px 11px; border-radius:9px; background:var(--border-subtle); border:1px solid var(--accent-light); color:var(--accent-light); font-size:11px; font-weight:800; flex-shrink:0; cursor:pointer;">
                             Reset
                         </button>
                     </div>
@@ -4632,6 +4681,7 @@
         comp.note = String(val || '').slice(0, 160);
         bumpServiceComponent(comp);
         saveServiceComponentsToStorage();
+        if (typeof saveNativeGpsCheckpoint === 'function') saveNativeGpsCheckpoint(false);
         queueServicePublish(false);
     }
 
@@ -5093,13 +5143,29 @@
 
 
     // =========================================================================
-    // 12. ZERO-CONFIG OTA UPDATE (MULAI DARI VERSI 1.0 & VALIDASI KETAT)
+    // 12. ZERO-CONFIG OTA UPDATE (TERPIN KE REPO SENDIRI & CHECKSUM WAJIB)
     // =========================================================================
     const BUILTIN_GITHUB_REPO = '__AUTO_GITHUB_REPO__';
-    // Topik relay diturunkan dari repo agar fork lain tidak saling menimpa.
-    const OTA_ALLOWED_HOSTS = ['github.com', 'objects.githubusercontent.com', 'release-assets.githubusercontent.com'];
+    const OTA_FALLBACK_REPO = 'rakamartha/headunit-launcher';
+    const OTA_APK_NAME = 'PangDash-Headunit-Launcher.apk';
     let pendingOtaApkUrl = '';
     let pendingOtaSha256 = '';
+    let otaCheckInFlight = false;
+
+    function getOtaRepo() {
+        try {
+            if (window.AndroidBridge && window.AndroidBridge.getOtaRepository) {
+                const nativeRepo = String(window.AndroidBridge.getOtaRepository() || '').trim();
+                if (/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(nativeRepo)) return nativeRepo;
+            }
+        } catch (_e) {}
+        const injected = String(BUILTIN_GITHUB_REPO || '').trim();
+        if (injected && !injected.includes('__AUTO_') && !injected.includes('${') &&
+            /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(injected)) {
+            return injected;
+        }
+        return OTA_FALLBACK_REPO;
+    }
 
     function syncAppVersionLabels() {
         let ver = '1.0';
@@ -5114,18 +5180,19 @@
         return cleanVer;
     }
 
-    function isValidApkDownloadUrl(url) {
+    function isValidReleaseAssetUrl(url, assetName) {
         if (!url || typeof url !== 'string') return false;
-        // Tolak URL yang masih mengandung variabel template mentah
-        if (url.includes('${') || url.includes('__AUTO_')) return false;
-        try {
-            const parsed = new URL(url);
-            if (parsed.protocol !== 'https:') return false;
-            if (!OTA_ALLOWED_HOSTS.includes(parsed.hostname.toLowerCase())) return false;
-            return parsed.pathname.toLowerCase().endsWith('.apk');
-        } catch (_e) {
-            return false;
-        }
+        const repo = getOtaRepo();
+        if (!repo) return false;
+        const escapeRegex = value => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        // Periksa URL mentah sebelum normalisasi URL dapat menyembunyikan path traversal.
+        const pattern = new RegExp('^https://github[.]com/' + escapeRegex(repo) +
+            '/releases/download/(?![.]{1,2}/)[A-Za-z0-9_.-]+/' + escapeRegex(assetName) + '$');
+        return pattern.test(url);
+    }
+
+    function isValidApkDownloadUrl(url) {
+        return isValidReleaseAssetUrl(url, OTA_APK_NAME);
     }
 
     function normalizeSha256(value) {
@@ -5134,9 +5201,7 @@
     }
 
     function getOtaRelayTopic() {
-        const repo = (BUILTIN_GITHUB_REPO && !BUILTIN_GITHUB_REPO.includes('__AUTO_') && !BUILTIN_GITHUB_REPO.includes('${'))
-            ? BUILTIN_GITHUB_REPO
-            : (localStorage.getItem('pangdash_detected_repo') || '');
+        const repo = getOtaRepo();
         const clean = String(repo).toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
         if (!clean || clean.includes('auto_github_repo')) return '';
         return 'pangdash_ota_' + clean;
@@ -5145,8 +5210,8 @@
     function isNewerVersion(oldVer, newVer) {
         const cleanOld = String(oldVer || '1.0').replace(/^v/i, '').split('-')[0];
         const cleanNew = String(newVer || '1.0').replace(/^v/i, '').split('-')[0];
-        const oldParts = cleanOld.split('.').map(n => parseInt(n) || 0);
-        const newParts = cleanNew.split('.').map(n => parseInt(n) || 0);
+        const oldParts = cleanOld.split('.').map(n => parseInt(n, 10) || 0);
+        const newParts = cleanNew.split('.').map(n => parseInt(n, 10) || 0);
         for (let i = 0; i < Math.max(oldParts.length, newParts.length); i++) {
             const o = oldParts[i] || 0;
             const n = newParts[i] || 0;
@@ -5154,6 +5219,29 @@
             if (n < o) return false;
         }
         return false;
+    }
+
+    async function fetchOtaChecksum(release) {
+        const assets = Array.isArray(release && release.assets) ? release.assets : [];
+        const apkAsset = assets.find(a => a && a.name === OTA_APK_NAME);
+        if (!apkAsset || !isValidApkDownloadUrl(apkAsset.browser_download_url)) return '';
+        const direct = normalizeSha256(apkAsset.digest || '');
+        if (direct) return direct;
+        const checksumAsset = assets.find(a => a && a.name === OTA_APK_NAME + '.sha256');
+        if (!checksumAsset ||
+            checksumAsset.browser_download_url !== apkAsset.browser_download_url + '.sha256' ||
+            !isValidReleaseAssetUrl(checksumAsset.browser_download_url, OTA_APK_NAME + '.sha256')) {
+            return '';
+        }
+        try {
+            const res = await fetch(checksumAsset.browser_download_url, { cache: 'no-store' });
+            if (!res.ok) return '';
+            const text = await res.text();
+            const match = text.trim().match(/^([a-fA-F0-9]{64})[ \t]+\*?(?:dist_apk\/)?PangDash-Headunit-Launcher\.apk$/);
+            return match ? match[1].toLowerCase() : '';
+        } catch (_e) {
+            return '';
+        }
     }
 
     function setOtaModalView(state) {
@@ -5171,13 +5259,18 @@
         if (stDown) stDown.classList.toggle('hidden', state !== 'DOWNLOADING');
     }
 
-    // Callback Progres Unduhan Real-Time dari Native DownloadManager
+    // Callback Progres Unduhan Real-Time dari Native PackageInstaller
     window.onNativeOtaProgress = function(pct, state, message) {
         setOtaModalView('DOWNLOADING');
         const bar = document.getElementById('ota-download-bar');
         const txt = document.getElementById('ota-download-status-text');
         const title = document.getElementById('ota-download-title');
-        if (bar) bar.style.width = Math.max(5, Math.min(100, parseInt(pct) || 0)) + '%';
+        if (bar) {
+            bar.style.width = Math.max(5, Math.min(100, parseInt(pct, 10) || 0)) + '%';
+            if (state === 'DOWNLOADING') {
+                bar.style.background = 'linear-gradient(90deg, var(--btn-primary), #38bdf8)';
+            }
+        }
         if (txt) txt.innerText = message || '';
         if (state === 'COMPLETE') {
             if (title) title.innerText = 'Unduhan Selesai! Membuka Installer...';
@@ -5185,15 +5278,25 @@
         } else if (state === 'ERROR') {
             if (title) title.innerText = 'Unduhan Gagal';
             if (bar) bar.style.background = '#ef4444';
+        } else if (title) {
+            title.innerText = 'Mengunduh PangDash APK...';
         }
     };
 
     async function checkForOtaUpdates() {
+        if (otaCheckInFlight) return;
         if (!navigator.onLine) {
             showToast('Tidak ada koneksi internet untuk memeriksa pembaruan');
             return;
         }
 
+        const activeRepo = getOtaRepo();
+        if (!activeRepo || !activeRepo.includes('/')) {
+            showToast('Sumber pembaruan belum dikonfigurasi');
+            return;
+        }
+
+        otaCheckInFlight = true;
         const currentVersion = syncAppVersionLabels();
         let currentCode = 100;
         if (window.AndroidBridge && window.AndroidBridge.getAppVersionCode) {
@@ -5210,41 +5313,55 @@
 
         const startWait = Date.now();
         let foundRelease = null;
+        let errorMessage = '';
 
-        // 2. Cek dari Repositori GitHub. Repo di-inject oleh CI; jika build lokal,
-        // gunakan repo yang pernah terdeteksi (tanpa fallback ke repo pihak lain).
-        let activeRepo = (BUILTIN_GITHUB_REPO && !BUILTIN_GITHUB_REPO.includes('__AUTO_') && !BUILTIN_GITHUB_REPO.includes('${'))
-            ? BUILTIN_GITHUB_REPO
-            : (localStorage.getItem('pangdash_detected_repo') || '');
-
-        if (activeRepo && activeRepo.includes('/')) {
-            try {
-                const res = await fetch(`https://api.github.com/repos/${activeRepo}/releases/latest`);
-                if (res.ok) {
-                    const data = await res.json();
-                    const apkAsset = data.assets && data.assets.find(a => a.name && a.name.toLowerCase().endsWith('.apk'));
-                    if (apkAsset && isValidApkDownloadUrl(apkAsset.browser_download_url)) {
-                        // Tag format: v1.0-b100 atau v1.1
-                        const rawTag = String(data.tag_name || 'v1.0');
-                        const verPart = rawTag.split('-b')[0].replace(/^v/i, '');
-                        const codePart = rawTag.includes('-b') ? parseInt(rawTag.split('-b')[1]) : 0;
+        // 2. Cek dari Repositori GitHub resmi yang dikompilasi ke aplikasi.
+        try {
+            const res = await fetch(`https://api.github.com/repos/${activeRepo}/releases/latest`, {
+                cache: 'no-store',
+                redirect: 'error',
+                headers: { 'Accept': 'application/vnd.github+json' }
+            });
+            if (res.status === 404) {
+                foundRelease = null;
+            } else if (!res.ok) {
+                errorMessage = 'Server rilis mengembalikan HTTP ' + res.status;
+            } else {
+                const data = await res.json();
+                const apkAsset = Array.isArray(data.assets) && data.assets.find(a => a && a.name === OTA_APK_NAME);
+                if (apkAsset && isValidApkDownloadUrl(apkAsset.browser_download_url)) {
+                    const rawTag = String(data.tag_name || 'v1.0');
+                    const verPart = rawTag.split('-b')[0].replace(/^v/i, '');
+                    const codePart = rawTag.includes('-b') ? parseInt(rawTag.split('-b')[1], 10) : 0;
+                    const sha256 = await fetchOtaChecksum(data);
+                    if (!sha256) {
+                        errorMessage = 'Rilis tidak memiliki checksum SHA-256 yang valid';
+                    } else {
                         foundRelease = {
                             version: verPart || '1.0',
                             versionCode: codePart || 0,
                             apkUrl: apkAsset.browser_download_url,
-                            sha256: normalizeSha256(apkAsset.digest || ''),
+                            sha256: sha256,
                             notes: data.body || 'Pembaruan resmi PangDash Headunit Launcher.'
                         };
                     }
+                } else {
+                    errorMessage = 'Rilis terbaru tidak memiliki APK yang valid';
                 }
-            } catch (_e) {}
+            }
+        } catch (_e) {
+            errorMessage = 'Tidak dapat menghubungi GitHub Releases';
         }
 
-        // 3. Fallback Cloud Relay. Hanya terima payload dengan URL yang lolos allowlist.
+        // 3. Fallback Cloud Relay jika GitHub API gagal (mis. rate-limit).
+        // Hanya terima URL rilis repo sendiri yang valid + SHA-256 wajib.
         const relayTopic = getOtaRelayTopic();
-        if (!foundRelease && relayTopic) {
+        if (!foundRelease && errorMessage && relayTopic) {
             try {
-                const resRelay = await fetch(`https://ntfy.sh/${relayTopic}/json?poll=1&since=all`);
+                const resRelay = await fetch(`https://ntfy.sh/${relayTopic}/json?poll=1&since=all`, {
+                    cache: 'no-store',
+                    redirect: 'error'
+                });
                 if (resRelay.ok) {
                     const text = await resRelay.text();
                     const lines = text.split('\n').filter(Boolean);
@@ -5253,14 +5370,16 @@
                             const evt = JSON.parse(lines[i]);
                             if (evt.event === 'message' && evt.message) {
                                 const info = JSON.parse(evt.message);
-                                if (info && isValidApkDownloadUrl(info.apkUrl) && info.version) {
+                                const hash = normalizeSha256(info && info.sha256);
+                                if (info && isValidApkDownloadUrl(info.apkUrl) && hash && info.version) {
                                     foundRelease = {
                                         version: info.version,
                                         versionCode: Number(info.versionCode) || 0,
                                         apkUrl: info.apkUrl,
-                                        sha256: normalizeSha256(info.sha256 || ''),
+                                        sha256: hash,
                                         notes: info.notes || 'Pembaruan resmi PangDash Headunit Launcher.'
                                     };
+                                    errorMessage = '';
                                     break;
                                 }
                             }
@@ -5274,16 +5393,35 @@
         if (elapsed < 900) {
             await new Promise(r => setTimeout(r, 900 - elapsed));
         }
+        otaCheckInFlight = false;
 
-        // Hanya nyatakan "Pembaruan Tersedia" jika versionCode rilis > currentCode ATAU versi semantik lebih tinggi
-        const hasUpdate = foundRelease && isValidApkDownloadUrl(foundRelease.apkUrl) && (
+        if (errorMessage) {
+            pendingOtaApkUrl = '';
+            pendingOtaSha256 = '';
+            const eyebrow = document.getElementById('ota-latest-eyebrow');
+            const title = document.getElementById('ota-latest-title');
+            const desc = document.getElementById('ota-latest-desc');
+            if (eyebrow) { eyebrow.innerText = 'PEMERIKSAAN GAGAL'; eyebrow.style.color = '#fca5a5'; }
+            if (title) title.innerText = 'Gagal Memeriksa Pembaruan';
+            if (desc) desc.innerText = errorMessage + '. Periksa koneksi internet lalu coba lagi.';
+            setOtaModalView('LATEST');
+            if (badge) {
+                badge.innerText = 'Gagal Memeriksa Pembaruan';
+                badge.style.color = '#fca5a5';
+            }
+            showToast(errorMessage);
+            return;
+        }
+
+        // Hanya nyatakan "Pembaruan Tersedia" jika URL repo valid, SHA-256 ada, dan versi lebih baru
+        const hasUpdate = !!(foundRelease && isValidApkDownloadUrl(foundRelease.apkUrl) && normalizeSha256(foundRelease.sha256) && (
             (foundRelease.versionCode > 0 && foundRelease.versionCode > currentCode) ||
             (foundRelease.versionCode === 0 && isNewerVersion(currentVersion, foundRelease.version))
-        );
+        ));
 
         if (hasUpdate) {
             pendingOtaApkUrl = foundRelease.apkUrl;
-            pendingOtaSha256 = normalizeSha256(foundRelease.sha256 || '');
+            pendingOtaSha256 = normalizeSha256(foundRelease.sha256);
             const verStr = String(foundRelease.version).startsWith('v') ? foundRelease.version : ('v' + foundRelease.version);
             document.getElementById('update-version-text').innerText = verStr;
             document.getElementById('update-changelog-text').innerText = foundRelease.notes || 'Pembaruan stabilitas dan peningkatan fitur PangDash.';
@@ -5293,7 +5431,14 @@
                 badge.style.color = '#facc15';
             }
         } else {
-            document.getElementById('ota-latest-desc').innerText = `PangDash v${currentVersion} yang terinstal di headunit Anda saat ini sudah merupakan versi paling baru.`;
+            pendingOtaApkUrl = '';
+            pendingOtaSha256 = '';
+            const eyebrow = document.getElementById('ota-latest-eyebrow');
+            const title = document.getElementById('ota-latest-title');
+            const desc = document.getElementById('ota-latest-desc');
+            if (eyebrow) { eyebrow.innerText = 'SISTEM MUTAKHIR'; eyebrow.style.color = '#6ee7b7'; }
+            if (title) title.innerText = 'Sudah Versi Terbaru';
+            if (desc) desc.innerText = `PangDash v${currentVersion} yang terinstal di headunit Anda saat ini sudah merupakan versi paling baru.`;
             setOtaModalView('LATEST');
             if (badge) {
                 badge.innerText = 'Sudah Versi Terbaru (v' + currentVersion + ')';
@@ -5307,17 +5452,24 @@
     }
 
     function startOtaDownload() {
-        if (!isValidApkDownloadUrl(pendingOtaApkUrl)) {
-            showToast('File APK pembaruan tidak valid');
+        const cleanHash = normalizeSha256(pendingOtaSha256);
+        if (!isValidApkDownloadUrl(pendingOtaApkUrl) || !cleanHash) {
+            showToast('File APK atau checksum SHA-256 pembaruan tidak valid');
             return;
         }
+        const bar = document.getElementById('ota-download-bar');
+        const title = document.getElementById('ota-download-title');
+        if (bar) {
+            bar.style.width = '10%';
+            bar.style.background = 'linear-gradient(90deg, var(--btn-primary), #38bdf8)';
+        }
+        if (title) title.innerText = 'Mengunduh PangDash APK...';
         setOtaModalView('DOWNLOADING');
         if (window.AndroidBridge && window.AndroidBridge.startUpdateDownloadWithHash) {
-            window.AndroidBridge.startUpdateDownloadWithHash(pendingOtaApkUrl, pendingOtaSha256 || '');
-        } else if (window.AndroidBridge && window.AndroidBridge.startUpdateDownload) {
-            window.AndroidBridge.startUpdateDownload(pendingOtaApkUrl);
+            window.AndroidBridge.startUpdateDownloadWithHash(pendingOtaApkUrl, cleanHash);
         } else {
-            window.open(pendingOtaApkUrl, '_blank');
+            closeOtaModal();
+            showToast('Pembaruan OTA hanya dapat dipasang melalui aplikasi PangDash Android');
         }
     }
 

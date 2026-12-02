@@ -9,11 +9,13 @@ import org.json.JSONArray
 /** Journal lokal: fix baru hanya dibuang setelah hasil perhitungan tersimpan atomik. */
 class GpsJournal private constructor(context: Context) : SQLiteOpenHelper(context, "gps-journal.db", null, 1) {
     companion object {
+        private const val MAX_STORED_FIXES = 10_000
         @Volatile private var instance: GpsJournal? = null
         fun get(context: Context): GpsJournal = instance ?: synchronized(this) {
             instance ?: GpsJournal(context.applicationContext).also { instance = it }
         }
     }
+    private var appendCount = 0
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL("CREATE TABLE fixes (id INTEGER PRIMARY KEY AUTOINCREMENT, payload TEXT NOT NULL)")
         db.execSQL("CREATE TABLE checkpoint (id INTEGER PRIMARY KEY, payload TEXT NOT NULL)")
@@ -21,7 +23,15 @@ class GpsJournal private constructor(context: Context) : SQLiteOpenHelper(contex
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) = Unit
 
     @Synchronized fun append(payload: String) {
-        writableDatabase.insertOrThrow("fixes", null, ContentValues().apply { put("payload", payload) })
+        val db = writableDatabase
+        db.insertOrThrow("fixes", null, ContentValues().apply { put("payload", payload) })
+        if (++appendCount >= 100) {
+            appendCount = 0
+            db.execSQL(
+                "DELETE FROM fixes WHERE id <= (SELECT id FROM fixes ORDER BY id DESC LIMIT 1 OFFSET ?)",
+                arrayOf(MAX_STORED_FIXES.toString())
+            )
+        }
     }
     @Synchronized fun batch(): String {
         val result = JSONArray()

@@ -75,6 +75,41 @@ if (!fs.existsSync(tailwindCssPath)) {
     errors.push('vendor/tailwind.min.css tidak ditemukan.');
 }
 
+// Hardening WebView: wajib ada CSP dan larang pola frame/eksekusi dinamis.
+const csp = html.match(/<meta\s+http-equiv="Content-Security-Policy"\s+content="([^"]+)"/i);
+if (!csp) {
+    errors.push('Meta Content-Security-Policy tidak ditemukan di index.html.');
+} else {
+    for (const directive of ["frame-src 'none'", "object-src 'none'", "base-uri 'none'", "form-action 'none'"]) {
+        if (!csp[1].includes(directive)) {
+            errors.push(`Direktif CSP wajib "${directive}" tidak ditemukan.`);
+        }
+    }
+}
+const forbiddenPatterns = [
+    /<iframe\b/i,
+    /\bsrcdoc\s*=/i,
+    /\bnew\s+Worker\b/,
+    /\bnew\s+SharedWorker\b/,
+    /serviceWorker\s*\.\s*register/,
+    /(^|[^.\w$])eval\s*\(/,
+    /\bnew\s+Function\b/,
+    /document\s*\.\s*write\s*\(/
+];
+for (const assetName of ['index.html', 'sync-secure.js', 'sync-transport.js']) {
+    const assetPath = path.join(root, 'app', 'src', 'main', 'assets', assetName);
+    if (!fs.existsSync(assetPath)) {
+        errors.push(`Aset wajib ${assetName} tidak ditemukan.`);
+        continue;
+    }
+    const text = fs.readFileSync(assetPath, 'utf8');
+    for (const pattern of forbiddenPatterns) {
+        if (pattern.test(text)) {
+            errors.push(`Pola terlarang ${pattern} ditemukan di ${assetName}.`);
+        }
+    }
+}
+
 if (errors.length) {
     console.error(`Validasi aset PangDash gagal (${errors.length} masalah):`);
     errors.forEach((error) => console.error(`- ${error}`));

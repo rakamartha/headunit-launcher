@@ -5,16 +5,13 @@ import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.Instrumentation
 import android.content.SharedPreferences
-import android.database.Cursor
 import android.app.PendingIntent
 import android.content.pm.PackageInstaller
-import android.os.Environment
+import java.io.ByteArrayInputStream
 import java.io.File
 import java.io.FileInputStream
-import java.io.FileOutputStream
-import java.net.HttpURLConnection
-import java.net.URL
 import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicBoolean
 import android.app.role.RoleManager
 import android.content.BroadcastReceiver
 import android.content.ClipData
@@ -64,6 +61,7 @@ import android.webkit.JavascriptInterface
 import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -147,15 +145,33 @@ class MainActivity : Activity() {
     private var refreshAppsOnResume = false
     private val minBrightnessPercent = 20
     private var hasPromptedWriteSettings: Boolean = false
+    private var networkCallback: ConnectivityManager.NetworkCallback? = null
+    private var audioPlaybackCallback: AudioManager.AudioPlaybackCallback? = null
 
-    
-    @Volatile private var pendingOtaApkFile: File? = null
-    @Volatile private var isOtaDownloadingNow: Boolean = false
+    private data class PendingUpdate(val file: File, val sha256: String)
+    @Volatile private var pendingOtaUpdate: PendingUpdate? = null
+    private val otaBusy = AtomicBoolean(false)
+    private val updatePolicy = UpdatePolicy(BuildConfig.OTA_REPOSITORY)
     @Volatile private var otaSessionToken: String? = null
+    private val otaAction = "com.pangdash.launcher.OTA_INSTALL_COMMIT"
+
+    private val sleepReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            val action = intent?.action ?: return
+            if (action == Intent.ACTION_SCREEN_OFF || action == Intent.ACTION_SHUTDOWN) {
+                runOnUiThread {
+                    webView?.evaluateJavascript(
+                        "if(window.onNativeHeadunitSleep) window.onNativeHeadunitSleep();",
+                        null
+                    )
+                }
+            }
+        }
+    }
 
     private val otaDownloadReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
-            if (intent?.action == "com.pangdash.launcher.OTA_INSTALL_COMMIT") {
+            if (intent?.action == otaAction) {
                 // Token acak per sesi: membuktikan broadcast berasal dari PendingIntent
                 // PackageInstaller milik aplikasi ini, bukan dari aplikasi lain.
                 val token = intent.getStringExtra("pangdash_ota_token")
@@ -165,7 +181,7 @@ class MainActivity : Activity() {
                 if (status == PackageInstaller.STATUS_PENDING_USER_ACTION) {
                     val confirmIntent = intent.getParcelableExtra<Intent>(Intent.EXTRA_INTENT)
                     if (confirmIntent == null) {
-                        pushOtaStatusToWeb(0, "ERROR", "Installer tidak mengirim intent konfirmasi.")
+                        failOtaUpdate(null, "Installer tidak mengirim intent konfirmasi.")
                         return
                     }
                     // Intent berasal dari sesi PackageInstaller yang kita buat sendiri.
@@ -175,11 +191,15 @@ class MainActivity : Activity() {
                         confirmIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                         startActivity(confirmIntent)
                     } catch (e: Throwable) {
-                        pushOtaStatusToWeb(0, "ERROR", "Gagal membuka installer: ${e.message}")
+                        failOtaUpdate(null, "Gagal membuka installer: ${e.message}")
                     }
                 } else if (status != PackageInstaller.STATUS_SUCCESS) {
                     val msg = intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE) ?: "Gagal memasang paket"
-                    pushOtaStatusToWeb(0, "ERROR", "Instalasi dibatalkan / gagal: $msg")
+                    failOtaUpdate(null, "Instalasi dibatalkan / gagal: $msg")
+                } else {
+                    otaSessionToken = null
+                    otaBusy.set(false)
+                    pushOtaStatusToWeb(100, "COMPLETE", "Pembaruan berhasil dipasang.")
                 }
             }
         }
@@ -196,86 +216,149 @@ class MainActivity : Activity() {
         }
     }
 
-    // Instal File APK langsung menggunakan Android PackageInstaller Session (Bebas Error FileUriExposed & DownloadManager)
-    private fun installApkFromFile(apkFile: File) {
-        runOnUiThread {
+    private fun failOtaUpdate(update: PendingUpdate?, message: String) {
+        update?.file?.delete()
+        pendingOtaUpdate = null
+        otaSessionToken = null
+        otaBusy.set(false)
+        pushOtaStatusToWeb(0, "ERROR", message)
+    }
+
+    // Verifikasi & buka Android PackageInstaller Session pada thread latar (bebas blokir UI thread)
+    private fun installApkFromFile(update: PendingUpdate) {
+        Thread {
             try {
-                if (!apkFile.exists() || apkFile.length() < 50_000L) {
-                    pushOtaStatusToWeb(0, "ERROR", "File APK tidak ditemukan atau belum utuh.")
-                    return@runOnUiThread
-                }
-
-                // 1. Pada Android 8.0+ (API 26+), pastikan izin 'Instal aplikasi tidak dikenal' aktif
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !packageManager.canRequestPackageInstalls()) {
-                    pendingOtaApkFile = apkFile
-                    pushOtaStatusToWeb(100, "COMPLETE", "Izinkan 'Instal aplikasi tidak dikenal' di layar berikutnya, lalu tekan Kembali.")
-                    Toast.makeText(
-                        this@MainActivity,
-                        "Aktifkan izin 'Instal aplikasi tidak dikenal' untuk PangDash, lalu kembali",
-                        Toast.LENGTH_LONG
-                    ).show()
-                    val permIntent = Intent(
-                        Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
-                        Uri.parse("package:$packageName")
-                    ).apply {
-                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                verifyUpdate(update)
+                runOnUiThread {
+                    try {
+                        check(!isFinishing && !isDestroyed) { "Layar pembaruan sudah ditutup." }
+                        // 1. Pada Android 8.0+ (API 26+), pastikan izin 'Instal aplikasi tidak dikenal' aktif
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !packageManager.canRequestPackageInstalls()) {
+                            pendingOtaUpdate = update
+                            pushOtaStatusToWeb(100, "COMPLETE", "Pembaruan terverifikasi. Izinkan 'Instal aplikasi tidak dikenal' untuk PangDash, lalu kembali.")
+                            Toast.makeText(
+                                this@MainActivity,
+                                "Aktifkan izin 'Instal aplikasi tidak dikenal' untuk PangDash, lalu kembali",
+                                Toast.LENGTH_LONG
+                            ).show()
+                            val permIntent = Intent(
+                                Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                                Uri.parse("package:$packageName")
+                            ).apply {
+                                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                            }
+                            startActivity(permIntent)
+                        } else {
+                            commitOtaInstall(update)
+                        }
+                    } catch (e: Throwable) {
+                        failOtaUpdate(update, "Gagal membuka installer: ${e.message}")
+                        Toast.makeText(this@MainActivity, "Gagal membuka installer: ${e.message}", Toast.LENGTH_LONG).show()
                     }
-                    startActivity(permIntent)
-                    return@runOnUiThread
                 }
+            } catch (e: Throwable) {
+                failOtaUpdate(update, "Pembaruan ditolak: ${e.message}")
+            }
+        }.start()
+    }
 
-                pendingOtaApkFile = null
-
-                // 2. Gunakan PackageInstaller Session API standar Android (bekerja di Android 5.0 s.d. Android 14 tanpa perlu FileProvider XML)
-                val packageInstaller = packageManager.packageInstaller
+    private fun commitOtaInstall(update: PendingUpdate) {
+        Thread {
+            val packageInstaller = packageManager.packageInstaller
+            var sessionId: Int? = null
+            var committed = false
+            try {
+                verifyUpdate(update)
+                // Gunakan PackageInstaller Session API standar Android (bekerja di Android 7.0 s.d. Android 14 tanpa FileProvider XML)
                 val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL)
                 params.setAppPackageName(packageName)
-                val sessionId = packageInstaller.createSession(params)
-                val session = packageInstaller.openSession(sessionId)
+                params.setSize(update.file.length())
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    params.setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_REQUIRED)
+                }
+                val createdSessionId = packageInstaller.createSession(params)
+                sessionId = createdSessionId
 
-                FileInputStream(apkFile).use { input ->
-                    session.openWrite("PangDash_Update.apk", 0, apkFile.length()).use { output ->
-                        val buffer = ByteArray(65536)
-                        var bytesRead: Int
-                        while (input.read(buffer).also { bytesRead = it } != -1) {
-                            output.write(buffer, 0, bytesRead)
+                packageInstaller.openSession(createdSessionId).use { session ->
+                    // Hitung ulang SHA-256 pada byte yang benar-benar disalin ke sesi installer.
+                    val digest = MessageDigest.getInstance("SHA-256")
+                    FileInputStream(update.file).use { input ->
+                        session.openWrite("PangDash_Update.apk", 0, update.file.length()).use { output ->
+                            val buffer = ByteArray(65536)
+                            var bytesRead: Int
+                            while (input.read(buffer).also { bytesRead = it } != -1) {
+                                output.write(buffer, 0, bytesRead)
+                                digest.update(buffer, 0, bytesRead)
+                            }
+                            session.fsync(output)
                         }
-                        session.fsync(output)
                     }
-                }
+                    val copiedHash = digest.digest().joinToString("") { "%02x".format(it.toInt() and 0xff) }
+                    check(copiedHash == update.sha256) { "File APK berubah sebelum instalasi." }
 
-                val sessionToken = UUID.randomUUID().toString()
-                otaSessionToken = sessionToken
-                val callbackIntent = Intent("com.pangdash.launcher.OTA_INSTALL_COMMIT").apply {
-                    setPackage(packageName)
-                    putExtra("pangdash_ota_token", sessionToken)
+                    val sessionToken = UUID.randomUUID().toString()
+                    otaSessionToken = sessionToken
+                    val callbackIntent = Intent(otaAction).apply {
+                        setPackage(packageName)
+                        putExtra("pangdash_ota_token", sessionToken)
+                    }
+                    val pendingFlags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE
+                    } else {
+                        PendingIntent.FLAG_UPDATE_CURRENT
+                    }
+                    val pendingIntent = PendingIntent.getBroadcast(this@MainActivity, createdSessionId, callbackIntent, pendingFlags)
+                    pushOtaStatusToWeb(100, "COMPLETE", "Pembaruan terverifikasi. Konfirmasikan pemasangan di installer Android.")
+                    session.commit(pendingIntent.intentSender)
+                    committed = true
                 }
-                val pendingFlags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE
-                } else {
-                    PendingIntent.FLAG_UPDATE_CURRENT
-                }
-                val pendingIntent = PendingIntent.getBroadcast(this@MainActivity, sessionId, callbackIntent, pendingFlags)
-                session.commit(pendingIntent.intentSender)
-                session.close()
             } catch (e: Throwable) {
-                pushOtaStatusToWeb(0, "ERROR", "Gagal membuka installer: ${e.message}")
-                Toast.makeText(this@MainActivity, "Gagal membuka installer: ${e.message}", Toast.LENGTH_LONG).show()
+                failOtaUpdate(update, "Gagal memasang pembaruan: ${e.message}")
+            } finally {
+                if (!committed) {
+                    sessionId?.let { try { packageInstaller.abandonSession(it) } catch (_: Throwable) {} }
+                }
+                update.file.delete()
             }
+        }.start()
+    }
+
+    private fun verifyUpdate(update: PendingUpdate) {
+        check(
+            update.file.canonicalFile.parentFile == File(cacheDir, "ota").canonicalFile &&
+                update.file.isFile && update.file.length() in 50_000L..UpdateDownloader.MAX_APK_BYTES
+        ) { "File APK privat tidak ditemukan atau tidak utuh." }
+        check(UpdatePolicy.isValidSha256(update.sha256) && sha256Of(update.file) == update.sha256) {
+            "Checksum APK tidak cocok. Unduh pembaruan kembali."
+        }
+        @Suppress("DEPRECATION")
+        val flags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            PackageManager.GET_SIGNING_CERTIFICATES
+        } else {
+            PackageManager.GET_SIGNATURES
+        }
+        val archive = packageManager.getPackageArchiveInfo(update.file.absolutePath, flags)
+            ?: error("File bukan APK yang valid.")
+        val installed = packageManager.getPackageInfo(packageName, flags)
+        check(
+            UpdatePolicy.isNewerOwnPackage(
+                packageName,
+                packageVersionCode(installed),
+                archive.packageName,
+                packageVersionCode(archive)
+            )
+        ) { "APK harus pembaruan PangDash dengan versionCode lebih baru." }
+        val installedSigners = signatureSha256Set(installed)
+        check(installedSigners.isNotEmpty() && signatureSha256Set(archive) == installedSigners) {
+            "Sertifikat APK berbeda dengan aplikasi terpasang. Lakukan instal ulang manual satu kali."
         }
     }
 
-    /** Hanya izinkan unduhan APK dari GitHub (later redirect ke githubusercontent ditangani native). */
-    private fun isAllowedUpdateUrl(rawUrl: String): Boolean {
-        return try {
-            val url = URL(rawUrl)
-            if (url.protocol != "https") return false
-            val host = url.host?.lowercase() ?: return false
-            if (host != "github.com" && !host.endsWith(".githubusercontent.com")) return false
-            (url.path ?: "").lowercase().endsWith(".apk")
-        } catch (_: Throwable) {
-            false
-        }
+    private fun packageVersionCode(info: PackageInfo): Long = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+        info.longVersionCode
+    } else {
+        @Suppress("DEPRECATION")
+        info.versionCode.toLong()
     }
 
     private fun sha256Of(file: File): String {
@@ -293,7 +376,7 @@ class MainActivity : Activity() {
     private fun signatureSha256Set(info: PackageInfo): Set<String> {
         val signatures = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             val signingInfo = info.signingInfo ?: return emptySet()
-            if (signingInfo.hasMultipleSigners()) signingInfo.apkContentsSigners else signingInfo.signingCertificateHistory
+            signingInfo.apkContentsSigners
         } else {
             @Suppress("DEPRECATION")
             info.signatures ?: return emptySet()
@@ -303,25 +386,6 @@ class MainActivity : Activity() {
                 .digest(signature.toByteArray())
                 .joinToString("") { (it.toInt() and 0xFF).toString(16).padStart(2, '0') }
         }.toSet()
-    }
-
-    /** Pastikan APK unduhan ditandatangani dengan sertifikat yang sama seperti aplikasi terpasang. */
-    private fun apkSignerMatchesInstalled(apkFile: File): Boolean {
-        return try {
-            @Suppress("DEPRECATION")
-            val flags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                PackageManager.GET_SIGNING_CERTIFICATES
-            } else {
-                PackageManager.GET_SIGNATURES
-            }
-            val archiveInfo = packageManager.getPackageArchiveInfo(apkFile.absolutePath, flags) ?: return false
-            val installedInfo = packageManager.getPackageInfo(packageName, flags)
-            val archiveSigners = signatureSha256Set(archiveInfo)
-            val installedSigners = signatureSha256Set(installedInfo)
-            archiveSigners.isNotEmpty() && installedSigners.isNotEmpty() && archiveSigners.any { it in installedSigners }
-        } catch (_: Throwable) {
-            false
-        }
     }
 
     // 1. BroadcastReceiver untuk Metadata Musik
@@ -509,17 +573,24 @@ class MainActivity : Activity() {
                 }
 
                 override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
-                    val target = request?.url ?: return false
-                    val scheme = target.scheme?.lowercase() ?: return false
-                    // Navigasi internal aset lokal tetap diizinkan.
-                    if (scheme == "file" || scheme == "about" || scheme == "data") return false
-                    // Tautan eksternal dibuka di browser, bukan di WebView ber-bridge.
-                    return try {
-                        startActivity(Intent(Intent.ACTION_VIEW, target).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-                        true
-                    } catch (_: Throwable) {
-                        true
+                    val target = request?.url ?: return true
+                    if (!request.isForMainFrame) return true
+                    // Halaman ber-bridge hanya boleh berasal dari aset lokal aplikasi.
+                    if (UpdatePolicy.isTrustedAppPage(target.toString())) return false
+                    // Tautan HTTPS eksternal dari interaksi pengguna dibuka di browser sistem.
+                    if (request.hasGesture() && target.scheme.equals("https", ignoreCase = true)) {
+                        try {
+                            startActivity(Intent(Intent.ACTION_VIEW, target).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                        } catch (_: Throwable) {}
                     }
+                    return true
+                }
+
+                override fun shouldInterceptRequest(view: WebView?, request: WebResourceRequest?): WebResourceResponse? {
+                    if (request?.isForMainFrame == true && !UpdatePolicy.isTrustedAppPage(request.url.toString())) {
+                        return WebResourceResponse("text/plain", "UTF-8", ByteArrayInputStream(ByteArray(0)))
+                    }
+                    return super.shouldInterceptRequest(view, request)
                 }
             }
             wv.webChromeClient = WebChromeClient()
@@ -544,6 +615,7 @@ class MainActivity : Activity() {
         registerAudioPlaybackWatcher()
         registerAutoNetworkSync()
         registerOtaDownloadReceiver()
+        registerSleepReceiver()
 
         window?.decorView?.post {
             hideSystemUI()
@@ -562,10 +634,27 @@ class MainActivity : Activity() {
     @SuppressLint("UnspecifiedRegisterReceiverFlag")
     private fun registerOtaDownloadReceiver() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            registerReceiver(otaDownloadReceiver, IntentFilter("com.pangdash.launcher.OTA_INSTALL_COMMIT"), Context.RECEIVER_NOT_EXPORTED)
+            registerReceiver(otaDownloadReceiver, IntentFilter(otaAction), Context.RECEIVER_NOT_EXPORTED)
         } else {
-            registerReceiver(otaDownloadReceiver, IntentFilter("com.pangdash.launcher.OTA_INSTALL_COMMIT"))
+            registerReceiver(otaDownloadReceiver, IntentFilter(otaAction))
         }
+    }
+
+    // Broadcast sistem saat layar padam / headunit dimatikan (ACC OFF / sleep) agar
+    // sync state, rute, dan snapshot servis terakhir sempat dikirim sebelum tidur.
+    @SuppressLint("UnspecifiedRegisterReceiverFlag")
+    private fun registerSleepReceiver() {
+        try {
+            val filter = IntentFilter().apply {
+                addAction(Intent.ACTION_SCREEN_OFF)
+                addAction(Intent.ACTION_SHUTDOWN)
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                registerReceiver(sleepReceiver, filter, Context.RECEIVER_NOT_EXPORTED)
+            } else {
+                registerReceiver(sleepReceiver, filter)
+            }
+        } catch (_: Throwable) {}
     }
 
     private fun initHeadunitVolumeState() {
@@ -898,7 +987,7 @@ class MainActivity : Activity() {
     private fun registerAudioPlaybackWatcher() {
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                audioManager?.registerAudioPlaybackCallback(object : AudioManager.AudioPlaybackCallback() {
+                val cb = object : AudioManager.AudioPlaybackCallback() {
                     override fun onPlaybackConfigChanged(configs: MutableList<AudioPlaybackConfiguration>?) {
                         super.onPlaybackConfigChanged(configs)
                         val active = audioManager?.isMusicActive ?: false
@@ -907,7 +996,9 @@ class MainActivity : Activity() {
                             pushAudioPlayingState(audioManager?.isMusicActive ?: false)
                         }, 350)
                     }
-                }, mainHandler)
+                }
+                audioPlaybackCallback = cb
+                audioManager?.registerAudioPlaybackCallback(cb, mainHandler)
             }
         } catch (_: Throwable) {}
     }
@@ -977,7 +1068,7 @@ class MainActivity : Activity() {
     private fun registerAutoNetworkSync() {
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-                connectivityManager?.registerDefaultNetworkCallback(object : ConnectivityManager.NetworkCallback() {
+                val cb = object : ConnectivityManager.NetworkCallback() {
                     override fun onAvailable(network: Network) {
                         runOnUiThread {
                             webView?.evaluateJavascript("if(window.onNativeNetworkChange) window.onNativeNetworkChange(true);", null)
@@ -988,7 +1079,9 @@ class MainActivity : Activity() {
                             webView?.evaluateJavascript("if(window.onNativeNetworkChange) window.onNativeNetworkChange(false);", null)
                         }
                     }
-                })
+                }
+                networkCallback = cb
+                connectivityManager?.registerDefaultNetworkCallback(cb)
             }
         } catch (_: Throwable) {}
     }
@@ -1033,15 +1126,18 @@ class MainActivity : Activity() {
         }
         hideSystemUI()
         try {
-            val canUseLocation = Build.VERSION.SDK_INT < Build.VERSION_CODES.M ||
-                checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
-                checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
-            if (canUseLocation) startGpsTrackingSafely()
+            val canUseFineLocation = checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+            if (canUseFineLocation) startGpsTrackingSafely()
         } catch (_: Throwable) {}
-        val fileToInstall = pendingOtaApkFile
-        if (fileToInstall != null && fileToInstall.exists() && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && packageManager.canRequestPackageInstalls()) {
-            pendingOtaApkFile = null
-            mainHandler.postDelayed({ installApkFromFile(fileToInstall) }, 350)
+        val update = pendingOtaUpdate
+        if (update != null) {
+            pendingOtaUpdate = null
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O || packageManager.canRequestPackageInstalls()) {
+                // File, checksum, package, versi, dan sertifikat diverifikasi ulang setelah kembali dari Setelan.
+                mainHandler.postDelayed({ installApkFromFile(update) }, 350)
+            } else {
+                failOtaUpdate(update, "Izin pemasangan belum diberikan. Pembaruan dibatalkan.")
+            }
         }
         val playing = audioManager?.isMusicActive ?: false
         pushAudioPlayingState(playing)
@@ -1055,9 +1151,32 @@ class MainActivity : Activity() {
     override fun onDestroy() {
         super.onDestroy()
         try { unregisterReceiver(otaDownloadReceiver) } catch (_: Throwable) {}
+        try { unregisterReceiver(sleepReceiver) } catch (_: Throwable) {}
         try { unregisterReceiver(mediaReceiver) } catch (_: Throwable) {}
         try { unregisterReceiver(volumeReceiver) } catch (_: Throwable) {}
         try { contentResolver.unregisterContentObserver(settingsVolumeObserver) } catch (_: Throwable) {}
+        try {
+            networkCallback?.let { connectivityManager?.unregisterNetworkCallback(it) }
+            networkCallback = null
+        } catch (_: Throwable) {}
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                audioPlaybackCallback?.let { audioManager?.unregisterAudioPlaybackCallback(it) }
+            }
+            audioPlaybackCallback = null
+        } catch (_: Throwable) {}
+        MediaListenerService.onMediaChangedCallback = null
+        mainHandler.removeCallbacksAndMessages(null)
+        try { volumeStepExecutor.shutdownNow() } catch (_: Throwable) {}
+        pendingOtaUpdate?.file?.delete()
+        pendingOtaUpdate = null
+        try {
+            webView?.let { wv ->
+                (wv.parent as? ViewGroup)?.removeView(wv)
+                wv.destroy()
+            }
+            webView = null
+        } catch (_: Throwable) {}
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
@@ -1073,20 +1192,15 @@ class MainActivity : Activity() {
 
     private fun requestGpsPermissionsSafely() {
         try {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                val fine = checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
-                val coarse = checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
-                if (!fine && !coarse) {
-                    requestPermissions(
-                        arrayOf(
-                            Manifest.permission.ACCESS_FINE_LOCATION,
-                            Manifest.permission.ACCESS_COARSE_LOCATION
-                        ),
-                        1001
-                    )
-                } else {
-                    startGpsTrackingSafely()
-                }
+            val fine = checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+            if (!fine) {
+                requestPermissions(
+                    arrayOf(
+                        Manifest.permission.ACCESS_FINE_LOCATION,
+                        Manifest.permission.ACCESS_COARSE_LOCATION
+                    ),
+                    1001
+                )
             } else {
                 startGpsTrackingSafely()
             }
@@ -1096,8 +1210,10 @@ class MainActivity : Activity() {
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         try {
-            if ((requestCode == 1001 || requestCode == 1002) && grantResults.any { it == PackageManager.PERMISSION_GRANTED }) {
-                startGpsTrackingSafely()
+            if (requestCode == 1001 || requestCode == 1002) {
+                if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
+                    startGpsTrackingSafely()
+                }
                 webView?.evaluateJavascript("if(window.refreshGpsBootStatus) window.refreshGpsBootStatus();", null)
             }
         } catch (_: Throwable) {}
@@ -1361,124 +1477,55 @@ class MainActivity : Activity() {
         }
 
         @JavascriptInterface
+        fun getOtaRepository(): String = BuildConfig.OTA_REPOSITORY
+
+        @JavascriptInterface
         fun startUpdateDownload(apkUrl: String) {
             startUpdateDownloadWithHash(apkUrl, "")
         }
 
         @JavascriptInterface
         fun startUpdateDownloadWithHash(apkUrl: String, expectedSha256: String) {
-            if (isOtaDownloadingNow) return
-            if (!isAllowedUpdateUrl(apkUrl)) {
+            if (!updatePolicy.isAllowedReleaseUrl(apkUrl)) {
                 pushOtaStatusToWeb(0, "ERROR", "Alamat unduhan APK tidak diizinkan.")
                 return
             }
 
-            isOtaDownloadingNow = true
+            val expectedHash = expectedSha256.trim().lowercase()
+            if (!UpdatePolicy.isValidSha256(expectedHash)) {
+                pushOtaStatusToWeb(0, "ERROR", "Checksum SHA-256 pembaruan wajib tersedia.")
+                return
+            }
+            if (!otaBusy.compareAndSet(false, true)) return
             pushOtaStatusToWeb(4, "DOWNLOADING", "Menghubungi server GitHub Release...")
 
             Thread {
+                var update: PendingUpdate? = null
                 try {
-                    val outDir = getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS) ?: cacheDir
-                    if (!outDir.exists()) outDir.mkdirs()
-                    val targetFile = File(outDir, "PangDash_Update.apk")
-                    if (targetFile.exists()) targetFile.delete()
-
-                    // Ikuti hingga 6 kali HTTP 301/302/307/308 Redirect (GitHub Releases -> objects.githubusercontent.com)
-                    var currentUrl = apkUrl
-                    var connection: HttpURLConnection? = null
-                    var redirectCount = 0
-
-                    while (redirectCount < 6) {
-                        val urlObj = URL(currentUrl)
-                        val conn = (urlObj.openConnection() as HttpURLConnection).apply {
-                            connectTimeout = 20000
-                            readTimeout = 30000
-                            instanceFollowRedirects = true
-                            requestMethod = "GET"
-                            setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 13; PangDash-OTA) AppleWebKit/537.36")
-                            setRequestProperty("Accept", "application/octet-stream, application/vnd.android.package-archive, */*")
-                        }
-                        conn.connect()
-                        val code = conn.responseCode
-                        if (code in listOf(
-                                HttpURLConnection.HTTP_MOVED_PERM,
-                                HttpURLConnection.HTTP_MOVED_TEMP,
-                                HttpURLConnection.HTTP_SEE_OTHER,
-                                307,
-                                308
-                            )
-                        ) {
-                            val nextLoc = conn.getHeaderField("Location")
-                            conn.disconnect()
-                            if (nextLoc.isNullOrBlank()) break
-                            currentUrl = nextLoc
-                            redirectCount++
-                        } else {
-                            connection = conn
-                            break
-                        }
-                    }
-
-                    val finalConn = connection ?: throw Exception("Tidak dapat terhubung ke server unduhan")
-                    if (finalConn.responseCode != HttpURLConnection.HTTP_OK) {
-                        val errCode = finalConn.responseCode
-                        finalConn.disconnect()
-                        throw Exception("Server mengembalikan status HTTP $errCode (Pastikan repositori publik & rilis APK tersedia)")
-                    }
-
-                    val totalBytes = finalConn.contentLengthLong
-                    var downloadedBytes = 0L
+                    val outDir = File(cacheDir, "ota")
+                    check(outDir.isDirectory || outDir.mkdirs()) { "Folder cache pembaruan tidak tersedia." }
+                    val targetFile = File.createTempFile("PangDash_Update_", ".apk", outDir)
+                    val candidate = PendingUpdate(targetFile, expectedHash)
+                    update = candidate
                     var lastReportTime = 0L
-
-                    finalConn.inputStream.use { input ->
-                        FileOutputStream(targetFile).use { output ->
-                            val buffer = ByteArray(32768)
-                            var read: Int
-                            while (input.read(buffer).also { read = it } != -1) {
-                                output.write(buffer, 0, read)
-                                downloadedBytes += read
-                                val now = SystemClock.uptimeMillis()
-                                if (now - lastReportTime > 180L) {
-                                    lastReportTime = now
-                                    val pct = if (totalBytes > 0) {
-                                        ((downloadedBytes * 100L) / totalBytes).toInt().coerceIn(5, 99)
-                                    } else {
-                                        50
-                                    }
-                                    val mbDown = String.format("%.2f", downloadedBytes / (1024.0 * 1024.0))
-                                    val mbTot = if (totalBytes > 0) String.format(" / %.2f MB", totalBytes / (1024.0 * 1024.0)) else " MB"
-                                    pushOtaStatusToWeb(pct, "DOWNLOADING", "Mengunduh PangDash APK... ($pct% • $mbDown$mbTot)")
-                                }
+                    UpdateDownloader(updatePolicy).download(apkUrl, expectedHash, targetFile) { downloadedBytes, totalBytes ->
+                        val now = SystemClock.uptimeMillis()
+                        if (now - lastReportTime > 180L) {
+                            lastReportTime = now
+                            val pct = if (totalBytes > 0) {
+                                ((downloadedBytes * 100L) / totalBytes).toInt().coerceIn(5, 99)
+                            } else {
+                                50
                             }
-                            output.flush()
+                            val mbDown = String.format("%.2f", downloadedBytes / (1024.0 * 1024.0))
+                            val mbTot = if (totalBytes > 0) String.format(" / %.2f MB", totalBytes / (1024.0 * 1024.0)) else " MB"
+                            pushOtaStatusToWeb(pct, "DOWNLOADING", "Mengunduh PangDash APK... ($pct% • $mbDown$mbTot)")
                         }
                     }
-                    finalConn.disconnect()
-
-                    if (!targetFile.exists() || targetFile.length() < 50_000L) {
-                        throw Exception("File APK hasil unduhan tidak lengkap (${targetFile.length()} bytes)")
-                    }
-
-                    val expectedHash = expectedSha256.trim().lowercase()
-                    if (expectedHash.matches(Regex("^[a-f0-9]{64}$"))) {
-                        val actualHash = sha256Of(targetFile)
-                        if (actualHash != expectedHash) {
-                            targetFile.delete()
-                            throw Exception("Checksum APK tidak cocok. Unduhan dibatalkan demi keamanan.")
-                        }
-                    }
-
-                    if (!apkSignerMatchesInstalled(targetFile)) {
-                        targetFile.delete()
-                        throw Exception("Sertifikat APK berbeda dengan aplikasi terpasang. Lakukan instal ulang manual satu kali.")
-                    }
-
-                    isOtaDownloadingNow = false
-                    pushOtaStatusToWeb(100, "COMPLETE", "Unduhan selesai 100%! Membuka penginstal Android...")
-                    installApkFromFile(targetFile)
+                    pushOtaStatusToWeb(99, "DOWNLOADING", "Memverifikasi identitas APK...")
+                    installApkFromFile(candidate)
                 } catch (e: Throwable) {
-                    isOtaDownloadingNow = false
-                    pushOtaStatusToWeb(0, "ERROR", "Unduhan gagal: ${e.message}")
+                    failOtaUpdate(update, "Unduhan gagal: ${e.message}")
                 }
             }.start()
         }
@@ -1749,19 +1796,32 @@ class MainActivity : Activity() {
                     val am = audioManager ?: return@runOnUiThread
                     val wasPlaying = am.isMusicActive
 
-                    // 1. Jika MediaListenerService aktif, gunakan TransportControls langsung
+                    // 1. Jika MediaListenerService aktif, gunakan TransportControls langsung dan hentikan
+                    // agar Next/Prev tidak ikut dikirim ganda lewat jalur KeyEvent + broadcast legacy.
                     val activeController = MediaListenerService.instance?.getActiveController()
                     if (activeController != null) {
+                        var handled = false
                         try {
                             when (action) {
-                                "next" -> activeController.transportControls.skipToNext()
-                                "prev" -> activeController.transportControls.skipToPrevious()
+                                "next" -> { activeController.transportControls.skipToNext(); handled = true }
+                                "prev" -> { activeController.transportControls.skipToPrevious(); handled = true }
                                 "play_pause" -> {
                                     if (wasPlaying) activeController.transportControls.pause()
                                     else activeController.transportControls.play()
+                                    handled = true
                                 }
                             }
                         } catch (_: Throwable) {}
+                        if (handled) {
+                            mainHandler.postDelayed({
+                                pushAudioPlayingState(am.isMusicActive)
+                                MediaListenerService.instance?.pollActiveMediaSessions()
+                            }, 280)
+                            mainHandler.postDelayed({
+                                pushAudioPlayingState(am.isMusicActive)
+                            }, 650)
+                            return@runOnUiThread
+                        }
                     }
 
                     // 2. Kirim KeyEvent via AudioManager.dispatchMediaKeyEvent pada Main Thread
@@ -1969,37 +2029,37 @@ class MainActivity : Activity() {
                     }
 
                     writeMcuHardwareVolume(clamped)
-                } catch (_: Throwable) {}
-            }
 
-            // Jika ROM Headunit mengunci STREAM_MUSIC (MCU Amplifier Mode), kirim step hardware KeyEvent + adjustStreamVolume
-            if (deltaMcuSteps != 0) {
-                volumeStepExecutor.execute {
-                    try {
-                        isInternalVolumeStepping = true
-                        val am = audioManager
-                        val dir = if (deltaMcuSteps > 0) AudioManager.ADJUST_RAISE else AudioManager.ADJUST_LOWER
-                        val keyCode = if (deltaMcuSteps > 0) KeyEvent.KEYCODE_VOLUME_UP else KeyEvent.KEYCODE_VOLUME_DOWN
-                        val stepsCount = abs(deltaMcuSteps).coerceAtMost(12)
-                        val inst = Instrumentation()
-
-                        for (i in 0 until stepsCount) {
-                            runOnUiThread {
-                                try {
-                                    am?.adjustStreamVolume(AudioManager.STREAM_MUSIC, dir, AudioManager.FLAG_SHOW_UI)
-                                } catch (_: Throwable) {}
-                            }
+                    // Hanya pada ROM Headunit yang mengunci STREAM_MUSIC (MCU Amplifier Mode),
+                    // kirim step hardware KeyEvent + adjustStreamVolume agar tidak overshoot di perangkat normal.
+                    if (isFixedStreamHeadunit && deltaMcuSteps != 0) {
+                        volumeStepExecutor.execute {
                             try {
-                                inst.sendKeyDownUpSync(keyCode)
-                            } catch (_: Throwable) {}
-                            Thread.sleep(32)
+                                isInternalVolumeStepping = true
+                                val dir = if (deltaMcuSteps > 0) AudioManager.ADJUST_RAISE else AudioManager.ADJUST_LOWER
+                                val keyCode = if (deltaMcuSteps > 0) KeyEvent.KEYCODE_VOLUME_UP else KeyEvent.KEYCODE_VOLUME_DOWN
+                                val stepsCount = abs(deltaMcuSteps).coerceAtMost(12)
+                                val inst = Instrumentation()
+
+                                for (i in 0 until stepsCount) {
+                                    runOnUiThread {
+                                        try {
+                                            am.adjustStreamVolume(AudioManager.STREAM_MUSIC, dir, AudioManager.FLAG_SHOW_UI)
+                                        } catch (_: Throwable) {}
+                                    }
+                                    try {
+                                        inst.sendKeyDownUpSync(keyCode)
+                                    } catch (_: Throwable) {}
+                                    Thread.sleep(32)
+                                }
+                            } catch (_: Throwable) {
+                            } finally {
+                                lastUserSliderSetTimestamp = SystemClock.uptimeMillis()
+                                isInternalVolumeStepping = false
+                            }
                         }
-                    } catch (_: Throwable) {
-                    } finally {
-                        lastUserSliderSetTimestamp = SystemClock.uptimeMillis()
-                        isInternalVolumeStepping = false
                     }
-                }
+                } catch (_: Throwable) {}
             }
         }
 
@@ -2141,7 +2201,7 @@ class MainActivity : Activity() {
                             Intent(Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS)
                                 .putExtra(
                                     Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME,
-                                    component
+                                    component.flattenToString()
                                 )
                                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                         )

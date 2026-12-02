@@ -35,6 +35,10 @@ val ablyApiKey = ((findProperty("ablyKey") as String?) ?: System.getenv("ABLY_AP
 val syncProvider = ((findProperty("syncProvider") as String?) ?: System.getenv("SYNC_PROVIDER") ?: "")
     .trim()
     .ifBlank { if (ablyApiKey.isNotBlank()) "ably" else "ntfy" }
+val otaRepository = (System.getenv("GITHUB_REPOSITORY") ?: "rakamartha/headunit-launcher").trim()
+require(Regex("^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$").matches(otaRepository)) {
+    "GITHUB_REPOSITORY harus berformat pemilik/repo"
+}
 
 fun buildConfigString(value: String): String {
     return "\"" + value.replace("\\", "\\\\").replace("\"", "\\\"") + "\""
@@ -59,6 +63,7 @@ android {
         versionName = "1.4"
         buildConfigField("String", "SYNC_PROVIDER", buildConfigString(syncProvider))
         buildConfigField("String", "ABLY_API_KEY", buildConfigString(ablyApiKey))
+        buildConfigField("String", "OTA_REPOSITORY", buildConfigString(otaRepository))
     }
 
     signingConfigs {
@@ -109,4 +114,5 @@ android {
 }
 
 dependencies {
+    testImplementation("junit:junit:4.13.2")
 }
