@@ -131,6 +131,8 @@ class MainActivity : Activity() {
     private var activityCreateElapsed: Long = 0L
     private val mainHandler = Handler(Looper.getMainLooper())
     private val REQ_HOME_ROLE = 2002
+    private val REQ_BLUETOOTH_CONNECT = 1003
+    private var obdManager: ObdManager? = null
     private var prefs: SharedPreferences? = null
     private var trackedVolumePercent: Int = 50
     private var isFixedStreamHeadunit: Boolean = false
@@ -609,6 +611,34 @@ class MainActivity : Activity() {
         MediaListenerService.onMediaChangedCallback = { title, artist, pkg, playing ->
             pushMediaToWeb(title, artist, pkg, playing)
         }
+
+        obdManager = ObdManager(
+            context = this,
+            onStatus = { state, message, deviceName ->
+                runOnUiThread {
+                    webView?.evaluateJavascript(
+                        "if(window.onNativeObdStatus) window.onNativeObdStatus(${JSONObject.quote(state)}, ${JSONObject.quote(message)}, ${JSONObject.quote(deviceName)});",
+                        null
+                    )
+                }
+            },
+            onTelemetry = { json ->
+                runOnUiThread {
+                    webView?.evaluateJavascript(
+                        "if(window.onNativeObdUpdate) window.onNativeObdUpdate(${JSONObject.quote(json)});",
+                        null
+                    )
+                }
+            },
+            onDtcResult = { json ->
+                runOnUiThread {
+                    webView?.evaluateJavascript(
+                        "if(window.onNativeObdDtc) window.onNativeObdDtc(${JSONObject.quote(json)});",
+                        null
+                    )
+                }
+            }
+        )
 
         registerMediaBroadcasts()
         registerVolumeSyncWatchers()
@@ -1166,6 +1196,8 @@ class MainActivity : Activity() {
             audioPlaybackCallback = null
         } catch (_: Throwable) {}
         MediaListenerService.onMediaChangedCallback = null
+        try { obdManager?.disconnect() } catch (_: Throwable) {}
+        obdManager = null
         mainHandler.removeCallbacksAndMessages(null)
         try { volumeStepExecutor.shutdownNow() } catch (_: Throwable) {}
         pendingOtaUpdate?.file?.delete()
@@ -1215,6 +1247,13 @@ class MainActivity : Activity() {
                     startGpsTrackingSafely()
                 }
                 webView?.evaluateJavascript("if(window.refreshGpsBootStatus) window.refreshGpsBootStatus();", null)
+            } else if (requestCode == REQ_BLUETOOTH_CONNECT) {
+                val granted = Build.VERSION.SDK_INT < Build.VERSION_CODES.S ||
+                    checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED
+                webView?.evaluateJavascript(
+                    "if(window.onNativeObdBluetoothReady) window.onNativeObdBluetoothReady($granted);",
+                    null
+                )
             }
         } catch (_: Throwable) {}
     }
@@ -2218,6 +2257,80 @@ class MainActivity : Activity() {
                         startActivity(Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                     } catch (_: Throwable) {}
                 }
+            }
+        }
+
+        @JavascriptInterface
+        fun hasBluetoothPermission(): Boolean {
+            return obdManager?.hasBluetoothConnectPermission() ?: (Build.VERSION.SDK_INT < Build.VERSION_CODES.S)
+        }
+
+        @JavascriptInterface
+        fun requestBluetoothPermission() {
+            runOnUiThread {
+                try {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                        if (checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED) {
+                            requestPermissions(arrayOf(Manifest.permission.BLUETOOTH_CONNECT), REQ_BLUETOOTH_CONNECT)
+                        } else {
+                            webView?.evaluateJavascript(
+                                "if(window.onNativeObdBluetoothReady) window.onNativeObdBluetoothReady(true);",
+                                null
+                            )
+                        }
+                    } else {
+                        webView?.evaluateJavascript(
+                            "if(window.onNativeObdBluetoothReady) window.onNativeObdBluetoothReady(true);",
+                            null
+                        )
+                    }
+                } catch (_: Throwable) {}
+            }
+        }
+
+        @JavascriptInterface
+        fun getPairedBluetoothDevicesJson(): String {
+            return obdManager?.listPairedBluetoothDevicesJson() ?: "[]"
+        }
+
+        @JavascriptInterface
+        fun openBluetoothSettings() {
+            runOnUiThread {
+                try {
+                    startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                } catch (_: Throwable) {
+                    try {
+                        startActivity(Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                    } catch (_: Throwable) {}
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun connectObdBluetooth(address: String) {
+            obdManager?.connectBluetooth(address)
+        }
+
+        @JavascriptInterface
+        fun connectObdWifi(host: String, port: Int) {
+            obdManager?.connectWifi(host, port)
+        }
+
+        @JavascriptInterface
+        fun disconnectObd() {
+            obdManager?.disconnect()
+        }
+
+        @JavascriptInterface
+        fun scanObdDtc() {
+            obdManager?.requestDtcScan()
+        }
+
+        @JavascriptInterface
+        fun configureObdFuel(isDiesel: Boolean, engineCc: Int) {
+            obdManager?.let { mgr ->
+                mgr.isDiesel = isDiesel
+                mgr.engineDisplacementCc = engineCc.coerceIn(600, 8000)
             }
         }
     }

@@ -241,6 +241,87 @@
         .col-5 { grid-column: span 5 / span 5; }
         .col-3 { grid-column: span 3 / span 3; }
         .hidden { display: none !important; }
+
+        /* 2-Slide Center Panel (Peta GPS <-> OBD-II & BBM) */
+        .tnum { font-variant-numeric: tabular-nums; font-feature-settings: 'tnum'; }
+        #center-track {
+            display: flex;
+            width: 200%;
+            height: 100%;
+            transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: transform;
+        }
+        #center-track.dragging { transition: none; }
+        .center-slide {
+            width: 50%;
+            height: 100%;
+            flex-shrink: 0;
+            position: relative;
+            overflow: hidden;
+        }
+        #obd-slide-panel {
+            background:
+                linear-gradient(155deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.02) 100%),
+                var(--panel-dark-bg);
+        }
+        .slide-pill-btn {
+            padding: 5px 13px;
+            border-radius: 999px;
+            font-size: 10.5px;
+            font-weight: 800;
+            letter-spacing: 0.04em;
+            border: 1px solid transparent;
+            color: var(--text-muted);
+            background: transparent;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .slide-pill-btn.active {
+            background: var(--btn-primary);
+            color: #ffffff;
+            border-color: var(--accent-light);
+            box-shadow: 0 0 14px var(--accent-glow);
+        }
+        .fuel-chip {
+            padding: 3px 7px;
+            border-radius: 7px;
+            font-size: 9px;
+            font-weight: 800;
+            border: 1px solid var(--border-faint);
+            background: rgba(0,0,0,0.28);
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .fuel-chip.active {
+            background: var(--btn-primary);
+            border-color: var(--accent-light);
+            color: #ffffff;
+        }
+        .obd-mode-tab {
+            flex: 1;
+            padding: 9px 12px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 800;
+            background: var(--panel-bg);
+            color: var(--text-muted);
+            border: 1px solid var(--border-faint);
+            cursor: pointer;
+        }
+        .obd-mode-tab.active {
+            background: var(--btn-primary);
+            color: #ffffff;
+            border-color: var(--accent-light);
+        }
+        @keyframes pulseWarn {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(239,68,68,0.55); }
+            50% { box-shadow: 0 0 0 7px rgba(239,68,68,0); }
+        }
+        .warn-pulse { animation: pulseWarn 1.4s ease-in-out infinite; }
     </style>
 
 <!-- ======================= CSS KHUSUS MODUL SERVIS 17 KOMPONEN ======================= -->
@@ -584,6 +665,119 @@
             </div>
         </div>
 
+        <!-- MODAL 5: PENGATURAN KONEKSI OBD-II ELM327 & ESTIMASI BBM -->
+        <div id="obd-setup-modal" class="hidden" style="position:absolute; inset:0; z-index:105; background:rgba(7,3,18,0.88); backdrop-filter:blur(12px); display:flex; align-items:center; justify-content:center; padding:22px;">
+            <div class="glass-card" style="width:720px; max-height:640px; border-radius:22px; padding:22px; background:linear-gradient(145deg, var(--bg-secondary) 0%, var(--bg-primary) 100%); border:1.5px solid var(--border-subtle); box-shadow:0 20px 65px rgba(0,0,0,0.85); display:flex; flex-direction:column; gap:12px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border-faint); padding-bottom:10px;">
+                    <div>
+                        <div style="font-size:10px; font-weight:800; color:var(--accent-light); letter-spacing:0.1em;">ADAPTER ELM327 (READ-ONLY AMAN)</div>
+                        <h3 style="font-size:18px; font-weight:900; color:#fff; margin:2px 0 0 0;">Pengaturan Koneksi OBD-II &amp; BBM</h3>
+                    </div>
+                    <button onclick="closeObdSetupModal()" aria-label="Tutup" style="background:var(--btn-secondary); border:1px solid var(--border-faint); color:#fff; width:34px; height:34px; border-radius:10px; font-size:16px; font-weight:900; cursor:pointer;">&times;</button>
+                </div>
+
+                <!-- Status Koneksi Saat Ini -->
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; background:var(--panel-bg); border:1px solid var(--border-faint); border-radius:12px; padding:10px 13px;">
+                    <div style="display:flex; align-items:center; gap:9px; min-width:0;">
+                        <span id="obd-modal-status-dot" style="width:10px; height:10px; border-radius:999px; background:#94a3b8; flex-shrink:0;"></span>
+                        <div style="min-width:0;">
+                            <div id="obd-modal-status-text" style="font-size:12px; font-weight:900; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Belum terhubung ke adapter OBD-II</div>
+                            <div id="obd-modal-device-text" style="font-size:10px; color:var(--text-muted); margin-top:1px;">Pilih Bluetooth Classic (paired) atau Wi-Fi ELM327</div>
+                        </div>
+                    </div>
+                    <button id="btn-obd-disconnect" onclick="disconnectObdAdapter()" class="hidden" style="padding:7px 12px; border-radius:9px; background:rgba(220,38,38,0.28); border:1px solid rgba(248,113,113,0.45); color:#fca5a5; font-size:11px; font-weight:800; cursor:pointer; flex-shrink:0;">Putuskan</button>
+                </div>
+
+                <!-- Tab Mode Bluetooth vs Wi-Fi -->
+                <div style="display:flex; gap:8px;">
+                    <button id="obd-tab-bt" class="obd-mode-tab active" onclick="selectObdConnectionTab('bt')">Bluetooth Classic (ELM327)</button>
+                    <button id="obd-tab-wifi" class="obd-mode-tab" onclick="selectObdConnectionTab('wifi')">Wi-Fi Adapter (TCP LAN)</button>
+                </div>
+
+                <!-- Panel Bluetooth -->
+                <div id="obd-panel-bt" style="display:flex; flex-direction:column; gap:8px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                        <span style="font-size:11px; font-weight:700; color:var(--text-muted);">Perangkat Bluetooth terpasang (ketuk untuk hubungkan):</span>
+                        <div style="display:flex; gap:6px;">
+                            <button onclick="refreshObdBluetoothList()" style="padding:5px 10px; border-radius:8px; background:var(--btn-secondary); border:1px solid var(--border-faint); color:#fff; font-size:10px; font-weight:800; cursor:pointer;">Segarkan</button>
+                            <button onclick="openObdBluetoothSettings()" style="padding:5px 10px; border-radius:8px; background:var(--squircle-bg); border:1px solid var(--border-subtle); color:var(--accent-light); font-size:10px; font-weight:800; cursor:pointer;">Setelan BT</button>
+                        </div>
+                    </div>
+                    <div id="obd-bt-device-list" class="srv-scroll" style="height:142px; overflow-y:auto; display:flex; flex-direction:column; gap:6px; background:var(--input-bg); border:1px solid var(--border-faint); border-radius:12px; padding:8px;"></div>
+                </div>
+
+                <!-- Panel Wi-Fi -->
+                <div id="obd-panel-wifi" class="hidden" style="display:flex; flex-direction:column; gap:9px; background:var(--input-bg); border:1px solid var(--border-faint); border-radius:12px; padding:12px;">
+                    <div style="font-size:11px; color:var(--text-muted); line-height:1.45;">
+                        Hubungkan Wi-Fi headunit ke SSID adapter (mis. <strong>WiFi_OBDII</strong>), lalu masukkan alamat IP LAN lokal adapter.
+                    </div>
+                    <div style="display:flex; gap:8px; align-items:flex-end;">
+                        <div style="flex:2;">
+                            <label style="font-size:10px; font-weight:800; color:var(--accent-light); display:block; margin-bottom:4px;">ALAMAT IP ADAPTER (LAN)</label>
+                            <input id="obd-wifi-host" type="text" value="192.168.0.10" placeholder="192.168.0.10" style="width:100%; padding:8px 10px; border-radius:9px; background:var(--squircle-bg); border:1px solid var(--border-subtle); color:#fff; font-size:12px; font-weight:800;">
+                        </div>
+                        <div style="flex:1;">
+                            <label style="font-size:10px; font-weight:800; color:var(--accent-light); display:block; margin-bottom:4px;">PORT TCP</label>
+                            <input id="obd-wifi-port" type="number" value="35000" min="1" max="65535" style="width:100%; padding:8px 10px; border-radius:9px; background:var(--squircle-bg); border:1px solid var(--border-subtle); color:#fff; font-size:12px; font-weight:800;">
+                        </div>
+                        <button onclick="connectObdWifiFromForm()" style="padding:9px 14px; border-radius:9px; background:linear-gradient(90deg, var(--btn-primary), var(--accent-main)); border:1px solid var(--accent-light); color:#fff; font-size:12px; font-weight:900; cursor:pointer; white-space:nowrap;">Hubungkan</button>
+                    </div>
+                </div>
+
+                <!-- Profil Mesin & Harga BBM -->
+                <div style="display:grid; grid-template-columns:1.1fr 0.9fr 1fr; gap:10px; background:var(--panel-bg); border:1px solid var(--border-faint); border-radius:12px; padding:10px 12px;">
+                    <div>
+                        <div style="font-size:9.5px; font-weight:800; color:var(--accent-light); margin-bottom:5px;">JENIS MESIN</div>
+                        <div style="display:flex; gap:6px;">
+                            <button id="obd-fueltype-gas" onclick="setObdDieselMode(false)" style="flex:1; padding:7px 8px; border-radius:8px; font-size:11px; font-weight:800; background:var(--btn-primary); color:#fff; border:1px solid var(--accent-light); cursor:pointer;">Bensin</button>
+                            <button id="obd-fueltype-diesel" onclick="setObdDieselMode(true)" style="flex:1; padding:7px 8px; border-radius:8px; font-size:11px; font-weight:800; background:var(--squircle-bg); color:var(--text-muted); border:1px solid var(--border-faint); cursor:pointer;">Diesel</button>
+                        </div>
+                    </div>
+                    <div>
+                        <label style="font-size:9.5px; font-weight:800; color:var(--accent-light); display:block; margin-bottom:5px;">KAPASITAS (CC)</label>
+                        <input id="obd-engine-cc" type="number" min="600" max="8000" step="50" value="1500" style="width:100%; padding:7px 9px; border-radius:8px; background:var(--input-bg); border:1px solid var(--border-subtle); color:#fff; font-size:12px; font-weight:800;">
+                    </div>
+                    <div>
+                        <label style="font-size:9.5px; font-weight:800; color:var(--accent-light); display:block; margin-bottom:5px;">HARGA BBM (RP/L)</label>
+                        <input id="obd-custom-price" type="number" min="1000" max="50000" step="100" value="12400" style="width:100%; padding:7px 9px; border-radius:8px; background:var(--input-bg); border:1px solid var(--border-subtle); color:#facc15; font-size:12px; font-weight:900;">
+                    </div>
+                </div>
+
+                <!-- Baris Bawah: Auto-Connect, Demo, Simpan -->
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; padding-top:4px;">
+                    <label style="display:inline-flex; align-items:center; gap:8px; font-size:12px; font-weight:700; color:#e4e4e7; cursor:pointer;">
+                        <input id="obd-autoconnect-chk" type="checkbox" checked style="width:16px; height:16px; accent-color:var(--accent-main);">
+                        <span>Auto-Connect saat menyala</span>
+                    </label>
+                    <div style="display:flex; gap:8px;">
+                        <button id="btn-obd-demo-modal" onclick="toggleObdDemoMode()" style="padding:9px 14px; border-radius:10px; background:var(--squircle-bg); border:1px solid var(--border-subtle); color:#7dd3fc; font-size:12px; font-weight:800; cursor:pointer;">Mode Demo: OFF</button>
+                        <button onclick="saveObdModalSettings()" style="padding:9px 18px; border-radius:10px; background:linear-gradient(90deg, var(--btn-primary), var(--accent-main)); border:1px solid var(--accent-light); color:#fff; font-size:12px; font-weight:900; cursor:pointer;">Simpan &amp; Tutup</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODAL 6: HASIL SCAN KODE ERROR ECU (DTC MODE 03 READ-ONLY) -->
+        <div id="obd-dtc-modal" class="hidden" style="position:absolute; inset:0; z-index:106; background:rgba(7,3,18,0.88); backdrop-filter:blur(12px); display:flex; align-items:center; justify-content:center; padding:24px;">
+            <div class="glass-card" style="width:580px; max-height:540px; border-radius:22px; padding:22px; background:linear-gradient(145deg, var(--bg-secondary) 0%, var(--bg-primary) 100%); border:1.5px solid var(--border-subtle); box-shadow:0 20px 65px rgba(0,0,0,0.85); display:flex; flex-direction:column; gap:12px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border-faint); padding-bottom:10px;">
+                    <div>
+                        <div style="font-size:10px; font-weight:800; color:var(--accent-light); letter-spacing:0.08em;">DIAGNOSTIK ECU (MODE 03 &bull; READ-ONLY)</div>
+                        <h3 style="font-size:18px; font-weight:900; color:#fff; margin:2px 0 0 0;">Pemindaian Kode Error (DTC)</h3>
+                    </div>
+                    <button onclick="closeObdDtcModal()" aria-label="Tutup" style="background:var(--btn-secondary); border:1px solid var(--border-faint); color:#fff; width:34px; height:34px; border-radius:10px; font-size:16px; font-weight:900; cursor:pointer;">&times;</button>
+                </div>
+                <div id="obd-dtc-modal-body" class="srv-scroll" style="max-height:280px; overflow-y:auto; display:flex; flex-direction:column; gap:8px; font-size:12px;"></div>
+                <div style="font-size:10.5px; color:var(--text-muted); line-height:1.45; background:var(--panel-bg); border:1px solid var(--border-faint); border-radius:10px; padding:9px 11px;">
+                    Catatan keselamatan: PangDash hanya <strong>membaca</strong> kode DTC (Mode 03) dan tidak pernah mengirim perintah hapus DTC (Mode 04) agar kondisi mesin tetap aman.
+                </div>
+                <div style="display:flex; gap:10px;">
+                    <button onclick="triggerObdDtcScan()" style="flex:1; padding:11px; border-radius:11px; background:linear-gradient(90deg, var(--btn-primary), var(--accent-main)); border:1px solid var(--accent-light); color:#fff; font-size:12px; font-weight:900; cursor:pointer;">Pindai Ulang Sekarang</button>
+                    <button onclick="closeObdDtcModal()" style="flex:0.7; padding:11px; border-radius:11px; background:var(--squircle-bg); border:1px solid var(--border-subtle); color:var(--text-muted); font-size:12px; font-weight:800; cursor:pointer;">Tutup</button>
+                </div>
+            </div>
+        </div>
+
         <!-- 1. STATUS BAR ATAS (52px) -->
         <header class="hu-header glass-card shrink-0">
             <div style="display:flex; align-items:center; gap:10px;">
@@ -592,6 +786,10 @@
                 <span id="vehicle-brand" style="font-size:14px; font-weight:800; letter-spacing:0.12em; color:var(--text-muted);">PangDash</span>
                 <span style="font-size:12px; color:rgba(216,180,254,0.7);">| 29°C</span>
                 <span id="trip-badge" style="font-size:10px; font-weight:800; padding:3px 10px; border-radius:999px; background:var(--dock-active-bg); border:1px solid var(--border-subtle); color:var(--text-muted);">MODE: PRIBADI</span>
+                <button id="hdr-obd-pill" onclick="handleHeaderObdPillClick()" title="Status OBD-II — Ketuk untuk buka panel OBD-II & BBM" style="font-size:10px; font-weight:800; padding:4px 10px; border-radius:999px; background:rgba(148,163,184,0.14); border:1px solid rgba(148,163,184,0.34); color:#cbd5e1; display:inline-flex; align-items:center; gap:6px; cursor:pointer; transition:all 0.2s;">
+                    <span id="hdr-obd-dot" style="width:7px; height:7px; border-radius:999px; background:#94a3b8;"></span>
+                    <span id="hdr-obd-text" class="tnum">OBD &bull; Siap</span>
+                </button>
             </div>
 
             <div style="display:flex; align-items:baseline; gap:8px;">
@@ -615,10 +813,16 @@
             <!-- TAB 1: BERANDA (1280x720 Presisi) -->
             <section id="view-home" class="hu-home-grid">
                 
-                <!-- KOLOM KIRI (4 Kolom): Speedometer GPS Real-Time (Mulai dari 0,0 KM) -->
+                <!-- KOLOM KIRI (4 Kolom): Speedometer OBD-II / GPS Real-Time + Indikator ECO -->
                 <div class="col-4 glass-card" style="border-radius:16px; padding:18px; display:flex; flex-direction:column; justify-content:space-between; height:100%;">
-                    <div style="display:flex; justify-content:space-between; align-items:center;">
-                        <span style="font-size:11px; font-weight:800; letter-spacing:0.1em; color:var(--text-muted);">SPEEDOMETER GPS</span>
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                        <div style="display:flex; align-items:center; gap:7px;">
+                            <span style="font-size:11px; font-weight:800; letter-spacing:0.1em; color:var(--text-muted);">SPEEDOMETER</span>
+                            <span id="speed-eco-badge" onclick="goToCenterSlide(1)" title="Indikator gaya berkendara otomatis dari OBD-II" style="font-size:10px; font-weight:900; letter-spacing:0.12em; padding:3px 9px; border-radius:999px; background:rgba(148,163,184,0.14); color:#94a3b8; border:1px solid rgba(148,163,184,0.32); display:inline-flex; align-items:center; gap:5px; cursor:pointer; transition:all 0.25s ease;">
+                                <span id="speed-eco-dot" style="width:6px; height:6px; border-radius:999px; background:#94a3b8;"></span>
+                                <span>ECO</span>
+                            </span>
+                        </div>
                         <span id="gps-badge" style="font-size:10px; font-weight:800; padding:3px 10px; border-radius:999px; background:rgba(16,185,129,0.2); color:#6ee7b7; border:1px solid rgba(16,185,129,0.35);">GPS REAL-TIME</span>
                     </div>
 
@@ -726,34 +930,221 @@
                     </div>
                 </div>
 
-                <!-- KOLOM TENGAH (5 Kolom, Tinggi Penuh 552px): FULL TAMPILAN MAPS REAL-TIME BEBAS WATERMARK API KEY -->
-                <div class="col-5 glass-card" style="height:552px; border-radius:16px; position:relative; overflow:hidden; display:flex; flex-direction:column; justify-content:space-between;">
-                    
-                    <!-- Peta GPS Interaktif Real-Time (Google Maps Road Tiles + Jejak Perjalanan) -->
-                    <div id="live-map" class="map-dark-tiles" style="position:absolute; inset:0; width:100%; height:100%; z-index:1;"></div>
+                <!-- KOLOM TENGAH (5 Kolom, Tinggi Penuh 552px): 2-SLIDE PETA GPS <-> OBD-II & ESTIMASI BBM -->
+                <div id="center-card" class="col-5 glass-card" style="height:552px; border-radius:16px; position:relative; overflow:hidden; display:flex; flex-direction:column;">
 
-                    <!-- Bar Atas Peta -->
-                    <div class="glass-map-bar" style="position:relative; z-index:10; margin:12px; padding:10px 12px; border-radius:14px; display:flex; justify-content:space-between; align-items:center;">
-                        <div style="display:flex; align-items:center; gap:8px; overflow:hidden;">
-                            <span style="width:30px; height:30px; border-radius:9px; background:var(--squircle-bg); border:1px solid var(--border-subtle); display:flex; align-items:center; justify-content:center; flex-shrink:0;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent-light)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></span>
-                            <div style="overflow:hidden;">
-                                <div style="font-size:9px; font-weight:800; color:var(--accent-light); letter-spacing:0.06em;">PETA PELACAK LOKASI GPS</div>
-                                <div id="map-coord-text" style="font-size:11px; font-weight:800; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Mengunci lokasi GPS...</div>
-                            </div>
+                    <!-- Bar Pengalih Slide Mengambang (2 Slide: Peta GPS <-> OBD-II & BBM) -->
+                    <div id="center-switcher-bar" class="glass-map-bar" style="position:absolute; top:10px; left:10px; right:10px; z-index:25; padding:6px 8px; border-radius:13px; display:flex; align-items:center; justify-content:space-between; gap:6px; touch-action:pan-y;">
+                        <button onclick="stepCenterSlide(-1)" aria-label="Slide Sebelumnya" style="width:28px; height:28px; border-radius:9px; background:var(--btn-secondary); border:1px solid var(--border-faint); color:#fff; font-size:14px; font-weight:900; display:flex; align-items:center; justify-content:center; cursor:pointer;">&lsaquo;</button>
+
+                        <div style="display:flex; align-items:center; gap:4px; background:rgba(0,0,0,0.34); padding:3px; border-radius:999px; border:1px solid var(--border-faint);">
+                            <button id="center-pill-0" class="slide-pill-btn active" onclick="goToCenterSlide(0)">
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                                <span>PETA GPS</span>
+                            </button>
+                            <button id="center-pill-1" class="slide-pill-btn" onclick="goToCenterSlide(1)">
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 12l4-3"/><path d="M8 16h8"/></svg>
+                                <span>OBD-II &amp; BBM</span>
+                                <span id="pill-obd-dot" style="width:6px; height:6px; border-radius:999px; background:#94a3b8;"></span>
+                            </button>
                         </div>
-                        <div style="display:flex; gap:5px; flex-shrink:0;">
-                            <button onclick="toggleMapTheme()" id="btn-map-theme" style="padding:7px 9px; border-radius:9px; background:var(--btn-secondary); border:1px solid var(--border-faint); color:#fff; font-size:10px; font-weight:800; display:inline-flex;align-items:center;gap:5px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--accent-light)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg> <span>Gelap</span></button>
-                            <button onclick="centerMapOnCar()" style="padding:7px 9px; border-radius:9px; background:var(--btn-secondary); border:1px solid var(--border-faint); color:#fff; font-size:10px; font-weight:800; display:inline-flex;align-items:center;gap:5px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--accent-light)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/></svg> <span>Pusatkan</span></button>
-                            <button onclick="launchHeadunitMaps('')" style="padding:7px 10px; border-radius:9px; background:var(--btn-primary); border:none; color:#fff; font-size:10px; font-weight:800; display:inline-flex;align-items:center;gap:5px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--accent-light)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg> <span>Maps</span></button>
-                        </div>
+
+                        <button onclick="stepCenterSlide(1)" aria-label="Slide Berikutnya" style="width:28px; height:28px; border-radius:9px; background:var(--btn-secondary); border:1px solid var(--border-faint); color:#fff; font-size:14px; font-weight:900; display:flex; align-items:center; justify-content:center; cursor:pointer;">&rsaquo;</button>
                     </div>
 
-                    <!-- Bar Bawah Peta -->
-                    <div class="glass-map-bar" style="position:relative; z-index:10; margin:12px; padding:10px; border-radius:14px; display:flex; gap:8px;">
-                        <button onclick="launchHeadunitMaps('Rumah')" style="flex:1; padding:9px; border-radius:10px; background:var(--btn-secondary); border:1px solid var(--border-faint); color:#fff; font-size:11px; font-weight:800; display:inline-flex;align-items:center;justify-content:center;gap:6px;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--accent-light)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg> <span>Rute Rumah</span></button>
-                        <button onclick="launchHeadunitMaps('Kantor')" style="flex:1; padding:9px; border-radius:10px; background:var(--btn-secondary); border:1px solid var(--border-faint); color:#fff; font-size:11px; font-weight:800; display:inline-flex;align-items:center;justify-content:center;gap:6px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--accent-light)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;"><rect x="4" y="2" width="16" height="20" rx="2" ry="2"/><path d="M9 22v-4h6v4M8 6h.01M16 6h.01M12 6h.01M12 10h.01M12 14h.01M16 10h.01M16 14h.01M8 10h.01M8 14h.01"/></svg> <span>Rute Kantor</span></button>
-                        <button onclick="launchHeadunitMaps('SPBU Terdekat')" style="flex:1; padding:9px; border-radius:10px; background:var(--btn-secondary); border:1px solid var(--border-faint); color:#fff; font-size:11px; font-weight:800; display:inline-flex;align-items:center;justify-content:center;gap:6px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--accent-light)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;"><line x1="3" y1="22" x2="15" y2="22"/><line x1="4" y1="9" x2="14" y2="9"/><path d="M14 22V4a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v18"/><path d="M14 13h2a2 2 0 0 1 2 2v2a2 2 0 0 0 2 2h0a2 2 0 0 0 2-2V9.83a2 2 0 0 0-.59-1.42L18 5"/></svg> <span>Cari SPBU</span></button>
-                        <button onclick="launchHeadunitMaps('Bengkel Mobil Terdekat')" style="flex:1; padding:9px; border-radius:10px; background:var(--btn-secondary); border:1px solid var(--border-faint); color:#fff; font-size:11px; font-weight:800; display:inline-flex;align-items:center;justify-content:center;gap:6px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--accent-light)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg> <span>Bengkel</span></button>
+                    <!-- Track 2 Slide -->
+                    <div id="center-track">
+
+                        <!-- ==================== SLIDE 0: PETA GPS REAL-TIME ==================== -->
+                        <div class="center-slide">
+                            <!-- Peta GPS Interaktif Real-Time (Google Maps Road Tiles + Jejak Perjalanan) -->
+                            <div id="live-map" class="map-dark-tiles" style="position:absolute; inset:0; width:100%; height:100%; z-index:1;"></div>
+
+                            <!-- Bar Info Koordinat & Kontrol Peta (di bawah switcher bar) -->
+                            <div style="position:absolute; top:58px; left:10px; right:10px; z-index:10; display:flex; justify-content:space-between; align-items:center; gap:6px; pointer-events:none;">
+                                <div class="glass-map-bar" style="padding:6px 10px; border-radius:11px; display:flex; align-items:center; gap:7px; min-width:0; max-width:52%; pointer-events:auto;">
+                                    <span style="width:8px; height:8px; border-radius:999px; background:var(--accent-light); flex-shrink:0;"></span>
+                                    <div id="map-coord-text" style="font-size:10.5px; font-weight:800; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Mengunci lokasi GPS...</div>
+                                </div>
+                                <div style="display:flex; gap:5px; flex-shrink:0; pointer-events:auto;">
+                                    <button onclick="toggleMapTheme()" id="btn-map-theme" class="glass-map-bar" style="padding:6px 9px; border-radius:9px; color:#fff; font-size:10px; font-weight:800; display:inline-flex; align-items:center; gap:4px; cursor:pointer;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--accent-light)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg> <span>Gelap</span></button>
+                                    <button onclick="centerMapOnCar()" class="glass-map-bar" style="padding:6px 9px; border-radius:9px; color:#fff; font-size:10px; font-weight:800; display:inline-flex; align-items:center; gap:4px; cursor:pointer;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--accent-light)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/></svg> <span>Pusatkan</span></button>
+                                    <button onclick="launchHeadunitMaps('')" style="padding:6px 10px; border-radius:9px; background:var(--btn-primary); border:1px solid var(--accent-light); color:#fff; font-size:10px; font-weight:800; display:inline-flex; align-items:center; gap:4px; cursor:pointer;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg> <span>Maps</span></button>
+                                </div>
+                            </div>
+
+                            <!-- Strip Mini OBD-II & BBM di atas bar bawah Peta -->
+                            <div id="map-obd-strip" onclick="goToCenterSlide(1)" class="glass-map-bar" style="position:absolute; bottom:66px; left:10px; right:10px; z-index:10; padding:7px 12px; border-radius:12px; display:flex; align-items:center; justify-content:space-between; gap:8px; cursor:pointer;">
+                                <div id="map-obd-summary" class="tnum" style="display:flex; align-items:center; gap:10px; font-size:11px; font-weight:800; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                                    <span>OBD-II belum terhubung &bull; Ketuk untuk Atur / Demo</span>
+                                </div>
+                                <span style="font-size:10px; font-weight:800; color:var(--accent-light); flex-shrink:0;">OBD-II &rsaquo;</span>
+                            </div>
+
+                            <!-- Bar Bawah Peta -->
+                            <div class="glass-map-bar" style="position:absolute; bottom:10px; left:10px; right:10px; z-index:10; padding:8px; border-radius:13px; display:flex; gap:6px;">
+                                <button onclick="launchHeadunitMaps('Rumah')" style="flex:1; padding:8px 6px; border-radius:9px; background:var(--btn-secondary); border:1px solid var(--border-faint); color:#fff; font-size:10.5px; font-weight:800; display:inline-flex; align-items:center; justify-content:center; gap:5px; cursor:pointer;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--accent-light)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg> <span>Rumah</span></button>
+                                <button onclick="launchHeadunitMaps('Kantor')" style="flex:1; padding:8px 6px; border-radius:9px; background:var(--btn-secondary); border:1px solid var(--border-faint); color:#fff; font-size:10.5px; font-weight:800; display:inline-flex; align-items:center; justify-content:center; gap:5px; cursor:pointer;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--accent-light)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;"><rect x="4" y="2" width="16" height="20" rx="2" ry="2"/><path d="M9 22v-4h6v4M8 6h.01M16 6h.01M12 6h.01M12 10h.01M12 14h.01M16 10h.01M16 14h.01M8 10h.01M8 14h.01"/></svg> <span>Kantor</span></button>
+                                <button onclick="launchHeadunitMaps('SPBU Terdekat')" style="flex:1; padding:8px 6px; border-radius:9px; background:var(--btn-secondary); border:1px solid var(--border-faint); color:#fff; font-size:10.5px; font-weight:800; display:inline-flex; align-items:center; justify-content:center; gap:5px; cursor:pointer;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--accent-light)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;"><line x1="3" y1="22" x2="15" y2="22"/><line x1="4" y1="9" x2="14" y2="9"/><path d="M14 22V4a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v18"/><path d="M14 13h2a2 2 0 0 1 2 2v2a2 2 0 0 0 2 2h0a2 2 0 0 0 2-2V9.83a2 2 0 0 0-.59-1.42L18 5"/></svg> <span>Cari SPBU</span></button>
+                                <button onclick="launchHeadunitMaps('Bengkel Mobil Terdekat')" style="flex:1; padding:8px 6px; border-radius:9px; background:var(--btn-secondary); border:1px solid var(--border-faint); color:#fff; font-size:10.5px; font-weight:800; display:inline-flex; align-items:center; justify-content:center; gap:5px; cursor:pointer;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--accent-light)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg> <span>Bengkel</span></button>
+                            </div>
+                        </div>
+
+                        <!-- ==================== SLIDE 1: OBD-II & ESTIMASI BBM (GABUNGAN) ==================== -->
+                        <div id="obd-slide-panel" class="center-slide" style="padding:56px 12px 11px 12px; display:flex; flex-direction:column; justify-content:space-between; gap:7px; touch-action:pan-y;">
+
+                            <!-- 1. Subheader Koneksi ELM327 + Tombol Cepat Demo & Atur -->
+                            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; padding:0 2px;">
+                                <div style="display:flex; align-items:center; gap:7px; min-width:0;">
+                                    <span id="obd-conn-dot" style="width:8px; height:8px; border-radius:999px; background:#94a3b8; flex-shrink:0;"></span>
+                                    <span id="obd-conn-label" style="font-size:11px; font-weight:800; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">OBD-II Belum Terhubung</span>
+                                </div>
+                                <div style="display:flex; align-items:center; gap:5px; flex-shrink:0;">
+                                    <span id="obd-latency-text" class="tnum" style="font-size:9.5px; font-weight:800; color:var(--text-muted); opacity:0.85;">Siaga</span>
+                                    <button id="btn-obd-demo-inline" onclick="toggleObdDemoMode()" style="padding:4px 8px; border-radius:7px; background:var(--squircle-bg); border:1px solid var(--border-faint); color:#7dd3fc; font-size:9.5px; font-weight:800; cursor:pointer;">Demo</button>
+                                    <button onclick="openObdSetupModal()" style="padding:4px 9px; border-radius:7px; background:var(--btn-primary); border:1px solid var(--accent-light); color:#fff; font-size:9.5px; font-weight:900; cursor:pointer;">Atur OBD</button>
+                                </div>
+                            </div>
+
+                            <!-- 2. HERO: Tachometer RPM + Throttle & Beban Mesin -->
+                            <div class="glass-inset" style="border-radius:14px; padding:9px 12px; display:flex; flex-direction:column; gap:6px;">
+                                <div style="display:flex; justify-content:space-between; align-items:baseline;">
+                                    <div>
+                                        <div style="font-size:9px; font-weight:800; letter-spacing:0.08em; color:var(--accent-light);">PUTARAN MESIN (RPM)</div>
+                                        <div style="display:flex; align-items:baseline; gap:5px; margin-top:1px;">
+                                            <span id="obd-rpm-val" class="tnum" style="font-size:32px; font-weight:900; line-height:1; color:#fff;">0</span>
+                                            <span style="font-size:11px; font-weight:800; color:var(--text-muted);">RPM</span>
+                                        </div>
+                                    </div>
+                                    <div style="display:flex; gap:14px; text-align:right;">
+                                        <div>
+                                            <div style="font-size:9px; font-weight:800; color:var(--text-muted);">THROTTLE</div>
+                                            <div id="obd-throttle-val" class="tnum" style="font-size:16px; font-weight:900; color:#38bdf8;">0%</div>
+                                        </div>
+                                        <div>
+                                            <div style="font-size:9px; font-weight:800; color:var(--text-muted);">BEBAN MESIN</div>
+                                            <div id="obd-load-val" class="tnum" style="font-size:16px; font-weight:900; color:#facc15;">0%</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div style="width:100%; height:10px; border-radius:7px; background:rgba(0,0,0,0.44); border:1px solid var(--border-faint); overflow:hidden; position:relative;">
+                                        <div id="obd-rpm-bar" style="width:0%; height:100%; border-radius:6px; background:linear-gradient(90deg, #22c55e 0%, #38bdf8 45%, #facc15 78%, #ef4444 100%); transition:width 0.25s ease;"></div>
+                                        <div style="position:absolute; top:0; bottom:0; left:75%; width:2px; background:rgba(239,68,68,0.85);"></div>
+                                    </div>
+                                    <div style="display:flex; justify-content:space-between; font-size:8.5px; font-weight:800; color:var(--text-muted); margin-top:2px; opacity:0.8;">
+                                        <span>0</span><span>2k</span><span>4k</span><span style="color:#fca5a5;">6k RED</span><span style="color:#f87171;">8k</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 3. GRID 2x2: Suhu Radiator, Tegangan Aki, Kecepatan ECU, Intake & Trim -->
+                            <div style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:7px;">
+                                <!-- Suhu Radiator -->
+                                <div id="card-obd-coolant" class="glass-inset" style="border-radius:13px; padding:8px 11px; display:flex; flex-direction:column; justify-content:space-between; gap:5px;">
+                                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                                        <span style="font-size:9.5px; font-weight:800; color:var(--accent-light);">SUHU RADIATOR</span>
+                                        <span id="obd-coolant-badge" style="font-size:8.5px; font-weight:900; padding:1.5px 6px; border-radius:999px; background:rgba(148,163,184,0.2); color:#cbd5e1;">SIAGA</span>
+                                    </div>
+                                    <div style="display:flex; align-items:baseline; justify-content:space-between;">
+                                        <span id="obd-coolant-val" class="tnum" style="font-size:24px; font-weight:900; color:#fff; line-height:1;">--°C</span>
+                                        <span style="font-size:9px; color:var(--text-muted); font-weight:700;">80–98°C</span>
+                                    </div>
+                                    <div style="width:100%; height:4px; border-radius:999px; background:rgba(255,255,255,0.1); overflow:hidden;">
+                                        <div id="obd-coolant-bar" style="width:0%; height:100%; background:#22c55e; transition:all 0.25s;"></div>
+                                    </div>
+                                </div>
+
+                                <!-- Tegangan Aki -->
+                                <div id="card-obd-volt" class="glass-inset" style="border-radius:13px; padding:8px 11px; display:flex; flex-direction:column; justify-content:space-between; gap:5px;">
+                                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                                        <span style="font-size:9.5px; font-weight:800; color:var(--accent-light);">TEGANGAN AKI</span>
+                                        <span id="obd-volt-badge" style="font-size:8.5px; font-weight:900; padding:1.5px 6px; border-radius:999px; background:rgba(148,163,184,0.2); color:#cbd5e1;">SIAGA</span>
+                                    </div>
+                                    <div style="display:flex; align-items:baseline; justify-content:space-between;">
+                                        <span id="obd-volt-val" class="tnum" style="font-size:24px; font-weight:900; color:#fff; line-height:1;">-- V</span>
+                                        <span id="obd-volt-sub" style="font-size:9px; color:var(--text-muted); font-weight:700;">Menunggu ECU</span>
+                                    </div>
+                                    <div style="width:100%; height:4px; border-radius:999px; background:rgba(255,255,255,0.1); overflow:hidden;">
+                                        <div id="obd-volt-bar" style="width:0%; height:100%; background:#38bdf8; transition:all 0.25s;"></div>
+                                    </div>
+                                </div>
+
+                                <!-- Kecepatan ECU vs GPS -->
+                                <div class="glass-inset" style="border-radius:13px; padding:8px 11px; display:flex; flex-direction:column; justify-content:space-between; gap:4px;">
+                                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                                        <span style="font-size:9.5px; font-weight:800; color:var(--accent-light);">KECEPATAN ECU</span>
+                                        <span style="font-size:8.5px; font-weight:800; color:#7dd3fc;">PID 010D</span>
+                                    </div>
+                                    <div style="display:flex; align-items:baseline; justify-content:space-between;">
+                                        <span class="tnum" style="font-size:22px; font-weight:900; color:#fff; line-height:1;"><span id="obd-vss-val">--</span> <small style="font-size:10px; color:var(--text-muted);">km/j</small></span>
+                                        <span id="obd-vss-diff" class="tnum" style="font-size:9.5px; font-weight:800; color:var(--text-muted);">GPS --</span>
+                                    </div>
+                                </div>
+
+                                <!-- Intake & Fuel Trim -->
+                                <div class="glass-inset" style="border-radius:13px; padding:8px 11px; display:flex; flex-direction:column; justify-content:space-between; gap:4px;">
+                                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                                        <span style="font-size:9.5px; font-weight:800; color:var(--accent-light);">INTAKE &amp; TRIM</span>
+                                        <span style="font-size:8.5px; font-weight:800; color:var(--text-muted);"><span id="obd-air-label">MAF</span> <span id="obd-air-val" class="tnum">--</span></span>
+                                    </div>
+                                    <div style="display:flex; align-items:baseline; justify-content:space-between;">
+                                        <span id="obd-iat-val" class="tnum" style="font-size:22px; font-weight:900; color:#fff; line-height:1;">--°C</span>
+                                        <span id="obd-stft-val" class="tnum" style="font-size:10.5px; font-weight:800; color:var(--text-muted);">STFT --</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 4. BLOK ESTIMASI BBM TERPADU (KM/L • RATA-RATA TRIP • EST. BIAYA TRIP) -->
+                            <div class="glass-inset" style="border-radius:14px; padding:9px 10px; display:flex; flex-direction:column; gap:7px;">
+                                <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                                    <div style="display:flex; align-items:center; gap:5px;">
+                                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#facc15" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 22h12"/><path d="M4 9h10"/><path d="M14 22V4a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v18"/><path d="M14 13h2a2 2 0 0 1 2 2v2a2 2 0 0 0 4 0V9.8L18 5"/></svg>
+                                        <span style="font-size:10px; font-weight:900; letter-spacing:0.06em; color:#facc15;">ESTIMASI BBM</span>
+                                    </div>
+                                    <div style="display:flex; gap:4px;">
+                                        <button data-fuel-price="10000" onclick="selectObdFuelPrice(10000)" class="fuel-chip">Pertalite</button>
+                                        <button data-fuel-price="12400" onclick="selectObdFuelPrice(12400)" class="fuel-chip active">Pertamax</button>
+                                        <button data-fuel-price="13500" onclick="selectObdFuelPrice(13500)" class="fuel-chip">Turbo</button>
+                                        <button data-fuel-price="13800" onclick="selectObdFuelPrice(13800)" class="fuel-chip">Dexlite</button>
+                                    </div>
+                                </div>
+
+                                <!-- 3 Kartu BBM (KM/L, Rata-rata Trip, Est. Biaya Trip) -->
+                                <div style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:7px;">
+                                    <div style="background:rgba(0,0,0,0.32); border:1px solid rgba(56,189,248,0.32); border-radius:11px; padding:8px 6px; text-align:center;">
+                                        <div style="font-size:9px; font-weight:800; color:var(--accent-light); letter-spacing:0.05em;">KM / L</div>
+                                        <div id="fuel-inst-val" class="tnum" style="font-size:22px; font-weight:900; color:#38bdf8; margin-top:2px; line-height:1.05;">--</div>
+                                        <div id="fuel-inst-unit" style="font-size:9px; font-weight:700; color:var(--text-muted); margin-top:2px;">km / liter</div>
+                                    </div>
+
+                                    <div style="background:rgba(0,0,0,0.32); border:1px solid rgba(52,211,153,0.32); border-radius:11px; padding:8px 6px; text-align:center;">
+                                        <div style="font-size:9px; font-weight:800; color:var(--accent-light); letter-spacing:0.05em;">RATA-RATA TRIP</div>
+                                        <div id="fuel-avg-val" class="tnum" style="font-size:22px; font-weight:900; color:#6ee7b7; margin-top:2px; line-height:1.05;">--</div>
+                                        <div id="fuel-used-val" class="tnum" style="font-size:9px; font-weight:700; color:var(--text-muted); margin-top:2px;">0,00 L terpakai</div>
+                                    </div>
+
+                                    <div style="background:rgba(0,0,0,0.32); border:1px solid rgba(250,204,21,0.36); border-radius:11px; padding:8px 6px; text-align:center;">
+                                        <div style="font-size:9px; font-weight:800; color:var(--accent-light); letter-spacing:0.05em;">EST. BIAYA TRIP</div>
+                                        <div id="fuel-cost-val" class="tnum" style="font-size:18px; font-weight:900; color:#facc15; margin-top:4px; line-height:1.1;">Rp 0</div>
+                                        <div id="fuel-rpkm-val" class="tnum" style="font-size:9px; font-weight:700; color:var(--text-muted); margin-top:3px;">Rp 0 / km</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 5. Bar Bawah: Status Check Engine / Scan DTC (Mode 03 Read-Only) -->
+                            <div id="obd-dtc-bar" class="glass-inset" style="border-radius:12px; padding:7px 10px; display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                                <div style="display:flex; align-items:center; gap:8px; min-width:0;">
+                                    <span id="obd-dtc-icon" style="width:25px; height:25px; border-radius:8px; background:rgba(148,163,184,0.18); border:1px solid rgba(148,163,184,0.35); color:#cbd5e1; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:900; flex-shrink:0;">&bull;</span>
+                                    <div style="min-width:0;">
+                                        <div id="obd-dtc-title" style="font-size:11px; font-weight:900; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Check Engine: Menunggu Koneksi</div>
+                                        <div id="obd-dtc-sub" style="font-size:9.5px; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Hubungkan ELM327 untuk memindai DTC (read-only)</div>
+                                    </div>
+                                </div>
+                                <button onclick="openObdDtcModal()" style="padding:6px 11px; border-radius:9px; background:var(--btn-secondary); border:1px solid var(--border-subtle); color:#fff; font-size:10px; font-weight:800; cursor:pointer; flex-shrink:0;">Scan DTC</button>
+                            </div>
+
+                        </div>
                     </div>
                 </div>
 
@@ -1163,12 +1554,16 @@
                                 <input id="gps-offset-slider" type="range" min="0" max="10" value="0" oninput="setGpsOffsetValue(this.value)" style="flex:1; height:6px;">
                                 <button onclick="adjustGpsOffset(1)" style="width:34px; height:34px; border-radius:9px; background:var(--squircle-bg); border:1px solid var(--border-subtle); color:var(--accent-light); font-size:16px; font-weight:900; display:flex; align-items:center; justify-content:center; cursor:pointer;">+</button>
                             </div>
-                            <button onclick="openNotificationAccessGuide()" style="width:100%; padding:8px 10px; border-radius:10px; background:var(--squircle-bg); border:1px solid var(--border-subtle); color:#fff; font-size:11px; font-weight:800; display:flex; align-items:center; justify-content:space-between; gap:8px; cursor:pointer; margin-bottom:10px;">
+                            <button onclick="openNotificationAccessGuide()" style="width:100%; padding:7px 10px; border-radius:10px; background:var(--squircle-bg); border:1px solid var(--border-subtle); color:#fff; font-size:11px; font-weight:800; display:flex; align-items:center; justify-content:space-between; gap:8px; cursor:pointer; margin-bottom:7px;">
                                 <span>Akses Notifikasi Media</span>
                                 <span id="notif-listener-status" style="font-size:10px; font-weight:900; color:#fca5a5;">Memeriksa...</span>
                             </button>
-                            <button onclick="enableGpsBootRecording()" style="width:100%; padding:8px 10px; border-radius:10px; background:var(--squircle-bg); border:1px solid var(--border-subtle); color:#fff; font-size:11px; font-weight:800; cursor:pointer; text-align:left;">
+                            <button onclick="enableGpsBootRecording()" style="width:100%; padding:7px 10px; border-radius:10px; background:var(--squircle-bg); border:1px solid var(--border-subtle); color:#fff; font-size:11px; font-weight:800; cursor:pointer; text-align:left; margin-bottom:7px;">
                                 GPS setelah boot · <span id="gps-boot-status" style="color:var(--text-muted);">Periksa izin</span>
+                            </button>
+                            <button onclick="openObdSetupModal()" style="width:100%; padding:7px 10px; border-radius:10px; background:var(--squircle-bg); border:1px solid var(--border-subtle); color:#fff; font-size:11px; font-weight:800; display:flex; align-items:center; justify-content:space-between; gap:8px; cursor:pointer;">
+                                <span>Adapter OBD-II &amp; BBM</span>
+                                <span id="settings-obd-status" style="font-size:10px; font-weight:900; color:#7dd3fc;">Atur</span>
                             </button>
                         </div>
                         <div style="display:flex; gap:6px;">
@@ -2286,6 +2681,7 @@
         document.getElementById('session-dist').innerText = '0.0 km';
         document.getElementById('session-time').innerText = '00:00';
         document.getElementById('session-max').innerText = '0 km/j';
+        if (typeof resetObdTripFuel === 'function') resetObdTripFuel();
         renderTotalKm();
         queueAutoSyncPayload(true);
         showToast('Seluruh data perjalanan direset kembali ke 0,0 KM');
@@ -2313,9 +2709,27 @@
         const badge = document.getElementById('gps-badge');
         if (!badge) return;
         badge.innerText = text;
-        badge.style.background = color === 'green' ? 'rgba(16,185,129,0.2)' : 'rgba(245,158,11,0.2)';
-        badge.style.color = color === 'green' ? '#6ee7b7' : '#fcd34d';
-        badge.style.borderColor = color === 'green' ? 'rgba(16,185,129,0.35)' : 'rgba(245,158,11,0.35)';
+        if (color === 'cyan') {
+            badge.style.background = 'rgba(56,189,248,0.18)';
+            badge.style.color = '#7dd3fc';
+            badge.style.borderColor = 'rgba(56,189,248,0.42)';
+        } else if (color === 'green') {
+            badge.style.background = 'rgba(16,185,129,0.2)';
+            badge.style.color = '#6ee7b7';
+            badge.style.borderColor = 'rgba(16,185,129,0.35)';
+        } else {
+            badge.style.background = 'rgba(245,158,11,0.2)';
+            badge.style.color = '#fcd34d';
+            badge.style.borderColor = 'rgba(245,158,11,0.35)';
+        }
+    }
+
+    function setSpeedSourceBadge(gpsText, gpsColor, gpsFreshAccurate) {
+        if (typeof isObdSpeedActive === 'function' && isObdSpeedActive()) {
+            setGpsBadge(gpsFreshAccurate ? 'OBD + GPS' : 'OBD REAL-TIME', 'cyan');
+            return;
+        }
+        setGpsBadge(gpsText, gpsColor);
     }
 
     function resetGpsDistanceAnchor() {
@@ -2362,7 +2776,11 @@
             writeStorageThrottled('gc_max_speed_kmh_v1', String(totalMaxSpeedKmh));
         }
         if (!gpsJournalDraining) {
-            renderSpeedValue(calibrated);
+            if (typeof isObdSpeedActive !== 'function' || !isObdSpeedActive()) {
+                renderSpeedValue(calibrated);
+            } else if (typeof updateObdGpsSpeedComparison === 'function') {
+                updateObdGpsSpeedComparison();
+            }
             document.getElementById('session-max').innerText = sessionMaxSpeed + ' km/j';
         }
     }
@@ -2391,7 +2809,7 @@
         if (!validCoords || !freshFix) {
             updateSpeedUI(0);
             resetGpsDistanceAnchor();
-            setGpsBadge('GPS TERTAHAN', 'yellow');
+            setSpeedSourceBadge('GPS TERTAHAN', 'yellow', false);
             return;
         }
         if (lastAcceptedGpsElapsedMs !== null && fixElapsedMs <= lastAcceptedGpsElapsedMs) return;
@@ -2410,10 +2828,10 @@
         if (isGpsProvider !== true || !isFinite(accuracyMeters) || accuracyMeters > MAX_GPS_ACCURACY_METERS) {
             updateSpeedUI(0);
             resetGpsDistanceAnchor();
-            setGpsBadge(isGpsProvider === true ? 'GPS AKURASI RENDAH' : 'LOKASI KASAR - JARAK DIJEDA', 'yellow');
+            setSpeedSourceBadge(isGpsProvider === true ? 'GPS AKURASI RENDAH' : 'LOKASI KASAR - JARAK DIJEDA', 'yellow', false);
             return;
         }
-        setGpsBadge('GPS REAL-TIME', 'green');
+        setSpeedSourceBadge('GPS REAL-TIME', 'green', true);
 
         const now = Number.isFinite(recordedAt) ? recordedAt : Date.now();
         if (!sessionTripRecorded && sessionDistKm === 0 && sessionSeconds === 0) {
@@ -2565,11 +2983,11 @@
     };
 
     // Dipanggil native saat tidak ada fix GPS baru (mis. masuk terowongan).
-    // Kecepatan dipaksa 0 tanpa menambah jarak atau menggeser peta.
+    // Kecepatan dipaksa 0 tanpa menambah jarak atau menggeser peta (kecuali OBD-II aktif).
     window.onNativeGpsStale = function() {
         updateSpeedUI(0);
         resetGpsDistanceAnchor();
-        setGpsBadge('GPS TERTAHAN', 'yellow');
+        setSpeedSourceBadge('GPS TERTAHAN', 'yellow', false);
     };
 
     function saveNativeGpsCheckpoint(force) {
@@ -2676,8 +3094,13 @@
         const accurate = fix.accuracy === undefined || fix.accuracy <= MAX_GPS_ACCURACY_METERS;
         if (fresh && accurate) gpsStaleReported = false;
         const speed = fresh && accurate && fix.hasSpeed && Number.isFinite(fix.speed) && fix.speed >= 0 && fix.speed <= MAX_PLAUSIBLE_SPEED_KMH ? fix.speed : 0;
-        renderSpeedValue(speed > 0 ? Math.min(MAX_PLAUSIBLE_SPEED_KMH, Math.max(0, Math.round(speed + gpsOffset))) : 0);
-        setGpsBadge(fresh && accurate ? 'GPS REAL-TIME' : 'GPS TERTAHAN', fresh && accurate ? 'green' : 'yellow');
+        lastRawSpeedKmh = speed;
+        if (typeof isObdSpeedActive !== 'function' || !isObdSpeedActive()) {
+            renderSpeedValue(speed > 0 ? Math.min(MAX_PLAUSIBLE_SPEED_KMH, Math.max(0, Math.round(speed + gpsOffset))) : 0);
+        } else if (typeof updateObdGpsSpeedComparison === 'function') {
+            updateObdGpsSpeedComparison();
+        }
+        setSpeedSourceBadge(fresh && accurate ? 'GPS REAL-TIME' : 'GPS TERTAHAN', fresh && accurate ? 'green' : 'yellow', fresh && accurate);
     }
 
     function renderGpsSessionTotals() {
@@ -5535,6 +5958,1267 @@
     setInterval(updateClock, 1000);
     updateClock();
 
+    // =========================================================================
+    // 10. MODUL OBD-II ELM327, SPEEDOMETER ECU, ECO & ESTIMASI BBM
+    // =========================================================================
+    const OBD_STORAGE_KEY = 'gc_obd_config_v1';
+    const OBD_STALE_MS = 4000;
+    const OBD_DEFAULT_CONFIG = {
+        mode: 'bt',
+        btAddress: '',
+        btName: '',
+        wifiHost: '192.168.0.10',
+        wifiPort: 35000,
+        autoConnect: true,
+        isDiesel: false,
+        engineCc: 1500,
+        fuelPrice: 12400
+    };
+
+    let obdConfig = Object.assign({}, OBD_DEFAULT_CONFIG);
+    let centerSlideIndex = 0;
+    let obdState = {
+        status: 'DISCONNECTED',
+        statusMsg: 'OBD-II Belum Terhubung',
+        deviceName: '',
+        connected: false,
+        demoActive: false,
+        speedOwning: false,
+        lastFixAt: 0,
+        speedKmh: 0,
+        rpm: 0,
+        throttlePct: 0,
+        loadPct: 0,
+        coolantC: null,
+        voltage: null,
+        intakeC: null,
+        stftPct: null,
+        maf: null,
+        mapKpa: null,
+        fuelLph: 0,
+        fuelKmL: 0,
+        fuelMethod: 'NONE',
+        latencyMs: 0,
+        dtcCount: 0,
+        dtcCodes: [],
+        dtcScanned: false
+    };
+    let obdTripSessionId = '';
+    let obdTripFuelLiters = 0;
+    let obdTripDistKm = 0;
+    let obdTripLastSampleAt = 0;
+    let obdDemoTimer = null;
+    let obdDemoPhase = 0;
+
+    function formatObdInt(n) {
+        const val = Math.round(Number(n) || 0);
+        return val.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    }
+
+    function clearNodeChildren(el) {
+        if (!el) return;
+        while (el.firstChild) el.removeChild(el.firstChild);
+    }
+
+    function loadObdConfig() {
+        try {
+            const raw = localStorage.getItem(OBD_STORAGE_KEY);
+            if (!raw) return;
+            const parsed = JSON.parse(raw);
+            if (!parsed || typeof parsed !== 'object') return;
+            obdConfig = Object.assign({}, OBD_DEFAULT_CONFIG, {
+                mode: parsed.mode === 'wifi' ? 'wifi' : 'bt',
+                btAddress: typeof parsed.btAddress === 'string' ? parsed.btAddress : '',
+                btName: typeof parsed.btName === 'string' ? parsed.btName : '',
+                wifiHost: typeof parsed.wifiHost === 'string' && parsed.wifiHost.trim() ? parsed.wifiHost.trim() : '192.168.0.10',
+                wifiPort: Math.max(1, Math.min(65535, parseInt(parsed.wifiPort, 10) || 35000)),
+                autoConnect: parsed.autoConnect !== false,
+                isDiesel: parsed.isDiesel === true,
+                engineCc: Math.max(600, Math.min(8000, parseInt(parsed.engineCc, 10) || 1500)),
+                fuelPrice: Math.max(1000, Math.min(50000, parseInt(parsed.fuelPrice, 10) || 12400))
+            });
+        } catch (_e) {}
+    }
+
+    function persistObdConfig() {
+        try {
+            localStorage.setItem(OBD_STORAGE_KEY, JSON.stringify(obdConfig));
+        } catch (_e) {}
+    }
+
+    function syncObdFuelConfigToNative() {
+        if (window.AndroidBridge && window.AndroidBridge.configureObdFuel) {
+            try {
+                window.AndroidBridge.configureObdFuel(obdConfig.isDiesel === true, obdConfig.engineCc);
+            } catch (_e) {}
+        }
+    }
+
+    function isObdSpeedActive() {
+        if (!obdState.connected && !obdState.demoActive) return false;
+        if (!obdState.lastFixAt) return false;
+        return (Date.now() - obdState.lastFixAt) <= OBD_STALE_MS;
+    }
+
+    function isCurrentGpsFreshAccurate() {
+        if (typeof gpsLatestDisplayFix === 'undefined' || !gpsLatestDisplayFix) return false;
+        const fresh = (Date.now() - gpsLatestDisplayFix.wall) <= (typeof GPS_STALE_MS !== 'undefined' ? GPS_STALE_MS : 5000);
+        const maxAcc = typeof MAX_GPS_ACCURACY_METERS !== 'undefined' ? MAX_GPS_ACCURACY_METERS : 40;
+        const accurate = gpsLatestDisplayFix.accuracy === undefined || gpsLatestDisplayFix.accuracy <= maxAcc;
+        return fresh && accurate;
+    }
+
+    function computeEcoDrivingState(data) {
+        if (!data || (!obdState.connected && !obdState.demoActive)) {
+            return {
+                tier: 'off',
+                bg: 'rgba(148,163,184,0.14)',
+                color: '#94a3b8',
+                border: 'rgba(148,163,184,0.32)',
+                shadow: 'none',
+                dot: '#94a3b8'
+            };
+        }
+        const speed = Number(data.speedKmh) || 0;
+        const rpm = Number(data.rpm) || 0;
+        const throttle = Number(data.throttlePct) || 0;
+        const load = Number(data.loadPct) || 0;
+        if (speed < 3 || rpm < 950) {
+            return {
+                tier: 'standby',
+                bg: 'rgba(148,163,184,0.14)',
+                color: '#94a3b8',
+                border: 'rgba(148,163,184,0.32)',
+                shadow: 'none',
+                dot: '#94a3b8'
+            };
+        }
+        if (rpm >= 3200 || throttle >= 42 || load >= 72) {
+            return {
+                tier: 'sport',
+                bg: 'rgba(249,115,22,0.22)',
+                color: '#fb923c',
+                border: 'rgba(251,146,60,0.58)',
+                shadow: '0 0 12px rgba(249,115,22,0.45)',
+                dot: '#fb923c'
+            };
+        }
+        if (rpm <= 2450 && throttle <= 24 && load <= 48 && speed >= 15) {
+            return {
+                tier: 'eco',
+                bg: 'rgba(34,197,94,0.22)',
+                color: '#4ade80',
+                border: 'rgba(74,222,128,0.62)',
+                shadow: '0 0 12px rgba(34,197,94,0.48)',
+                dot: '#4ade80'
+            };
+        }
+        return {
+            tier: 'normal',
+            bg: 'rgba(250,204,21,0.18)',
+            color: '#facc15',
+            border: 'rgba(250,204,21,0.52)',
+            shadow: '0 0 10px rgba(250,204,21,0.32)',
+            dot: '#facc15'
+        };
+    }
+
+    function applyEcoBadgeStyle(ecoState) {
+        const badge = document.getElementById('speed-eco-badge');
+        const dot = document.getElementById('speed-eco-dot');
+        if (!badge) return;
+        badge.style.background = ecoState.bg;
+        badge.style.color = ecoState.color;
+        badge.style.borderColor = ecoState.border;
+        badge.style.boxShadow = ecoState.shadow;
+        if (dot) {
+            dot.style.background = ecoState.dot;
+            dot.style.boxShadow = ecoState.shadow !== 'none' ? ('0 0 8px ' + ecoState.dot) : 'none';
+        }
+    }
+
+    function resetObdTripFuel() {
+        obdTripFuelLiters = 0;
+        obdTripDistKm = 0;
+        obdTripLastSampleAt = 0;
+        obdTripSessionId = typeof currentSessionId !== 'undefined' ? currentSessionId : '';
+        renderObdFuelCards();
+    }
+
+    function selectObdFuelPrice(price) {
+        const clean = Math.max(1000, Math.min(50000, Math.round(Number(price) || 12400)));
+        obdConfig.fuelPrice = clean;
+        persistObdConfig();
+        const customInput = document.getElementById('obd-custom-price');
+        if (customInput) customInput.value = String(clean);
+        syncFuelPriceChips();
+        renderObdFuelCards();
+    }
+
+    function syncFuelPriceChips() {
+        if (!document.querySelectorAll) return;
+        const chips = document.querySelectorAll('.fuel-chip');
+        for (let i = 0; i < chips.length; i++) {
+            const chip = chips[i];
+            const chipPrice = parseInt(chip.getAttribute('data-fuel-price'), 10);
+            if (chip.classList) {
+                chip.classList.toggle('active', chipPrice === obdConfig.fuelPrice);
+            }
+        }
+    }
+
+    function renderObdFuelCards() {
+        const instEl = document.getElementById('fuel-inst-val');
+        const instUnitEl = document.getElementById('fuel-inst-unit');
+        const avgEl = document.getElementById('fuel-avg-val');
+        const usedEl = document.getElementById('fuel-used-val');
+        const costEl = document.getElementById('fuel-cost-val');
+        const rpkmEl = document.getElementById('fuel-rpkm-val');
+
+        const active = isObdSpeedActive();
+        if (instEl && instUnitEl) {
+            if (!active || obdState.fuelLph <= 0) {
+                instEl.innerText = '--';
+                instEl.style.color = '#38bdf8';
+                instUnitEl.innerText = 'km / liter';
+            } else if (obdState.speedKmh < 3) {
+                instEl.innerText = obdState.fuelLph.toFixed(1);
+                instEl.style.color = '#facc15';
+                instUnitEl.innerText = 'L/jam (idle)';
+            } else {
+                const kml = Math.max(0.1, Math.min(99.9, obdState.fuelKmL || (obdState.speedKmh / obdState.fuelLph)));
+                instEl.innerText = kml.toFixed(1);
+                instEl.style.color = kml >= 14 ? '#4ade80' : (kml >= 9 ? '#38bdf8' : '#fb923c');
+                instUnitEl.innerText = 'km / liter';
+            }
+        }
+
+        const hasAvg = obdTripFuelLiters >= 0.002 && obdTripDistKm >= 0.03;
+        const avgKmL = hasAvg ? Math.max(0.1, Math.min(99.9, obdTripDistKm / obdTripFuelLiters)) : 0;
+        if (avgEl) avgEl.innerText = hasAvg ? avgKmL.toFixed(1) : '--';
+        if (usedEl) usedEl.innerText = obdTripFuelLiters.toFixed(2).replace('.', ',') + ' L terpakai';
+
+        const estCostRp = Math.round(obdTripFuelLiters * obdConfig.fuelPrice);
+        const rpPerKm = obdTripDistKm >= 0.05 ? Math.round(estCostRp / obdTripDistKm) : 0;
+        if (costEl) costEl.innerText = 'Rp ' + formatObdInt(estCostRp);
+        if (rpkmEl) rpkmEl.innerText = 'Rp ' + formatObdInt(rpPerKm) + ' / km';
+    }
+
+    function updateObdGpsSpeedComparison() {
+        const diffEl = document.getElementById('obd-vss-diff');
+        if (!diffEl) return;
+        if (!isObdSpeedActive()) {
+            diffEl.innerText = 'GPS --';
+            diffEl.style.color = 'var(--text-muted)';
+            return;
+        }
+        const gpsSpd = (typeof lastRawSpeedKmh === 'number' && isFinite(lastRawSpeedKmh) && isCurrentGpsFreshAccurate())
+            ? Math.round(lastRawSpeedKmh)
+            : null;
+        if (gpsSpd === null) {
+            diffEl.innerText = 'GPS tidak aktif';
+            diffEl.style.color = '#fcd34d';
+            return;
+        }
+        const diff = obdState.speedKmh - gpsSpd;
+        diffEl.innerText = 'GPS ' + gpsSpd + ' (' + (diff >= 0 ? '+' : '') + diff + ')';
+        diffEl.style.color = '#a7f3d0';
+    }
+
+    function renderObdMapSummaryStrip() {
+        const container = document.getElementById('map-obd-summary');
+        if (!container) return;
+        clearNodeChildren(container);
+        if (!isObdSpeedActive()) {
+            const msg = document.createElement('span');
+            msg.textContent = obdState.status === 'CONNECTING' || obdState.status === 'RECONNECTING'
+                ? obdState.statusMsg
+                : 'OBD-II belum terhubung \u2022 Ketuk untuk Atur / Demo';
+            container.appendChild(msg);
+            return;
+        }
+
+        const makeChip = function(label, value, labelColor) {
+            const wrap = document.createElement('span');
+            wrap.style.color = labelColor;
+            wrap.appendChild(document.createTextNode(label + ' '));
+            const strong = document.createElement('strong');
+            strong.style.color = '#ffffff';
+            strong.textContent = value;
+            wrap.appendChild(strong);
+            return wrap;
+        };
+
+        const coolTxt = obdState.coolantC !== null ? (obdState.coolantC + '\u00B0C') : '--\u00B0C';
+        const fuelTxt = obdState.speedKmh < 3
+            ? (obdState.fuelLph > 0 ? obdState.fuelLph.toFixed(1) + ' L/j' : '--')
+            : (obdState.fuelKmL > 0 ? obdState.fuelKmL.toFixed(1) + ' km/L' : '--');
+
+        container.appendChild(makeChip('RPM', formatObdInt(obdState.rpm), '#c4b5fd'));
+        container.appendChild(makeChip('Suhu', coolTxt, (obdState.coolantC !== null && obdState.coolantC >= 103) ? '#fca5a5' : '#6ee7b7'));
+        container.appendChild(makeChip('BBM', fuelTxt, '#38bdf8'));
+    }
+
+    function renderObdHeaderAndStatusIndicators() {
+        const hdrPill = document.getElementById('hdr-obd-pill');
+        const hdrDot = document.getElementById('hdr-obd-dot');
+        const hdrText = document.getElementById('hdr-obd-text');
+        const pillDot = document.getElementById('pill-obd-dot');
+        const connDot = document.getElementById('obd-conn-dot');
+        const connLabel = document.getElementById('obd-conn-label');
+        const latencyEl = document.getElementById('obd-latency-text');
+        const settingsStatus = document.getElementById('settings-obd-status');
+        const modalDot = document.getElementById('obd-modal-status-dot');
+        const modalStatus = document.getElementById('obd-modal-status-text');
+        const modalDevice = document.getElementById('obd-modal-device-text');
+        const btnDisconnect = document.getElementById('btn-obd-disconnect');
+
+        const active = isObdSpeedActive();
+        const coolantHot = obdState.coolantC !== null && obdState.coolantC >= 103;
+        const voltLow = obdState.voltage !== null && obdState.voltage < 12.1 && obdState.rpm > 400;
+        const hasAlert = active && (coolantHot || voltLow || obdState.dtcCount > 0);
+
+        if (hdrPill && hdrDot && hdrText) {
+            if (hasAlert) {
+                hdrPill.style.background = 'rgba(239,68,68,0.24)';
+                hdrPill.style.borderColor = 'rgba(248,113,113,0.75)';
+                hdrPill.style.color = '#fecaca';
+                hdrDot.style.background = '#ef4444';
+                hdrDot.style.boxShadow = '0 0 8px #ef4444';
+                if (hdrPill.classList) hdrPill.classList.add('warn-pulse');
+                if (coolantHot) hdrText.innerText = 'OBD \u2022 ' + obdState.coolantC + '\u00B0C!';
+                else if (voltLow) hdrText.innerText = 'OBD \u2022 AKI ' + obdState.voltage.toFixed(1) + 'V';
+                else hdrText.innerText = 'OBD \u2022 ' + obdState.dtcCount + ' DTC';
+            } else if (active) {
+                hdrPill.style.background = 'rgba(16,185,129,0.16)';
+                hdrPill.style.borderColor = 'rgba(16,185,129,0.45)';
+                hdrPill.style.color = '#6ee7b7';
+                hdrDot.style.background = '#34d399';
+                hdrDot.style.boxShadow = '0 0 8px #34d399';
+                if (hdrPill.classList) hdrPill.classList.remove('warn-pulse');
+                const cTxt = obdState.coolantC !== null ? (obdState.coolantC + '\u00B0C') : '--\u00B0C';
+                const vTxt = obdState.voltage !== null ? (obdState.voltage.toFixed(1) + 'V') : '--V';
+                hdrText.innerText = (obdState.demoActive ? 'DEMO \u2022 ' : 'OBD \u2022 ') + cTxt + ' \u2022 ' + vTxt;
+            } else if (obdState.status === 'CONNECTING' || obdState.status === 'RECONNECTING') {
+                hdrPill.style.background = 'rgba(245,158,11,0.18)';
+                hdrPill.style.borderColor = 'rgba(245,158,11,0.45)';
+                hdrPill.style.color = '#fcd34d';
+                hdrDot.style.background = '#facc15';
+                hdrDot.style.boxShadow = 'none';
+                if (hdrPill.classList) hdrPill.classList.remove('warn-pulse');
+                hdrText.innerText = 'OBD \u2022 Menyambung...';
+            } else {
+                hdrPill.style.background = 'rgba(148,163,184,0.14)';
+                hdrPill.style.borderColor = 'rgba(148,163,184,0.34)';
+                hdrPill.style.color = '#cbd5e1';
+                hdrDot.style.background = '#94a3b8';
+                hdrDot.style.boxShadow = 'none';
+                if (hdrPill.classList) hdrPill.classList.remove('warn-pulse');
+                hdrText.innerText = 'OBD \u2022 Siap';
+            }
+        }
+
+        const dotColor = hasAlert ? '#ef4444' : (active ? '#34d399' : (obdState.status === 'CONNECTING' || obdState.status === 'RECONNECTING' ? '#facc15' : '#94a3b8'));
+        if (pillDot) pillDot.style.background = dotColor;
+        if (connDot) {
+            connDot.style.background = dotColor;
+            connDot.style.boxShadow = active ? ('0 0 8px ' + dotColor) : 'none';
+        }
+        if (connLabel) {
+            connLabel.innerText = obdState.demoActive
+                ? 'Mode Demo OBD-II (Simulasi)'
+                : (active ? (obdState.deviceName || 'ELM327 Terhubung') : obdState.statusMsg);
+        }
+        if (latencyEl) {
+            latencyEl.innerText = active
+                ? (obdState.demoActive ? 'Simulasi' : (obdState.latencyMs > 0 ? (obdState.latencyMs + ' ms') : 'Aktif'))
+                : (obdState.status === 'CONNECTING' || obdState.status === 'RECONNECTING' ? 'Menunggu' : 'Siaga');
+        }
+        if (settingsStatus) {
+            settingsStatus.innerText = obdState.demoActive ? 'Mode Demo' : (active ? 'Terhubung' : 'Atur');
+            settingsStatus.style.color = active ? '#6ee7b7' : '#7dd3fc';
+        }
+        if (modalDot) modalDot.style.background = dotColor;
+        if (modalStatus) {
+            modalStatus.innerText = obdState.demoActive
+                ? 'Mode Demo aktif (tanpa dongle fisik)'
+                : (active ? ('Terhubung: ' + (obdState.deviceName || 'ELM327')) : obdState.statusMsg);
+        }
+        if (modalDevice) {
+            modalDevice.innerText = active
+                ? 'Speedometer utama otomatis membaca kecepatan ECU (PID 010D)'
+                : 'Pilih Bluetooth Classic (paired) atau Wi-Fi ELM327';
+        }
+        if (btnDisconnect && btnDisconnect.classList) {
+            btnDisconnect.classList.toggle('hidden', !obdState.connected && obdState.status !== 'CONNECTING' && obdState.status !== 'RECONNECTING');
+        }
+    }
+
+    function renderObdTelemetryCards() {
+        const rpmEl = document.getElementById('obd-rpm-val');
+        const rpmBar = document.getElementById('obd-rpm-bar');
+        const thrEl = document.getElementById('obd-throttle-val');
+        const loadEl = document.getElementById('obd-load-val');
+        const vssEl = document.getElementById('obd-vss-val');
+        const iatEl = document.getElementById('obd-iat-val');
+        const stftEl = document.getElementById('obd-stft-val');
+        const airLabel = document.getElementById('obd-air-label');
+        const airVal = document.getElementById('obd-air-val');
+
+        if (rpmEl) rpmEl.innerText = formatObdInt(obdState.rpm);
+        if (rpmBar) rpmBar.style.width = Math.min(100, Math.max(0, Math.round((obdState.rpm / 8000) * 100))) + '%';
+        if (thrEl) thrEl.innerText = Math.round(obdState.throttlePct) + '%';
+        if (loadEl) loadEl.innerText = Math.round(obdState.loadPct) + '%';
+        if (vssEl) vssEl.innerText = isObdSpeedActive() ? String(obdState.speedKmh) : '--';
+        updateObdGpsSpeedComparison();
+
+        if (iatEl) iatEl.innerText = obdState.intakeC !== null ? (obdState.intakeC + '\u00B0C') : '--\u00B0C';
+        if (stftEl) {
+            if (obdState.stftPct !== null) {
+                const s = obdState.stftPct;
+                stftEl.innerText = 'STFT ' + (s >= 0 ? '+' : '') + s.toFixed(1) + '%';
+                stftEl.style.color = Math.abs(s) >= 12 ? '#fca5a5' : '#6ee7b7';
+            } else {
+                stftEl.innerText = 'STFT --';
+                stftEl.style.color = 'var(--text-muted)';
+            }
+        }
+        if (airLabel && airVal) {
+            if (obdState.maf !== null) {
+                airLabel.innerText = 'MAF';
+                airVal.innerText = obdState.maf.toFixed(1) + ' g/s';
+            } else if (obdState.mapKpa !== null) {
+                airLabel.innerText = 'MAP';
+                airVal.innerText = obdState.mapKpa + ' kPa';
+            } else {
+                airLabel.innerText = 'MAF';
+                airVal.innerText = '--';
+            }
+        }
+
+        // Suhu Radiator
+        const coolVal = document.getElementById('obd-coolant-val');
+        const coolBar = document.getElementById('obd-coolant-bar');
+        const coolBadge = document.getElementById('obd-coolant-badge');
+        const coolCard = document.getElementById('card-obd-coolant');
+        if (obdState.coolantC !== null && isObdSpeedActive()) {
+            const c = obdState.coolantC;
+            if (coolVal) coolVal.innerText = c + '\u00B0C';
+            if (coolBar) coolBar.style.width = Math.min(100, Math.max(8, Math.round(((c - 20) / 105) * 100))) + '%';
+            if (c >= 103) {
+                if (coolBar) coolBar.style.background = '#ef4444';
+                if (coolBadge) { coolBadge.innerText = 'OVERHEAT'; coolBadge.style.background = 'rgba(239,68,68,0.28)'; coolBadge.style.color = '#fca5a5'; }
+                if (coolCard && coolCard.classList) coolCard.classList.add('warn-pulse');
+            } else if (c < 70) {
+                if (coolBar) coolBar.style.background = '#38bdf8';
+                if (coolBadge) { coolBadge.innerText = 'DINGIN'; coolBadge.style.background = 'rgba(56,189,248,0.2)'; coolBadge.style.color = '#7dd3fc'; }
+                if (coolCard && coolCard.classList) coolCard.classList.remove('warn-pulse');
+            } else {
+                if (coolBar) coolBar.style.background = '#22c55e';
+                if (coolBadge) { coolBadge.innerText = 'OPTIMAL'; coolBadge.style.background = 'rgba(16,185,129,0.2)'; coolBadge.style.color = '#6ee7b7'; }
+                if (coolCard && coolCard.classList) coolCard.classList.remove('warn-pulse');
+            }
+        } else {
+            if (coolVal) coolVal.innerText = '--\u00B0C';
+            if (coolBar) coolBar.style.width = '0%';
+            if (coolBadge) { coolBadge.innerText = 'SIAGA'; coolBadge.style.background = 'rgba(148,163,184,0.2)'; coolBadge.style.color = '#cbd5e1'; }
+            if (coolCard && coolCard.classList) coolCard.classList.remove('warn-pulse');
+        }
+
+        // Tegangan Aki
+        const voltVal = document.getElementById('obd-volt-val');
+        const voltBar = document.getElementById('obd-volt-bar');
+        const voltBadge = document.getElementById('obd-volt-badge');
+        const voltSub = document.getElementById('obd-volt-sub');
+        const voltCard = document.getElementById('card-obd-volt');
+        if (obdState.voltage !== null && isObdSpeedActive()) {
+            const v = obdState.voltage;
+            if (voltVal) voltVal.innerText = v.toFixed(1) + ' V';
+            if (voltBar) voltBar.style.width = Math.min(100, Math.max(8, Math.round(((v - 10.5) / 4.5) * 100))) + '%';
+            if (v < 12.1 && obdState.rpm > 400) {
+                if (voltBar) voltBar.style.background = '#ef4444';
+                if (voltBadge) { voltBadge.innerText = 'TEGANGAN RENDAH'; voltBadge.style.background = 'rgba(239,68,68,0.28)'; voltBadge.style.color = '#fca5a5'; }
+                if (voltSub) voltSub.innerText = 'Cek aki / alternator';
+                if (voltCard && voltCard.classList) voltCard.classList.add('warn-pulse');
+            } else if (v >= 13.4 && v <= 14.8) {
+                if (voltBar) voltBar.style.background = '#38bdf8';
+                if (voltBadge) { voltBadge.innerText = 'SEHAT'; voltBadge.style.background = 'rgba(16,185,129,0.2)'; voltBadge.style.color = '#6ee7b7'; }
+                if (voltSub) voltSub.innerText = 'Alternator OK';
+                if (voltCard && voltCard.classList) voltCard.classList.remove('warn-pulse');
+            } else {
+                if (voltBar) voltBar.style.background = '#facc15';
+                if (voltBadge) { voltBadge.innerText = 'STANDBY'; voltBadge.style.background = 'rgba(245,158,11,0.2)'; voltBadge.style.color = '#fcd34d'; }
+                if (voltSub) voltSub.innerText = v > 14.8 ? 'Tegangan tinggi' : 'Aki (mesin mati)';
+                if (voltCard && voltCard.classList) voltCard.classList.remove('warn-pulse');
+            }
+        } else {
+            if (voltVal) voltVal.innerText = '-- V';
+            if (voltBar) voltBar.style.width = '0%';
+            if (voltBadge) { voltBadge.innerText = 'SIAGA'; voltBadge.style.background = 'rgba(148,163,184,0.2)'; voltBadge.style.color = '#cbd5e1'; }
+            if (voltSub) voltSub.innerText = 'Menunggu ECU';
+            if (voltCard && voltCard.classList) voltCard.classList.remove('warn-pulse');
+        }
+
+        renderObdFuelCards();
+        renderObdMapSummaryStrip();
+        renderObdHeaderAndStatusIndicators();
+    }
+
+    function renderObdDtcStatusBar() {
+        const bar = document.getElementById('obd-dtc-bar');
+        const icon = document.getElementById('obd-dtc-icon');
+        const title = document.getElementById('obd-dtc-title');
+        const sub = document.getElementById('obd-dtc-sub');
+        if (!bar || !icon || !title || !sub) return;
+
+        if (!isObdSpeedActive()) {
+            icon.innerText = '\u2022';
+            icon.style.background = 'rgba(148,163,184,0.18)';
+            icon.style.borderColor = 'rgba(148,163,184,0.35)';
+            icon.style.color = '#cbd5e1';
+            title.innerText = 'Check Engine: Menunggu Koneksi';
+            sub.innerText = 'Hubungkan ELM327 untuk memindai DTC (read-only)';
+            if (bar.classList) bar.classList.remove('warn-pulse');
+            return;
+        }
+        if (obdState.dtcCount > 0) {
+            icon.innerText = '!';
+            icon.style.background = 'rgba(239,68,68,0.25)';
+            icon.style.borderColor = 'rgba(248,113,113,0.6)';
+            icon.style.color = '#fca5a5';
+            title.innerText = 'Check Engine: ' + obdState.dtcCount + ' Kode Error (DTC)';
+            const first = obdState.dtcCodes[0];
+            sub.innerText = first ? (first.code + ' \u2022 ' + first.title) : 'Ketuk Scan DTC untuk melihat rincian';
+            if (bar.classList) bar.classList.add('warn-pulse');
+        } else {
+            icon.innerText = '\u2713';
+            icon.style.background = 'rgba(16,185,129,0.2)';
+            icon.style.borderColor = 'rgba(16,185,129,0.4)';
+            icon.style.color = '#34d399';
+            title.innerText = 'Check Engine: Normal (0 DTC)';
+            sub.innerText = obdState.dtcScanned
+                ? 'Tidak ada kode kerusakan ECU tersimpan'
+                : 'Ketuk Scan DTC untuk memeriksa kode error ECU';
+            if (bar.classList) bar.classList.remove('warn-pulse');
+        }
+    }
+
+    function fallbackSpeedometerToGps() {
+        applyEcoBadgeStyle(computeEcoDrivingState(null));
+        if (typeof refreshLatestGpsDisplay === 'function' && typeof gpsLatestDisplayFix !== 'undefined' && gpsLatestDisplayFix) {
+            refreshLatestGpsDisplay();
+        } else {
+            if (typeof renderSpeedValue === 'function') renderSpeedValue(0);
+            if (typeof setGpsBadge === 'function') setGpsBadge('GPS TERTAHAN', 'yellow');
+        }
+        renderObdTelemetryCards();
+        renderObdDtcStatusBar();
+    }
+
+    window.onNativeObdStatus = function(state, message, deviceName) {
+        obdState.status = String(state || 'DISCONNECTED').toUpperCase();
+        obdState.statusMsg = String(message || 'OBD-II Belum Terhubung');
+        if (deviceName) obdState.deviceName = String(deviceName);
+
+        if (obdState.status === 'CONNECTED') {
+            stopObdDemoMode(true);
+            obdState.connected = true;
+            obdState.lastFixAt = Date.now();
+            renderObdHeaderAndStatusIndicators();
+            renderObdDtcStatusBar();
+        } else {
+            const wasConnected = obdState.connected || obdState.speedOwning;
+            obdState.connected = false;
+            if (!obdState.demoActive) {
+                obdState.speedOwning = false;
+                obdState.lastFixAt = 0;
+                if (wasConnected) {
+                    fallbackSpeedometerToGps();
+                } else {
+                    renderObdHeaderAndStatusIndicators();
+                    renderObdMapSummaryStrip();
+                }
+            }
+        }
+    };
+
+    window.onNativeObdUpdate = function(jsonOrObj) {
+        let data = jsonOrObj;
+        if (typeof jsonOrObj === 'string') {
+            try { data = JSON.parse(jsonOrObj); } catch (_e) { return; }
+        }
+        if (!data || typeof data !== 'object') return;
+
+        const now = Date.now();
+        const rawSpeed = Number(data.speedKmh);
+        const speedKmh = isFinite(rawSpeed)
+            ? Math.max(0, Math.min(typeof MAX_PLAUSIBLE_SPEED_KMH !== 'undefined' ? MAX_PLAUSIBLE_SPEED_KMH : 200, Math.round(rawSpeed)))
+            : 0;
+        const rpm = isFinite(Number(data.rpm)) ? Math.max(0, Math.min(12000, Math.round(Number(data.rpm)))) : 0;
+        const throttlePct = isFinite(Number(data.throttlePct)) ? Math.max(0, Math.min(100, Math.round(Number(data.throttlePct)))) : 0;
+        const loadPct = isFinite(Number(data.loadPct)) ? Math.max(0, Math.min(100, Math.round(Number(data.loadPct)))) : 0;
+        const fuelLph = isFinite(Number(data.fuelLph)) && Number(data.fuelLph) > 0 ? Number(data.fuelLph) : 0;
+        const fuelKmL = isFinite(Number(data.fuelKmL)) && Number(data.fuelKmL) >= 0 ? Number(data.fuelKmL) : 0;
+
+        if (!obdState.demoActive) obdState.connected = true;
+        obdState.status = 'CONNECTED';
+        if (data.device) obdState.deviceName = String(data.device);
+        obdState.lastFixAt = now;
+        obdState.speedOwning = true;
+        obdState.speedKmh = speedKmh;
+        obdState.rpm = rpm;
+        obdState.throttlePct = throttlePct;
+        obdState.loadPct = loadPct;
+        obdState.coolantC = (data.coolantC !== undefined && data.coolantC !== null && isFinite(Number(data.coolantC))) ? Math.round(Number(data.coolantC)) : obdState.coolantC;
+        obdState.voltage = (data.voltage !== undefined && data.voltage !== null && isFinite(Number(data.voltage))) ? Number(data.voltage) : obdState.voltage;
+        obdState.intakeC = (data.intakeC !== undefined && data.intakeC !== null && isFinite(Number(data.intakeC))) ? Math.round(Number(data.intakeC)) : obdState.intakeC;
+        obdState.stftPct = (data.stftPct !== undefined && data.stftPct !== null && isFinite(Number(data.stftPct))) ? Number(data.stftPct) : obdState.stftPct;
+        obdState.maf = (data.maf !== undefined && data.maf !== null && isFinite(Number(data.maf))) ? Number(data.maf) : null;
+        obdState.mapKpa = (data.mapKpa !== undefined && data.mapKpa !== null && isFinite(Number(data.mapKpa))) ? Math.round(Number(data.mapKpa)) : null;
+        obdState.fuelLph = fuelLph;
+        obdState.fuelKmL = fuelKmL;
+        obdState.fuelMethod = data.fuelMethod ? String(data.fuelMethod) : obdState.fuelMethod;
+        obdState.latencyMs = isFinite(Number(data.latencyMs)) ? Math.round(Number(data.latencyMs)) : obdState.latencyMs;
+
+        // Integrasi konsumsi BBM & jarak OBD untuk rata-rata trip yang sinkron
+        const sessId = typeof currentSessionId !== 'undefined' ? currentSessionId : '';
+        if (obdTripSessionId && sessId && obdTripSessionId !== sessId) {
+            obdTripFuelLiters = 0;
+            obdTripDistKm = 0;
+            obdTripLastSampleAt = 0;
+        }
+        obdTripSessionId = sessId;
+        if (obdTripLastSampleAt > 0) {
+            const dtSec = (now - obdTripLastSampleAt) / 1000;
+            if (dtSec > 0 && dtSec <= 5) {
+                if (fuelLph > 0) obdTripFuelLiters += (fuelLph / 3600) * dtSec;
+                if (speedKmh > 0) obdTripDistKm += (speedKmh / 3600) * dtSec;
+            }
+        }
+        obdTripLastSampleAt = now;
+
+        // Speedometer utama langsung mengikuti kecepatan ECU (PID 010D) tanpa +gpsOffset
+        if (typeof renderSpeedValue === 'function') {
+            renderSpeedValue(speedKmh);
+        }
+        if (!obdState.demoActive) {
+            if (typeof sessionMaxSpeed !== 'undefined' && speedKmh > sessionMaxSpeed) {
+                sessionMaxSpeed = speedKmh;
+                const maxEl = document.getElementById('session-max');
+                if (maxEl) maxEl.innerText = sessionMaxSpeed + ' km/j';
+            }
+            if (typeof totalMaxSpeedKmh !== 'undefined' && speedKmh > totalMaxSpeedKmh) {
+                totalMaxSpeedKmh = speedKmh;
+                if (typeof writeStorageThrottled === 'function') {
+                    writeStorageThrottled('gc_max_speed_kmh_v1', String(totalMaxSpeedKmh));
+                }
+            }
+        }
+
+        if (typeof setGpsBadge === 'function') {
+            const label = obdState.demoActive
+                ? 'OBD DEMO'
+                : (isCurrentGpsFreshAccurate() ? 'OBD + GPS' : 'OBD REAL-TIME');
+            setGpsBadge(label, 'cyan');
+        }
+
+        applyEcoBadgeStyle(computeEcoDrivingState(obdState));
+        renderObdTelemetryCards();
+        renderObdDtcStatusBar();
+    };
+
+    window.onNativeObdDtc = function(jsonOrObj) {
+        let data = jsonOrObj;
+        if (typeof jsonOrObj === 'string') {
+            try { data = JSON.parse(jsonOrObj); } catch (_e) { return; }
+        }
+        if (!data || typeof data !== 'object') return;
+        if (data.error) {
+            renderObdDtcModalMessage(String(data.error), true);
+            return;
+        }
+        const codes = Array.isArray(data.codes) ? data.codes : [];
+        obdState.dtcCodes = codes.map(function(item) {
+            return {
+                code: String(item && item.code ? item.code : 'UNKNOWN'),
+                title: String(item && item.title ? item.title : 'Kode DTC'),
+                desc: String(item && item.desc ? item.desc : '')
+            };
+        });
+        obdState.dtcCount = obdState.dtcCodes.length;
+        obdState.dtcScanned = true;
+        renderObdDtcStatusBar();
+        renderObdHeaderAndStatusIndicators();
+        renderObdDtcModalList();
+    };
+
+    window.onNativeObdBluetoothReady = function(granted) {
+        if (granted) {
+            refreshObdBluetoothList();
+        } else {
+            showToast('Izin Bluetooth diperlukan untuk melihat adapter OBD-II');
+        }
+    };
+
+    function renderObdDtcModalMessage(msg, isError) {
+        const body = document.getElementById('obd-dtc-modal-body');
+        if (!body) return;
+        clearNodeChildren(body);
+        const box = document.createElement('div');
+        box.style.padding = '12px 14px';
+        box.style.borderRadius = '12px';
+        box.style.background = isError ? 'rgba(239,68,68,0.14)' : 'rgba(56,189,248,0.14)';
+        box.style.border = isError ? '1px solid rgba(248,113,113,0.45)' : '1px solid rgba(56,189,248,0.38)';
+        box.style.color = isError ? '#fecaca' : '#e0f2fe';
+        box.style.fontWeight = '700';
+        box.textContent = msg;
+        body.appendChild(box);
+    }
+
+    function renderObdDtcModalList() {
+        const body = document.getElementById('obd-dtc-modal-body');
+        if (!body) return;
+        clearNodeChildren(body);
+        if (!obdState.dtcCodes.length) {
+            const okBox = document.createElement('div');
+            okBox.style.padding = '12px 14px';
+            okBox.style.borderRadius = '12px';
+            okBox.style.background = 'rgba(16,185,129,0.15)';
+            okBox.style.border = '1px solid rgba(16,185,129,0.4)';
+            okBox.style.color = '#a7f3d0';
+            okBox.style.fontWeight = '700';
+            okBox.textContent = 'Tidak ditemukan kode kerusakan (0 DTC). Sistem mesin dan sensor ECU dalam kondisi normal.';
+            body.appendChild(okBox);
+            return;
+        }
+        for (let i = 0; i < obdState.dtcCodes.length; i++) {
+            const item = obdState.dtcCodes[i];
+            const card = document.createElement('div');
+            card.style.padding = '10px 12px';
+            card.style.borderRadius = '12px';
+            card.style.background = 'rgba(239,68,68,0.14)';
+            card.style.border = '1px solid rgba(248,113,113,0.45)';
+
+            const heading = document.createElement('div');
+            heading.style.fontWeight = '900';
+            heading.style.color = '#fecaca';
+            heading.style.fontSize = '13px';
+            heading.textContent = item.code + ' \u2014 ' + item.title;
+            card.appendChild(heading);
+
+            if (item.desc) {
+                const desc = document.createElement('div');
+                desc.style.color = '#e4e4e7';
+                desc.style.fontSize = '11px';
+                desc.style.marginTop = '4px';
+                desc.style.lineHeight = '1.4';
+                desc.textContent = item.desc;
+                card.appendChild(desc);
+            }
+            body.appendChild(card);
+        }
+    }
+
+    function openObdDtcModal() {
+        const modal = document.getElementById('obd-dtc-modal');
+        if (modal && modal.classList) modal.classList.remove('hidden');
+        triggerObdDtcScan();
+    }
+
+    function closeObdDtcModal() {
+        const modal = document.getElementById('obd-dtc-modal');
+        if (modal && modal.classList) modal.classList.add('hidden');
+    }
+
+    function triggerObdDtcScan() {
+        if (obdState.demoActive) {
+            window.onNativeObdDtc({ count: 0, codes: [] });
+            return;
+        }
+        if (!obdState.connected) {
+            renderObdDtcModalMessage('Hubungkan adapter OBD-II terlebih dahulu (atau aktifkan Mode Demo) untuk memindai DTC.', true);
+            return;
+        }
+        renderObdDtcModalMessage('Memindai kode DTC dari ECU (Mode 03)...', false);
+        if (window.AndroidBridge && window.AndroidBridge.scanObdDtc) {
+            window.AndroidBridge.scanObdDtc();
+        }
+    }
+
+    // 2-Slide Carousel Controls & Anti-Conflict Swipe
+    function goToCenterSlide(idx) {
+        centerSlideIndex = idx === 1 ? 1 : 0;
+        const track = document.getElementById('center-track');
+        if (track) {
+            if (track.classList) track.classList.remove('dragging');
+            track.style.transform = 'translateX(' + (-centerSlideIndex * 50) + '%)';
+        }
+        const p0 = document.getElementById('center-pill-0');
+        const p1 = document.getElementById('center-pill-1');
+        if (p0 && p0.classList) p0.classList.toggle('active', centerSlideIndex === 0);
+        if (p1 && p1.classList) p1.classList.toggle('active', centerSlideIndex === 1);
+        if (centerSlideIndex === 0 && typeof mapInstance !== 'undefined' && mapInstance) {
+            setTimeout(function() {
+                try { mapInstance.invalidateSize({ pan: false }); } catch (_e) {}
+            }, 360);
+        }
+    }
+
+    function stepCenterSlide(delta) {
+        const next = Math.max(0, Math.min(1, centerSlideIndex + (delta > 0 ? 1 : -1)));
+        goToCenterSlide(next);
+    }
+
+    function handleHeaderObdPillClick() {
+        if (typeof switchTab === 'function') switchTab('home');
+        goToCenterSlide(1);
+    }
+
+    function initCenterSlideGestures() {
+        const track = document.getElementById('center-track');
+        const switcherBar = document.getElementById('center-switcher-bar');
+        const obdPanel = document.getElementById('obd-slide-panel');
+        const centerCard = document.getElementById('center-card');
+        if (!track || !centerCard) return;
+
+        let dragStartX = 0;
+        let dragStartY = 0;
+        let dragging = false;
+        let dragLocked = false;
+        let lastDx = 0;
+
+        const beginDrag = function(x, y, target) {
+            if (target && target.closest && target.closest('button, input, select')) return;
+            dragStartX = x;
+            dragStartY = y;
+            dragging = true;
+            dragLocked = false;
+            lastDx = 0;
+        };
+
+        const moveDrag = function(x, y) {
+            if (!dragging) return;
+            const dx = x - dragStartX;
+            const dy = y - dragStartY;
+            if (!dragLocked) {
+                if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+                if (Math.abs(dy) > Math.abs(dx)) {
+                    dragging = false;
+                    return;
+                }
+                dragLocked = true;
+                if (track.classList) track.classList.add('dragging');
+            }
+            lastDx = dx;
+            const width = centerCard.clientWidth || 500;
+            const pct = Math.max(-50, Math.min(0, (-centerSlideIndex * 50) + (dx / width) * 50));
+            track.style.transform = 'translateX(' + pct + '%)';
+        };
+
+        const endDrag = function() {
+            if (!dragging) return;
+            dragging = false;
+            if (!dragLocked) return;
+            if (track.classList) track.classList.remove('dragging');
+            if (lastDx < -48 && centerSlideIndex === 0) goToCenterSlide(1);
+            else if (lastDx > 48 && centerSlideIndex === 1) goToCenterSlide(0);
+            else goToCenterSlide(centerSlideIndex);
+        };
+
+        const bindTarget = function(el, allowSlide) {
+            if (!el || !el.addEventListener) return;
+            el.addEventListener('touchstart', function(e) {
+                if (allowSlide !== null && centerSlideIndex !== allowSlide) return;
+                if (!e.touches || !e.touches.length) return;
+                beginDrag(e.touches[0].clientX, e.touches[0].clientY, e.target);
+            }, { passive: true });
+            el.addEventListener('touchmove', function(e) {
+                if (!e.touches || !e.touches.length) return;
+                moveDrag(e.touches[0].clientX, e.touches[0].clientY);
+            }, { passive: true });
+            el.addEventListener('touchend', endDrag, { passive: true });
+            el.addEventListener('mousedown', function(e) {
+                if (allowSlide !== null && centerSlideIndex !== allowSlide) return;
+                beginDrag(e.clientX, e.clientY, e.target);
+            });
+        };
+
+        // Pada Slide 0 (Peta): hanya area switcher bar yang menggeser slide agar pan peta Leaflet tidak terganggu.
+        // Pada Slide 1 (OBD-II & BBM): seluruh panel dapat digeser ke kanan untuk kembali ke Peta.
+        bindTarget(switcherBar, null);
+        bindTarget(obdPanel, 1);
+        window.addEventListener('mousemove', function(e) { if (dragging) moveDrag(e.clientX, e.clientY); });
+        window.addEventListener('mouseup', endDrag);
+    }
+
+    // Modal Pengaturan OBD-II (Bluetooth Classic + Wi-Fi LAN)
+    function selectObdConnectionTab(tab) {
+        obdConfig.mode = tab === 'wifi' ? 'wifi' : 'bt';
+        const btTab = document.getElementById('obd-tab-bt');
+        const wifiTab = document.getElementById('obd-tab-wifi');
+        const btPanel = document.getElementById('obd-panel-bt');
+        const wifiPanel = document.getElementById('obd-panel-wifi');
+        if (btTab && btTab.classList) btTab.classList.toggle('active', obdConfig.mode === 'bt');
+        if (wifiTab && wifiTab.classList) wifiTab.classList.toggle('active', obdConfig.mode === 'wifi');
+        if (btPanel && btPanel.classList) btPanel.classList.toggle('hidden', obdConfig.mode !== 'bt');
+        if (wifiPanel && wifiPanel.classList) wifiPanel.classList.toggle('hidden', obdConfig.mode !== 'wifi');
+    }
+
+    function setObdDieselMode(isDiesel) {
+        obdConfig.isDiesel = isDiesel === true;
+        const gasBtn = document.getElementById('obd-fueltype-gas');
+        const dieselBtn = document.getElementById('obd-fueltype-diesel');
+        if (gasBtn) {
+            gasBtn.style.background = !obdConfig.isDiesel ? 'var(--btn-primary)' : 'var(--squircle-bg)';
+            gasBtn.style.color = !obdConfig.isDiesel ? '#ffffff' : 'var(--text-muted)';
+            gasBtn.style.borderColor = !obdConfig.isDiesel ? 'var(--accent-light)' : 'var(--border-faint)';
+        }
+        if (dieselBtn) {
+            dieselBtn.style.background = obdConfig.isDiesel ? 'var(--btn-primary)' : 'var(--squircle-bg)';
+            dieselBtn.style.color = obdConfig.isDiesel ? '#ffffff' : 'var(--text-muted)';
+            dieselBtn.style.borderColor = obdConfig.isDiesel ? 'var(--accent-light)' : 'var(--border-faint)';
+        }
+        syncObdFuelConfigToNative();
+    }
+
+    function openObdSetupModal() {
+        const modal = document.getElementById('obd-setup-modal');
+        if (!modal) return;
+        if (modal.classList) modal.classList.remove('hidden');
+        selectObdConnectionTab(obdConfig.mode);
+        setObdDieselMode(obdConfig.isDiesel);
+
+        const hostInput = document.getElementById('obd-wifi-host');
+        const portInput = document.getElementById('obd-wifi-port');
+        const ccInput = document.getElementById('obd-engine-cc');
+        const priceInput = document.getElementById('obd-custom-price');
+        const autoChk = document.getElementById('obd-autoconnect-chk');
+        if (hostInput) hostInput.value = obdConfig.wifiHost;
+        if (portInput) portInput.value = String(obdConfig.wifiPort);
+        if (ccInput) ccInput.value = String(obdConfig.engineCc);
+        if (priceInput) priceInput.value = String(obdConfig.fuelPrice);
+        if (autoChk) autoChk.checked = obdConfig.autoConnect !== false;
+
+        updateObdDemoButtonsUI();
+        renderObdHeaderAndStatusIndicators();
+        refreshObdBluetoothList();
+    }
+
+    function closeObdSetupModal() {
+        const modal = document.getElementById('obd-setup-modal');
+        if (modal && modal.classList) modal.classList.add('hidden');
+    }
+
+    function saveObdModalSettings() {
+        const hostInput = document.getElementById('obd-wifi-host');
+        const portInput = document.getElementById('obd-wifi-port');
+        const ccInput = document.getElementById('obd-engine-cc');
+        const priceInput = document.getElementById('obd-custom-price');
+        const autoChk = document.getElementById('obd-autoconnect-chk');
+
+        if (hostInput && hostInput.value.trim()) obdConfig.wifiHost = hostInput.value.trim();
+        if (portInput) obdConfig.wifiPort = Math.max(1, Math.min(65535, parseInt(portInput.value, 10) || 35000));
+        if (ccInput) obdConfig.engineCc = Math.max(600, Math.min(8000, parseInt(ccInput.value, 10) || 1500));
+        if (priceInput) obdConfig.fuelPrice = Math.max(1000, Math.min(50000, parseInt(priceInput.value, 10) || 12400));
+        if (autoChk) obdConfig.autoConnect = autoChk.checked === true;
+
+        persistObdConfig();
+        syncObdFuelConfigToNative();
+        syncFuelPriceChips();
+        renderObdFuelCards();
+        closeObdSetupModal();
+        showToast('Pengaturan OBD-II & BBM disimpan');
+    }
+
+    function refreshObdBluetoothList() {
+        const listEl = document.getElementById('obd-bt-device-list');
+        if (!listEl) return;
+        clearNodeChildren(listEl);
+
+        if (!window.AndroidBridge || !window.AndroidBridge.getPairedBluetoothDevicesJson) {
+            const note = document.createElement('div');
+            note.style.fontSize = '11px';
+            note.style.color = 'var(--text-muted)';
+            note.style.padding = '12px';
+            note.textContent = 'Daftar Bluetooth tersedia saat dijalankan di Headunit Android. Gunakan Mode Demo untuk pratinjau.';
+            listEl.appendChild(note);
+            return;
+        }
+
+        if (window.AndroidBridge.hasBluetoothPermission && !window.AndroidBridge.hasBluetoothPermission()) {
+            const wrap = document.createElement('div');
+            wrap.style.padding = '12px';
+            wrap.style.display = 'flex';
+            wrap.style.flexDirection = 'column';
+            wrap.style.gap = '8px';
+            const txt = document.createElement('div');
+            txt.style.fontSize = '11px';
+            txt.style.color = '#fde68a';
+            txt.textContent = 'Izin Bluetooth belum diberikan. Ketuk tombol di bawah untuk mengizinkan PangDash membaca adapter ELM327.';
+            const btn = document.createElement('button');
+            btn.textContent = 'Izinkan Akses Bluetooth';
+            btn.style.padding = '8px 12px';
+            btn.style.borderRadius = '9px';
+            btn.style.background = 'var(--btn-primary)';
+            btn.style.border = '1px solid var(--accent-light)';
+            btn.style.color = '#ffffff';
+            btn.style.fontSize = '11px';
+            btn.style.fontWeight = '800';
+            btn.style.cursor = 'pointer';
+            btn.onclick = function() {
+                if (window.AndroidBridge && window.AndroidBridge.requestBluetoothPermission) {
+                    window.AndroidBridge.requestBluetoothPermission();
+                }
+            };
+            wrap.appendChild(txt);
+            wrap.appendChild(btn);
+            listEl.appendChild(wrap);
+            return;
+        }
+
+        let devices = [];
+        try {
+            devices = JSON.parse(window.AndroidBridge.getPairedBluetoothDevicesJson() || '[]');
+        } catch (_e) { devices = []; }
+
+        if (!Array.isArray(devices) || !devices.length) {
+            const empty = document.createElement('div');
+            empty.style.fontSize = '11px';
+            empty.style.color = 'var(--text-muted)';
+            empty.style.padding = '12px';
+            empty.textContent = 'Belum ada perangkat Bluetooth terpasang. Pasangkan (pair) dongle ELM327 di Setelan BT terlebih dahulu (PIN umumnya 1234 atau 0000).';
+            listEl.appendChild(empty);
+            return;
+        }
+
+        for (let i = 0; i < devices.length; i++) {
+            const dev = devices[i];
+            if (!dev || !dev.address) continue;
+            const row = document.createElement('button');
+            row.style.width = '100%';
+            row.style.padding = '8px 11px';
+            row.style.borderRadius = '10px';
+            row.style.background = dev.address === obdConfig.btAddress ? 'var(--dock-active-bg)' : 'var(--squircle-bg)';
+            row.style.border = dev.likelyObd ? '1px solid rgba(52,211,153,0.45)' : '1px solid var(--border-faint)';
+            row.style.display = 'flex';
+            row.style.alignItems = 'center';
+            row.style.justifyContent = 'space-between';
+            row.style.gap = '8px';
+            row.style.cursor = 'pointer';
+            row.style.textAlign = 'left';
+
+            const left = document.createElement('div');
+            left.style.minWidth = '0';
+            const nameEl = document.createElement('div');
+            nameEl.style.fontSize = '12px';
+            nameEl.style.fontWeight = '800';
+            nameEl.style.color = '#ffffff';
+            nameEl.textContent = dev.name || dev.address;
+            const addrEl = document.createElement('div');
+            addrEl.style.fontSize = '10px';
+            addrEl.style.color = 'var(--text-muted)';
+            addrEl.textContent = dev.address;
+            left.appendChild(nameEl);
+            left.appendChild(addrEl);
+
+            const badge = document.createElement('span');
+            badge.style.fontSize = '9.5px';
+            badge.style.fontWeight = '900';
+            badge.style.padding = '3px 8px';
+            badge.style.borderRadius = '999px';
+            badge.style.flexShrink = '0';
+            if (dev.likelyObd) {
+                badge.style.background = 'rgba(16,185,129,0.22)';
+                badge.style.color = '#6ee7b7';
+                badge.textContent = 'OBD-II';
+            } else {
+                badge.style.background = 'rgba(255,255,255,0.08)';
+                badge.style.color = 'var(--text-muted)';
+                badge.textContent = 'Hubungkan';
+            }
+
+            row.appendChild(left);
+            row.appendChild(badge);
+            row.onclick = (function(address, name) {
+                return function() { connectObdBluetoothDevice(address, name); };
+            })(dev.address, dev.name || dev.address);
+            listEl.appendChild(row);
+        }
+    }
+
+    function openObdBluetoothSettings() {
+        if (window.AndroidBridge && window.AndroidBridge.openBluetoothSettings) {
+            window.AndroidBridge.openBluetoothSettings();
+        } else {
+            showToast('Setelan Bluetooth hanya tersedia di Android');
+        }
+    }
+
+    function connectObdBluetoothDevice(address, name) {
+        stopObdDemoMode(true);
+        obdConfig.mode = 'bt';
+        obdConfig.btAddress = address;
+        obdConfig.btName = name || address;
+        persistObdConfig();
+        syncObdFuelConfigToNative();
+        if (window.AndroidBridge && window.AndroidBridge.connectObdBluetooth) {
+            window.AndroidBridge.connectObdBluetooth(address);
+            showToast('Menghubungkan ke ' + obdConfig.btName + '...');
+            closeObdSetupModal();
+            goToCenterSlide(1);
+        } else {
+            showToast('Bridge Bluetooth OBD-II hanya tersedia di aplikasi Android');
+        }
+    }
+
+    function connectObdWifiFromForm() {
+        stopObdDemoMode(true);
+        const hostInput = document.getElementById('obd-wifi-host');
+        const portInput = document.getElementById('obd-wifi-port');
+        const host = hostInput ? hostInput.value.trim() : obdConfig.wifiHost;
+        const port = portInput ? (parseInt(portInput.value, 10) || 35000) : obdConfig.wifiPort;
+        obdConfig.mode = 'wifi';
+        obdConfig.wifiHost = host;
+        obdConfig.wifiPort = port;
+        persistObdConfig();
+        syncObdFuelConfigToNative();
+        if (window.AndroidBridge && window.AndroidBridge.connectObdWifi) {
+            window.AndroidBridge.connectObdWifi(host, port);
+            showToast('Menghubungkan Wi-Fi OBD ' + host + ':' + port + '...');
+            closeObdSetupModal();
+            goToCenterSlide(1);
+        } else {
+            showToast('Bridge Wi-Fi OBD-II hanya tersedia di aplikasi Android');
+        }
+    }
+
+    function disconnectObdAdapter() {
+        stopObdDemoMode(false);
+        if (window.AndroidBridge && window.AndroidBridge.disconnectObd) {
+            window.AndroidBridge.disconnectObd();
+        } else {
+            window.onNativeObdStatus('DISCONNECTED', 'OBD-II diputus.', '');
+        }
+        showToast('Koneksi OBD-II diputus');
+    }
+
+    // Mode Demo Interaktif (agar pengguna bisa mencoba tampilan OBD-II, Speedometer ECU, ECO & BBM tanpa dongle)
+    function updateObdDemoButtonsUI() {
+        const inlineBtn = document.getElementById('btn-obd-demo-inline');
+        const modalBtn = document.getElementById('btn-obd-demo-modal');
+        if (inlineBtn) {
+            inlineBtn.innerText = obdState.demoActive ? 'Stop Demo' : 'Demo';
+            inlineBtn.style.background = obdState.demoActive ? 'rgba(239,68,68,0.28)' : 'var(--squircle-bg)';
+            inlineBtn.style.color = obdState.demoActive ? '#fca5a5' : '#7dd3fc';
+        }
+        if (modalBtn) {
+            modalBtn.innerText = obdState.demoActive ? 'Mode Demo: ON' : 'Mode Demo: OFF';
+            modalBtn.style.background = obdState.demoActive ? 'rgba(16,185,129,0.25)' : 'var(--squircle-bg)';
+            modalBtn.style.color = obdState.demoActive ? '#6ee7b7' : '#7dd3fc';
+        }
+    }
+
+    function stopObdDemoMode(silent) {
+        if (obdDemoTimer) {
+            clearInterval(obdDemoTimer);
+            obdDemoTimer = null;
+        }
+        if (!obdState.demoActive) return;
+        obdState.demoActive = false;
+        updateObdDemoButtonsUI();
+        if (!obdState.connected) {
+            obdState.speedOwning = false;
+            obdState.lastFixAt = 0;
+            obdState.status = 'DISCONNECTED';
+            obdState.statusMsg = 'OBD-II Belum Terhubung';
+            fallbackSpeedometerToGps();
+        }
+        if (!silent) showToast('Mode Demo OBD-II dimatikan');
+    }
+
+    function toggleObdDemoMode() {
+        if (obdState.demoActive) {
+            stopObdDemoMode(false);
+            return;
+        }
+        if (obdState.connected && window.AndroidBridge && window.AndroidBridge.disconnectObd) {
+            window.AndroidBridge.disconnectObd();
+        }
+        obdState.demoActive = true;
+        obdDemoPhase = 0;
+        obdTripLastSampleAt = 0;
+        updateObdDemoButtonsUI();
+        goToCenterSlide(1);
+
+        const pushDemoFrame = function() {
+            obdDemoPhase = (obdDemoPhase + 1) % 24;
+            // Siklus simulasi: Idle -> Kota -> Eco Tol -> Gas Pol (menunjukkan perubahan warna ECO otomatis!)
+            let speed, rpm, throttle, load, maf, lph;
+            if (obdDemoPhase < 4) {
+                speed = 0; rpm = 780 + (obdDemoPhase * 10); throttle = 4; load = 18; maf = 2.6; lph = 0.85;
+            } else if (obdDemoPhase < 10) {
+                speed = 38 + (obdDemoPhase - 4) * 3; rpm = 1950 + (obdDemoPhase - 4) * 70; throttle = 20; load = 38; maf = 8.4; lph = 2.75;
+            } else if (obdDemoPhase < 18) {
+                speed = 82 + ((obdDemoPhase % 3) * 2); rpm = 2050 + ((obdDemoPhase % 3) * 40); throttle = 19; load = 41; maf = 13.8; lph = 4.55;
+            } else {
+                speed = 104 + (obdDemoPhase - 18) * 3; rpm = 3850 + (obdDemoPhase - 18) * 180; throttle = 58; load = 82; maf = 31.5; lph = 10.4;
+            }
+            const kml = speed >= 3 && lph > 0 ? Number((speed / lph).toFixed(1)) : 0;
+            window.onNativeObdUpdate({
+                connected: true,
+                device: 'Mode Demo OBD-II',
+                latencyMs: 38,
+                speedKmh: speed,
+                rpm: rpm,
+                throttlePct: throttle,
+                loadPct: load,
+                coolantC: 88,
+                voltage: 14.1,
+                intakeC: 35,
+                stftPct: 1.4,
+                maf: maf,
+                fuelLph: lph,
+                fuelKmL: kml,
+                fuelMethod: 'MAF'
+            });
+        };
+
+        pushDemoFrame();
+        obdDemoTimer = setInterval(pushDemoFrame, 800);
+        showToast('Mode Demo OBD-II aktif \u2014 amati Speedometer, ECO & BBM');
+    }
+
+    function obdWatchdogTick() {
+        if (obdState.speedOwning && !isObdSpeedActive()) {
+            obdState.speedOwning = false;
+            fallbackSpeedometerToGps();
+        }
+    }
+
+    function initObdModule() {
+        loadObdConfig();
+        syncFuelPriceChips();
+        syncObdFuelConfigToNative();
+        initCenterSlideGestures();
+        renderObdTelemetryCards();
+        renderObdDtcStatusBar();
+        setInterval(obdWatchdogTick, 1000);
+
+        if (obdConfig.autoConnect && window.AndroidBridge) {
+            setTimeout(function() {
+                if (obdState.connected || obdState.demoActive) return;
+                if (obdConfig.mode === 'bt' && obdConfig.btAddress && window.AndroidBridge.connectObdBluetooth) {
+                    if (!window.AndroidBridge.hasBluetoothPermission || window.AndroidBridge.hasBluetoothPermission()) {
+                        window.AndroidBridge.connectObdBluetooth(obdConfig.btAddress);
+                    }
+                } else if (obdConfig.mode === 'wifi' && obdConfig.wifiHost && window.AndroidBridge.connectObdWifi) {
+                    window.AndroidBridge.connectObdWifi(obdConfig.wifiHost, obdConfig.wifiPort);
+                }
+            }, 1200);
+        }
+    }
+    // Akhir Modul OBD-II
+
     window.addEventListener('DOMContentLoaded', () => {
         restoreNativeGpsSession();
         refreshGpsBootStatus();
@@ -5581,6 +7265,7 @@
         }
         // Sesi enkripsi disiapkan setelah seluruh fungsi & serviceComponents siap.
         setTimeout(() => { initSecureSync(); }, 250);
+        initObdModule();
     });
 </script>
 </body>
