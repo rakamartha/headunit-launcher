@@ -1986,6 +1986,15 @@ class MainActivity : Activity() {
 
         @JavascriptInterface
         fun setSystemBrightness(percent: Int) {
+            applySystemBrightness(percent, promptWriteSettings = true)
+        }
+
+        @JavascriptInterface
+        fun setSystemBrightnessAuto(percent: Int) {
+            applySystemBrightness(percent, promptWriteSettings = false)
+        }
+
+        private fun applySystemBrightness(percent: Int, promptWriteSettings: Boolean) {
             // Jangan izinkan WebView/slider mengirim backlight mendekati mati.
             val clamped = percent.coerceIn(minBrightnessPercent, 100)
             val sysVal = ((clamped / 100.0) * 255.0).roundToInt().coerceIn(51, 255)
@@ -2016,7 +2025,7 @@ class MainActivity : Activity() {
                             sendBroadcast(Intent("com.syu.ms.brightness").putExtra("brightness", sysVal))
                             sendBroadcast(Intent("android.intent.action.SCREEN_BRIGHTNESS_CHANGED").putExtra("brightness", sysVal))
                         } catch (_: Throwable) {}
-                    } else if (!hasPromptedWriteSettings) {
+                    } else if (promptWriteSettings && !hasPromptedWriteSettings) {
                         hasPromptedWriteSettings = true
                         Toast.makeText(
                             context,

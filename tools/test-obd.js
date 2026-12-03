@@ -14,6 +14,7 @@ const section = (start, end) => {
 const prelude = section('    // Checkpoint dan ACK GPS', '    // Escape semua data');
 const sessions = section('    // 4. GPS REAL-TIME', '    // =========================================================================\n    // PAIRING AMAN');
 const gps = section('    function resetTripDistance(', '    function currentMonthKey(');
+const payloadSec = section('    function buildStatePayload(', '    function stateSignature(');
 const obd = section('    // 10. MODUL OBD-II ELM327', '    // Akhir Modul OBD-II');
 
 let virtualNow = new Date('2026-12-02T10:00:00Z').getTime();
@@ -124,7 +125,7 @@ function createHarness() {
         queueAutoSyncPayload() {}
     });
 
-    vm.runInContext(prelude + sessions + gps + obd + '\ninitObdModule();', context);
+    vm.runInContext(prelude + sessions + gps + payloadSec + obd + '\ninitObdModule();', context);
     return {
         run: code => vm.runInContext(code, context),
         el: getEl,
@@ -249,9 +250,24 @@ assert.equal(h.el('center-track').style.transform, 'translateX(0%)');
 assert(h.el('center-pill-0').classList.contains('active'));
 assert(h.getInvalidateCount() >= 1, 'returning to Slide 0 invalidates Leaflet map size');
 
-// 6. Reset trip distance also resets trip fuel
+// 6. Monthly fuel summary & buildStatePayload sync
+const monthlyTxt = h.el('fuel-monthly-summary').innerText;
+assert(monthlyTxt.includes('Bln:') && monthlyTxt.includes('Rp '), 'monthly fuel summary rendered');
+h.run(`
+    sessionDistKm = 4.2;
+    sessionSeconds = 240;
+    upsertCurrentSessionToHistory(true);
+`);
+const syncedPayload = h.run('buildStatePayload()');
+assert(syncedPayload.totalMonthlyFuelLiters > 0, 'monthly fuel liters included in HP sync payload');
+assert(syncedPayload.totalMonthlyFuelCostRp > 0, 'monthly fuel cost included in HP sync payload');
+assert(syncedPayload.tripHistory[0].fuelUsedL > 0, 'trip fuelUsedL recorded in tripHistory');
+assert(syncedPayload.tripHistory[0].avgKmL > 0, 'trip avgKmL recorded in tripHistory');
+
+// 7. Reset trip distance also resets trip & monthly fuel
 h.run('resetTripDistance();');
 assert.equal(h.el('fuel-used-val').innerText, '0,00 L terpakai');
 assert.equal(h.el('fuel-cost-val').innerText, 'Rp 0');
+assert.equal(h.run('totalMonthlyFuelLiters'), 0);
 
 console.log('OBD-II OK: ECU speedometer priority, tunnel immunity, GPS fallback, ECO colors, fuel & Rp math, overheat/XSS-safe DTC, 2-slide map sync.');

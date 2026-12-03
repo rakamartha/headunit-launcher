@@ -43,6 +43,7 @@ jobs:
           node tools/test-route-backlog.js
           node tools/test-map-recovery.js
           node tools/test-brightness.js
+          node tools/test-auto-brightness.js
           node tools/test-app-long-press.js
           node tools/test-obd.js
 

@@ -754,6 +754,10 @@
                         <button onclick="saveObdModalSettings()" style="padding:9px 18px; border-radius:10px; background:linear-gradient(90deg, var(--btn-primary), var(--accent-main)); border:1px solid var(--accent-light); color:#fff; font-size:12px; font-weight:900; cursor:pointer;">Simpan &amp; Tutup</button>
                     </div>
                 </div>
+                <label style="display:inline-flex; align-items:center; gap:8px; font-size:11.5px; font-weight:700; color:var(--text-muted); cursor:pointer;">
+                    <input id="obd-soundalert-chk" type="checkbox" checked style="width:15px; height:15px; accent-color:var(--accent-main);">
+                    <span>Peringatan suara (beep) saat mesin overheat (&ge;103&deg;C) atau aki lemah (&lt;12,1V)</span>
+                </label>
             </div>
         </div>
 
@@ -801,9 +805,10 @@
             <div style="display:flex; align-items:center; gap:8px; background:var(--panel-bg); border:1px solid var(--border-faint); padding:5px 12px; border-radius:12px;">
                 <span style="display:inline-flex;align-items:center;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--accent-light)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></span>
                 <button onclick="adjustBrightness(-10)" style="width:24px; height:24px; border-radius:6px; background:var(--btn-secondary); color:#fff; border:none; font-weight:800;">-</button>
-                <input id="brightness-slider" type="range" min="20" max="100" value="90" title="Kecerahan minimum 20% agar layar tetap terlihat" ontouchstart="isUserDraggingBrightness=true" ontouchend="isUserDraggingBrightness=false" onmousedown="isUserDraggingBrightness=true" onmouseup="isUserDraggingBrightness=false" oninput="setBrightness(this.value)" onchange="isUserDraggingBrightness=false; setBrightness(this.value)" style="width:105px; height:6px;">
+                <input id="brightness-slider" type="range" min="20" max="100" value="90" title="Kecerahan minimum 20% agar layar tetap terlihat" ontouchstart="isUserDraggingBrightness=true" ontouchend="isUserDraggingBrightness=false" onmousedown="isUserDraggingBrightness=true" onmouseup="isUserDraggingBrightness=false" oninput="setBrightness(this.value)" onchange="isUserDraggingBrightness=false; setBrightness(this.value)" style="width:92px; height:6px;">
                 <button onclick="adjustBrightness(10)" style="width:24px; height:24px; border-radius:6px; background:var(--btn-secondary); color:#fff; border:none; font-weight:800;">+</button>
                 <span id="brightness-val" style="font-size:12px; font-weight:800; min-width:34px; text-align:right; color:var(--text-muted);">95%</span>
+                <button id="btn-auto-brightness" onclick="toggleAutoBrightness()" title="Kecerahan otomatis: Siang (06:00-17:59) 100%, Malam (18:00-05:59) 20%" style="padding:3px 8px; border-radius:7px; background:var(--btn-primary); border:1px solid var(--accent-light); color:#fff; font-size:10px; font-weight:900; cursor:pointer; white-space:nowrap;">Auto</button>
             </div>
         </header>
 
@@ -1098,9 +1103,10 @@
                             <!-- 4. BLOK ESTIMASI BBM TERPADU (KM/L • RATA-RATA TRIP • EST. BIAYA TRIP) -->
                             <div class="glass-inset" style="border-radius:14px; padding:9px 10px; display:flex; flex-direction:column; gap:7px;">
                                 <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
-                                    <div style="display:flex; align-items:center; gap:5px;">
-                                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#facc15" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 22h12"/><path d="M4 9h10"/><path d="M14 22V4a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v18"/><path d="M14 13h2a2 2 0 0 1 2 2v2a2 2 0 0 0 4 0V9.8L18 5"/></svg>
+                                    <div style="display:flex; align-items:center; gap:5px; min-width:0;">
+                                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#facc15" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M3 22h12"/><path d="M4 9h10"/><path d="M14 22V4a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v18"/><path d="M14 13h2a2 2 0 0 1 2 2v2a2 2 0 0 0 4 0V9.8L18 5"/></svg>
                                         <span style="font-size:10px; font-weight:900; letter-spacing:0.06em; color:#facc15;">ESTIMASI BBM</span>
+                                        <span id="fuel-monthly-summary" class="tnum" style="font-size:9px; font-weight:700; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">&bull; Bln: 0 L</span>
                                     </div>
                                     <div style="display:flex; gap:4px;">
                                         <button data-fuel-price="10000" onclick="selectObdFuelPrice(10000)" class="fuel-chip">Pertalite</button>
@@ -1561,9 +1567,13 @@
                             <button onclick="enableGpsBootRecording()" style="width:100%; padding:7px 10px; border-radius:10px; background:var(--squircle-bg); border:1px solid var(--border-subtle); color:#fff; font-size:11px; font-weight:800; cursor:pointer; text-align:left; margin-bottom:7px;">
                                 GPS setelah boot · <span id="gps-boot-status" style="color:var(--text-muted);">Periksa izin</span>
                             </button>
-                            <button onclick="openObdSetupModal()" style="width:100%; padding:7px 10px; border-radius:10px; background:var(--squircle-bg); border:1px solid var(--border-subtle); color:#fff; font-size:11px; font-weight:800; display:flex; align-items:center; justify-content:space-between; gap:8px; cursor:pointer;">
+                            <button onclick="openObdSetupModal()" style="width:100%; padding:7px 10px; border-radius:10px; background:var(--squircle-bg); border:1px solid var(--border-subtle); color:#fff; font-size:11px; font-weight:800; display:flex; align-items:center; justify-content:space-between; gap:8px; cursor:pointer; margin-bottom:7px;">
                                 <span>Adapter OBD-II &amp; BBM</span>
                                 <span id="settings-obd-status" style="font-size:10px; font-weight:900; color:#7dd3fc;">Atur</span>
+                            </button>
+                            <button onclick="toggleAutoBrightness()" style="width:100%; padding:7px 10px; border-radius:10px; background:var(--squircle-bg); border:1px solid var(--border-subtle); color:#fff; font-size:11px; font-weight:800; display:flex; align-items:center; justify-content:space-between; gap:8px; cursor:pointer;">
+                                <span>Layar Auto (Malam 20% / Siang 100%)</span>
+                                <span id="settings-autobrightness-status" style="font-size:10px; font-weight:900; color:#6ee7b7;">ON</span>
                             </button>
                         </div>
                         <div style="display:flex; gap:6px;">
@@ -1839,6 +1849,7 @@
         checkDefaultLauncherStatus(false);
         syncAudioStateFromBridge();
         refreshNotificationListenerUI();
+        if (typeof applyAutoBrightness === 'function') applyAutoBrightness(false);
         // Saat kembali dari Setelan/aplikasi lain, ambil perubahan servis yang
         // mungkin terlewat ketika koneksi SSE sedang terputus.
         refreshServiceFromRemote();
@@ -1973,6 +1984,8 @@
     const FORCE_STATE_PUSH_MIN_GAP_MS = 15 * 1000;
     let tripCategory = localStorage.getItem('gc_trip_cat') || 'PRIBADI';
     let totalMonthlyKm = parseFloat(localStorage.getItem('gc_total_km_v6') || '0.0');
+    let totalMonthlyFuelLiters = parseFloat(localStorage.getItem('gc_total_fuel_l_v1') || '0.0') || 0.0;
+    let totalMonthlyFuelCostRp = parseInt(localStorage.getItem('gc_total_fuel_rp_v1') || '0', 10) || 0;
     let totalTripsCount = parseInt(localStorage.getItem('gc_trips_count_v8') || '0');
     let totalDrivingSeconds = parseInt(localStorage.getItem('gc_total_sec_v8') || '0');
     let totalMaxSpeedKmh = parseInt(localStorage.getItem('gc_max_speed_kmh_v1') || '0');
@@ -2156,6 +2169,14 @@
             timestamp: now.getTime(),
             route: currentSessionRouteEncoded()
         };
+        if (typeof obdTripFuelLiters === 'number' && obdTripFuelLiters >= 0.002) {
+            const price = (typeof obdConfig === 'object' && obdConfig && obdConfig.fuelPrice) ? obdConfig.fuelPrice : 12400;
+            sessionObj.fuelUsedL = Number(obdTripFuelLiters.toFixed(2));
+            sessionObj.fuelCostRp = Math.round(obdTripFuelLiters * price);
+            if (typeof obdTripDistKm === 'number' && obdTripDistKm >= 0.03) {
+                sessionObj.avgKmL = Number(Math.min(99.9, obdTripDistKm / obdTripFuelLiters).toFixed(1));
+            }
+        }
 
         const idx = tripHistoryArr.findIndex(t => t.tripId === currentSessionId);
         if (idx >= 0) {
@@ -2663,6 +2684,8 @@
         sessionMaxSpeed = 0;
         sessionTripRecorded = false;
         totalMonthlyKm = 0.0;
+        totalMonthlyFuelLiters = 0.0;
+        totalMonthlyFuelCostRp = 0;
         totalTripsCount = 0;
         totalDrivingSeconds = 0;
         totalMaxSpeedKmh = 0;
@@ -2673,6 +2696,8 @@
         startNewDrivingSession();
         writeStorageThrottled('gc_trip_history_v9', '[]', true);
         writeStorageThrottled('gc_total_km_v6', '0.0', true);
+        writeStorageThrottled('gc_total_fuel_l_v1', '0.0', true);
+        writeStorageThrottled('gc_total_fuel_rp_v1', '0', true);
         writeStorageThrottled('gc_trips_count_v8', '0', true);
         writeStorageThrottled('gc_total_sec_v8', '0', true);
         writeStorageThrottled('gc_max_speed_kmh_v1', '0', true);
@@ -2995,7 +3020,8 @@
         if (!force && Date.now() - gpsCheckpointLastSavedAt < STORAGE_WRITE_THROTTLE_MS) return;
         flushStorageWrites();
         const storage = {
-            gc_total_km_v6: String(totalMonthlyKm), gc_trips_count_v8: String(totalTripsCount),
+            gc_total_km_v6: String(totalMonthlyKm), gc_total_fuel_l_v1: String(totalMonthlyFuelLiters),
+            gc_total_fuel_rp_v1: String(totalMonthlyFuelCostRp), gc_trips_count_v8: String(totalTripsCount),
             gc_total_sec_v8: String(totalDrivingSeconds), gc_max_speed_kmh_v1: String(totalMaxSpeedKmh),
             gc_longest_km_v8: String(longestTripKm), gc_odo_km_v6: String(odometerKm),
             gc_odo_calibrated_v1: odometerCalibrated ? '1' : '0',
@@ -3007,7 +3033,10 @@
             currentSessionId, sessionStartClock, sessionDateIso, sessionDistKm, sessionSeconds,
             sessionMaxSpeed, sessionTripRecorded, lastMovingTimestamp, lastGpsTime, lastLat, lastLng,
             lastDistanceFixElapsedMs, lastDistanceAccuracyMeters, lastAcceptedGpsElapsedMs,
-            routeBreakPending, sessionRouteSegments, routeSegments, currentLat, currentLng
+            routeBreakPending, sessionRouteSegments, routeSegments, currentLat, currentLng,
+            obdTripFuelLiters: typeof obdTripFuelLiters === 'number' ? obdTripFuelLiters : 0,
+            obdTripDistKm: typeof obdTripDistKm === 'number' ? obdTripDistKm : 0,
+            obdTripSessionId: typeof obdTripSessionId === 'string' ? obdTripSessionId : ''
         };
         const snapshot = { v: 1, storage, active, lastId: gpsJournalLastId, boot: gpsJournalBoot, wall: gpsJournalLastWall };
         try {
@@ -3042,6 +3071,9 @@
                 sessionMaxSpeed, sessionTripRecorded, lastMovingTimestamp, lastGpsTime, lastLat, lastLng,
                 lastDistanceFixElapsedMs, lastDistanceAccuracyMeters, lastAcceptedGpsElapsedMs,
                 routeBreakPending, sessionRouteSegments, routeSegments, currentLat, currentLng } = s);
+            if (typeof obdTripFuelLiters === 'number' && typeof s.obdTripFuelLiters === 'number') obdTripFuelLiters = s.obdTripFuelLiters;
+            if (typeof obdTripDistKm === 'number' && typeof s.obdTripDistKm === 'number') obdTripDistKm = s.obdTripDistKm;
+            if (typeof obdTripSessionId === 'string' && typeof s.obdTripSessionId === 'string') obdTripSessionId = s.obdTripSessionId;
             gpsJournalLastId = gpsStoredCheckpoint.lastId || 0;
             gpsJournalBoot = gpsStoredCheckpoint.boot;
             gpsJournalLastWall = gpsStoredCheckpoint.wall || 0;
@@ -3176,12 +3208,16 @@
         if (saved === key) return false;
         localStorage.setItem('gc_month_key_v1', key);
         totalMonthlyKm = 0.0;
+        totalMonthlyFuelLiters = 0.0;
+        totalMonthlyFuelCostRp = 0;
         totalTripsCount = 0;
         totalDrivingSeconds = 0;
         totalMaxSpeedKmh = 0;
         longestTripKm = 0.0;
         activeDaysArr = [];
         localStorage.setItem('gc_total_km_v6', '0.0');
+        localStorage.setItem('gc_total_fuel_l_v1', '0.0');
+        localStorage.setItem('gc_total_fuel_rp_v1', '0');
         localStorage.setItem('gc_trips_count_v8', '0');
         localStorage.setItem('gc_total_sec_v8', '0');
         localStorage.setItem('gc_max_speed_kmh_v1', '0');
@@ -3215,6 +3251,11 @@
             maxSpeedKmh: totalMaxSpeedKmh,
             avgSpeedKmh: avgSpd,
             odometerKm: odoBase,
+            totalMonthlyFuelLiters: Number(totalMonthlyFuelLiters.toFixed(2)),
+            totalMonthlyFuelCostRp: Math.round(totalMonthlyFuelCostRp),
+            obdHealth: (typeof obdState === 'object' && obdState && (obdState.connected || obdState.coolantC !== null || obdState.voltage !== null))
+                ? { coolantC: obdState.coolantC, voltage: obdState.voltage, dtcCount: obdState.dtcCount || 0 }
+                : null,
             lastLat: currentLat,
             lastLng: currentLng,
             // Dibatasi 12 trip terbaru agar amplop terenkripsi tetap < 4 KB (batas pesan ntfy).
@@ -3227,6 +3268,9 @@
                     avgSpeedKmh: t.avgSpeedKmh, maxSpeedKmh: t.maxSpeedKmh,
                     category: t.category, timestamp: t.timestamp
                 };
+                if (t.fuelUsedL > 0) item.fuelUsedL = t.fuelUsedL;
+                if (t.fuelCostRp > 0) item.fuelCostRp = t.fuelCostRp;
+                if (t.avgKmL > 0) item.avgKmL = t.avgKmL;
                 if (idx === 0 && t.route) item.route = t.route;
                 return item;
             }),
@@ -3245,6 +3289,7 @@
             payload.category || '',
             Number(payload.sessionDistKm || 0).toFixed(2),
             Number(payload.totalMonthlyKm || 0).toFixed(2),
+            Number(payload.totalMonthlyFuelLiters || 0).toFixed(2),
             payload.tripsCount || 0,
             payload.totalDurationSec || 0,
             payload.activeDaysCount || 0,
@@ -4075,6 +4120,7 @@
 
     function setBrightness(val) {
         lastUserBrightnessActionTime = Date.now();
+        if (typeof markManualBrightnessOverride === 'function') markManualBrightnessOverride();
         const parsed = parseInt(val);
         const v = Math.min(100, Math.max(MIN_BRIGHTNESS_PERCENT, isNaN(parsed) ? 90 : parsed));
         updateBrightnessUIFromNative(v);
@@ -4117,6 +4163,7 @@
 
     // Sinkronisasi berkala khusus Brightness (Volume kini murni event-driven dari Steer Control / MCU agar tidak pernah mental balik ke 100%)
     setInterval(() => {
+        if (typeof shouldSkipOsBrightnessPolling === 'function' && shouldSkipOsBrightnessPolling()) return;
         if (!isUserDraggingBrightness && (Date.now() - lastUserBrightnessActionTime > 600)) {
             if (window.AndroidBridge && window.AndroidBridge.getSystemBrightness) {
                 const sysBrt = window.AndroidBridge.getSystemBrightness();
@@ -4133,6 +4180,126 @@
         if (window.AndroidBridge && window.AndroidBridge.setSystemVolume) {
             window.AndroidBridge.setSystemVolume(v);
         }
+    }
+
+    // 9B. KECERAHAN OTOMATIS SIANG (100%) & MALAM (20%)
+    const AUTO_BRIGHTNESS_KEY = 'gc_auto_brightness_v1';
+    const AUTO_BRIGHTNESS_DAY_PCT = 100;
+    const AUTO_BRIGHTNESS_NIGHT_PCT = 20;
+    let autoBrightnessEnabled = localStorage.getItem(AUTO_BRIGHTNESS_KEY) !== '0';
+    let autoBrightnessPausedPeriod = '';
+    let lastAppliedAutoBrightnessPeriod = '';
+
+    function getAutoBrightnessPeriod(date) {
+        const d = date || new Date();
+        const h = d.getHours();
+        return (h >= 6 && h < 18) ? 'day' : 'night';
+    }
+
+    function getAutoBrightnessTarget(date) {
+        return getAutoBrightnessPeriod(date) === 'day' ? AUTO_BRIGHTNESS_DAY_PCT : AUTO_BRIGHTNESS_NIGHT_PCT;
+    }
+
+    function markManualBrightnessOverride() {
+        if (!autoBrightnessEnabled) return;
+        autoBrightnessPausedPeriod = getAutoBrightnessPeriod();
+        renderAutoBrightnessUI();
+    }
+
+    function renderAutoBrightnessUI(nowDate) {
+        const hdrBtn = document.getElementById('btn-auto-brightness');
+        const setLbl = document.getElementById('settings-autobrightness-status');
+        const period = getAutoBrightnessPeriod(nowDate);
+        const paused = autoBrightnessEnabled && autoBrightnessPausedPeriod === period;
+        if (hdrBtn) {
+            if (!autoBrightnessEnabled) {
+                hdrBtn.innerText = 'Manual';
+                hdrBtn.style.background = 'var(--btn-secondary)';
+                hdrBtn.style.borderColor = 'var(--border-faint)';
+                hdrBtn.style.color = 'var(--text-muted)';
+            } else if (paused) {
+                hdrBtn.innerText = 'Jeda';
+                hdrBtn.style.background = 'rgba(245,158,11,0.25)';
+                hdrBtn.style.borderColor = 'rgba(250,204,21,0.55)';
+                hdrBtn.style.color = '#fde68a';
+            } else {
+                hdrBtn.innerText = period === 'night' ? 'Malam 20%' : 'Siang 100%';
+                hdrBtn.style.background = 'var(--btn-primary)';
+                hdrBtn.style.borderColor = 'var(--accent-light)';
+                hdrBtn.style.color = '#ffffff';
+            }
+        }
+        if (setLbl) {
+            if (!autoBrightnessEnabled) {
+                setLbl.innerText = 'OFF (Manual)';
+                setLbl.style.color = '#cbd5e1';
+            } else if (paused) {
+                setLbl.innerText = 'Dijeda sementara';
+                setLbl.style.color = '#fcd34d';
+            } else {
+                setLbl.innerText = period === 'night' ? 'ON (Malam 20%)' : 'ON (Siang 100%)';
+                setLbl.style.color = '#6ee7b7';
+            }
+        }
+    }
+
+    function shouldSkipOsBrightnessPolling(nowDate) {
+        if (!autoBrightnessEnabled) return false;
+        const period = getAutoBrightnessPeriod(nowDate);
+        if (autoBrightnessPausedPeriod === period) return false;
+        const canWriteSys = (window.AndroidBridge && window.AndroidBridge.canWriteSystemSettings)
+            ? window.AndroidBridge.canWriteSystemSettings()
+            : false;
+        return !canWriteSys;
+    }
+
+    function applyAutoBrightness(force, nowDate) {
+        renderAutoBrightnessUI(nowDate);
+        if (!autoBrightnessEnabled) return false;
+        const period = getAutoBrightnessPeriod(nowDate);
+        if (autoBrightnessPausedPeriod && autoBrightnessPausedPeriod !== period) {
+            autoBrightnessPausedPeriod = '';
+        }
+        if (!force && autoBrightnessPausedPeriod === period) return false;
+        if (!force && lastAppliedAutoBrightnessPeriod === period) return false;
+        const target = getAutoBrightnessTarget(nowDate);
+        lastAppliedAutoBrightnessPeriod = period;
+        lastUserBrightnessActionTime = Date.now();
+        updateBrightnessUIFromNative(target);
+        if (window.AndroidBridge && window.AndroidBridge.setSystemBrightnessAuto) {
+            window.AndroidBridge.setSystemBrightnessAuto(target);
+        } else if (window.AndroidBridge && window.AndroidBridge.setSystemBrightness) {
+            window.AndroidBridge.setSystemBrightness(target);
+        }
+        renderAutoBrightnessUI(nowDate);
+        return true;
+    }
+
+    function toggleAutoBrightness() {
+        const period = getAutoBrightnessPeriod();
+        if (autoBrightnessEnabled && autoBrightnessPausedPeriod === period) {
+            autoBrightnessPausedPeriod = '';
+            lastAppliedAutoBrightnessPeriod = '';
+            applyAutoBrightness(true);
+            showToast('Kecerahan otomatis dilanjutkan (' + (period === 'night' ? 'Malam 20%' : 'Siang 100%') + ')');
+            return;
+        }
+        autoBrightnessEnabled = !autoBrightnessEnabled;
+        autoBrightnessPausedPeriod = '';
+        lastAppliedAutoBrightnessPeriod = '';
+        try { localStorage.setItem(AUTO_BRIGHTNESS_KEY, autoBrightnessEnabled ? '1' : '0'); } catch (_e) {}
+        if (autoBrightnessEnabled) {
+            applyAutoBrightness(true);
+            showToast('Kecerahan otomatis aktif: Malam 20% / Siang 100%');
+        } else {
+            renderAutoBrightnessUI();
+            showToast('Kecerahan otomatis dimatikan (Mode Manual)');
+        }
+    }
+
+    function initAutoBrightness() {
+        applyAutoBrightness(true);
+        setInterval(function() { applyAutoBrightness(false); }, 30000);
     }
 
     // Dipanggil saat pengguna menekan tombol - atau + di layar (menggunakan step native AudioManager)
@@ -5972,7 +6139,8 @@
         autoConnect: true,
         isDiesel: false,
         engineCc: 1500,
-        fuelPrice: 12400
+        fuelPrice: 12400,
+        soundAlert: true
     };
 
     let obdConfig = Object.assign({}, OBD_DEFAULT_CONFIG);
@@ -6009,6 +6177,35 @@
     let obdTripLastSampleAt = 0;
     let obdDemoTimer = null;
     let obdDemoPhase = 0;
+    let obdLastBeepAt = { overheat: 0, volt: 0 };
+
+    function playObdWarningBeep(kind) {
+        if (!obdConfig.soundAlert) return;
+        const now = Date.now();
+        if (now - (obdLastBeepAt[kind] || 0) < 45000) return;
+        obdLastBeepAt[kind] = now;
+        try {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) return;
+            const ctx = new Ctx();
+            const beepOnce = function(startOffset, freq) {
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.value = freq;
+                gain.gain.setValueAtTime(0.001, ctx.currentTime + startOffset);
+                gain.gain.exponentialRampToValueAtTime(0.18, ctx.currentTime + startOffset + 0.02);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + startOffset + 0.16);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(ctx.currentTime + startOffset);
+                osc.stop(ctx.currentTime + startOffset + 0.18);
+            };
+            beepOnce(0, kind === 'overheat' ? 980 : 760);
+            beepOnce(0.22, kind === 'overheat' ? 1180 : 640);
+            setTimeout(function() { try { ctx.close(); } catch (_e) {} }, 600);
+        } catch (_e) {}
+    }
 
     function formatObdInt(n) {
         const val = Math.round(Number(n) || 0);
@@ -6035,7 +6232,8 @@
                 autoConnect: parsed.autoConnect !== false,
                 isDiesel: parsed.isDiesel === true,
                 engineCc: Math.max(600, Math.min(8000, parseInt(parsed.engineCc, 10) || 1500)),
-                fuelPrice: Math.max(1000, Math.min(50000, parseInt(parsed.fuelPrice, 10) || 12400))
+                fuelPrice: Math.max(1000, Math.min(50000, parseInt(parsed.fuelPrice, 10) || 12400)),
+                soundAlert: parsed.soundAlert !== false
             });
         } catch (_e) {}
     }
@@ -6202,6 +6400,13 @@
         const rpPerKm = obdTripDistKm >= 0.05 ? Math.round(estCostRp / obdTripDistKm) : 0;
         if (costEl) costEl.innerText = 'Rp ' + formatObdInt(estCostRp);
         if (rpkmEl) rpkmEl.innerText = 'Rp ' + formatObdInt(rpPerKm) + ' / km';
+
+        const monthlyEl = document.getElementById('fuel-monthly-summary');
+        if (monthlyEl) {
+            const mL = (typeof totalMonthlyFuelLiters === 'number' ? totalMonthlyFuelLiters : 0);
+            const mRp = (typeof totalMonthlyFuelCostRp === 'number' ? totalMonthlyFuelCostRp : 0);
+            monthlyEl.innerText = '\u2022 Bln: ' + mL.toFixed(1).replace('.', ',') + ' L (Rp ' + formatObdInt(mRp) + ')';
+        }
     }
 
     function updateObdGpsSpeedComparison() {
@@ -6591,11 +6796,30 @@
         if (obdTripLastSampleAt > 0) {
             const dtSec = (now - obdTripLastSampleAt) / 1000;
             if (dtSec > 0 && dtSec <= 5) {
-                if (fuelLph > 0) obdTripFuelLiters += (fuelLph / 3600) * dtSec;
+                if (fuelLph > 0) {
+                    const deltaLiters = (fuelLph / 3600) * dtSec;
+                    obdTripFuelLiters += deltaLiters;
+                    if (!obdState.demoActive && typeof totalMonthlyFuelLiters === 'number') {
+                        totalMonthlyFuelLiters += deltaLiters;
+                        totalMonthlyFuelCostRp += Math.round(deltaLiters * obdConfig.fuelPrice);
+                        if (typeof writeStorageThrottled === 'function') {
+                            writeStorageThrottled('gc_total_fuel_l_v1', totalMonthlyFuelLiters.toFixed(3));
+                            writeStorageThrottled('gc_total_fuel_rp_v1', String(Math.round(totalMonthlyFuelCostRp)));
+                        }
+                    }
+                }
                 if (speedKmh > 0) obdTripDistKm += (speedKmh / 3600) * dtSec;
             }
         }
         obdTripLastSampleAt = now;
+
+        if (!obdState.demoActive) {
+            if (obdState.coolantC !== null && obdState.coolantC >= 103) {
+                playObdWarningBeep('overheat');
+            } else if (obdState.voltage !== null && obdState.voltage < 12.1 && obdState.rpm > 400) {
+                playObdWarningBeep('volt');
+            }
+        }
 
         // Speedometer utama langsung mengikuti kecepatan ECU (PID 010D) tanpa +gpsOffset
         if (typeof renderSpeedValue === 'function') {
@@ -6893,11 +7117,13 @@
         const ccInput = document.getElementById('obd-engine-cc');
         const priceInput = document.getElementById('obd-custom-price');
         const autoChk = document.getElementById('obd-autoconnect-chk');
+        const soundChk = document.getElementById('obd-soundalert-chk');
         if (hostInput) hostInput.value = obdConfig.wifiHost;
         if (portInput) portInput.value = String(obdConfig.wifiPort);
         if (ccInput) ccInput.value = String(obdConfig.engineCc);
         if (priceInput) priceInput.value = String(obdConfig.fuelPrice);
         if (autoChk) autoChk.checked = obdConfig.autoConnect !== false;
+        if (soundChk) soundChk.checked = obdConfig.soundAlert !== false;
 
         updateObdDemoButtonsUI();
         renderObdHeaderAndStatusIndicators();
@@ -6915,12 +7141,14 @@
         const ccInput = document.getElementById('obd-engine-cc');
         const priceInput = document.getElementById('obd-custom-price');
         const autoChk = document.getElementById('obd-autoconnect-chk');
+        const soundChk = document.getElementById('obd-soundalert-chk');
 
         if (hostInput && hostInput.value.trim()) obdConfig.wifiHost = hostInput.value.trim();
         if (portInput) obdConfig.wifiPort = Math.max(1, Math.min(65535, parseInt(portInput.value, 10) || 35000));
         if (ccInput) obdConfig.engineCc = Math.max(600, Math.min(8000, parseInt(ccInput.value, 10) || 1500));
         if (priceInput) obdConfig.fuelPrice = Math.max(1000, Math.min(50000, parseInt(priceInput.value, 10) || 12400));
         if (autoChk) obdConfig.autoConnect = autoChk.checked === true;
+        if (soundChk) obdConfig.soundAlert = soundChk.checked === true;
 
         persistObdConfig();
         syncObdFuelConfigToNative();
@@ -7263,6 +7491,7 @@
         if (window.AndroidBridge && window.AndroidBridge.getSystemBrightness) {
             updateBrightnessUIFromNative(window.AndroidBridge.getSystemBrightness());
         }
+        initAutoBrightness();
         // Sesi enkripsi disiapkan setelah seluruh fungsi & serviceComponents siap.
         setTimeout(() => { initSecureSync(); }, 250);
         initObdModule();
