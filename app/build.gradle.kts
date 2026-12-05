@@ -59,8 +59,8 @@ android {
         // registerVolumeSyncWatchers() dan registerMediaBroadcasts()).
         targetSdk = 34
         // CI mengirim versionCodeOverride berbasis nomor build agar OTA selalu naik.
-        versionCode = (findProperty("versionCodeOverride") as String?)?.toIntOrNull() ?: 167
-        versionName = "1.4"
+        versionCode = (findProperty("versionCodeOverride") as String?)?.toIntOrNull() ?: 168
+        versionName = "1.5"
         buildConfigField("String", "SYNC_PROVIDER", buildConfigString(syncProvider))
         buildConfigField("String", "ABLY_API_KEY", buildConfigString(ablyApiKey))
         buildConfigField("String", "OTA_REPOSITORY", buildConfigString(otaRepository))

@@ -266,14 +266,193 @@
         .leaflet-control-attribution a { color: #d4d4d8 !important; }
 
         /* Fallback Layout Classes */
-        .hu-header { height: 52px; display: flex; align-items: center; justify-content: space-between; padding: 0 18px; border-radius: 16px; }
-        .hu-main { height: 552px; overflow: hidden; position: relative; }
-        .hu-dock { height: 64px; display: flex; align-items: center; justify-content: space-around; padding: 0 24px; border-radius: 16px; }
+        .hu-header { height: 50px; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; border-radius: 16px; }
+        .hu-main { height: 556px; overflow: hidden; position: relative; }
+        .hu-dock { height: 62px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 14px; border-radius: 16px; }
         .hu-home-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 12px; height: 100%; }
         .col-4 { grid-column: span 4 / span 4; }
         .col-5 { grid-column: span 5 / span 5; }
+        .col-8 { grid-column: span 8 / span 8; }
         .col-3 { grid-column: span 3 / span 3; }
         .hidden { display: none !important; }
+
+        /* ===== EV COCKPIT THEME SYSTEM (Tesla Gelap / SU7 Electric / BYD Siang / 8 Preset) ===== */
+        html[data-ev-theme="tesla"] #headunit-stage,
+        html[data-ev-theme="su7"] #headunit-stage,
+        html[data-ev-theme="day"] #headunit-stage {
+            background: var(--bg-deep) !important;
+        }
+        html[data-ev-theme="tesla"] .glass-card,
+        html[data-ev-theme="su7"] .glass-card,
+        html[data-ev-theme="day"] .glass-card {
+            background: var(--card-bg) !important;
+            border: 1px solid var(--card-border) !important;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22) !important;
+        }
+        html[data-ev-theme="tesla"] .glass-card::before,
+        html[data-ev-theme="su7"] .glass-card::before,
+        html[data-ev-theme="day"] .glass-card::before {
+            opacity: 0.35;
+        }
+        html[data-ev-theme="day"] .glass-card {
+            box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08) !important;
+        }
+        html[data-ev-theme="day"] .glass-card::before {
+            display: none;
+        }
+        html[data-ev-theme="day"] .glass-inset {
+            background: var(--squircle-bg) !important;
+            border-color: var(--border-subtle) !important;
+            box-shadow: none !important;
+        }
+        html[data-ev-theme="day"] .glass-map-bar {
+            background: rgba(255, 255, 255, 0.94) !important;
+            border-color: rgba(15, 23, 42, 0.14) !important;
+            color: #0f172a !important;
+            box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12) !important;
+        }
+        html[data-ev-theme="day"] .glass-map-bar button:not(.ev-primary-btn):not(.glass-active):not(#btn-play) {
+            color: #0f172a !important;
+            border-color: rgba(15, 23, 42, 0.14) !important;
+        }
+        html[data-ev-theme="day"] .glass-map-bar .ev-primary-btn,
+        html[data-ev-theme="day"] .glass-map-bar button.glass-active {
+            color: #ffffff !important;
+        }
+        html[data-ev-theme="day"] .ev-fg,
+        html[data-ev-theme="day"] #speed-value,
+        html[data-ev-theme="day"] #clock-text,
+        html[data-ev-theme="day"] #hero-clock-text,
+        html[data-ev-theme="day"] #hero-date-text,
+        html[data-ev-theme="day"] #session-dist,
+        html[data-ev-theme="day"] #session-time,
+        html[data-ev-theme="day"] #home-odo-value,
+        html[data-ev-theme="day"] #song-title,
+        html[data-ev-theme="day"] #map-coord-text,
+        html[data-ev-theme="day"] #obd-conn-label,
+        html[data-ev-theme="day"] #obd-rpm-val,
+        html[data-ev-theme="day"] #obd-coolant-val,
+        html[data-ev-theme="day"] #obd-volt-val,
+        html[data-ev-theme="day"] #obd-vss-val,
+        html[data-ev-theme="day"] #obd-iat-val,
+        html[data-ev-theme="day"] #obd-dtc-title,
+        html[data-ev-theme="day"] #current-app-version-label,
+        html[data-ev-theme="day"] #srv-dashboard-view h2,
+        html[data-ev-theme="day"] #srv-detail-title,
+        html[data-ev-theme="day"] #view-service [style*="color:#fff"],
+        html[data-ev-theme="day"] #view-service [style*="color: #fff"],
+        html[data-ev-theme="day"] #view-service [style*="color:#ffffff"],
+        html[data-ev-theme="day"] #view-settings input {
+            color: #0f172a !important;
+        }
+        html[data-ev-theme="day"] #obd-slide-panel {
+            background: #f8fafc !important;
+        }
+        html[data-ev-theme="day"] #obd-slide-panel button[style*="var(--squircle-bg)"],
+        html[data-ev-theme="day"] #obd-slide-panel button[style*="var(--btn-secondary)"] {
+            color: #0f172a !important;
+        }
+        html[data-ev-theme="day"] #view-home .ev-light-card {
+            background: rgba(15, 23, 42, 0.05) !important;
+            border-color: rgba(15, 23, 42, 0.12) !important;
+        }
+        html[data-ev-theme="day"] #view-settings button[style*="var(--squircle-bg)"],
+        html[data-ev-theme="day"] #view-settings button[style*="var(--dock-active-bg)"],
+        html[data-ev-theme="day"] #view-apps button,
+        html[data-ev-theme="day"] #view-home .ev-btn-sub {
+            color: #0f172a !important;
+        }
+        html[data-ev-theme="day"] #view-settings button[style*="var(--dock-active-bg)"] {
+            background: #e2e8f0 !important;
+            border-color: rgba(15, 23, 42, 0.18) !important;
+        }
+        html[data-ev-theme="day"] #view-home .ev-btn-sub {
+            background: #e2e8f0 !important;
+            border-color: rgba(15, 23, 42, 0.14) !important;
+        }
+        html[data-ev-theme="day"] #obd-slide-panel .glass-inset > div > div[style*="rgba(0,0,0,0.32)"],
+        html[data-ev-theme="day"] #obd-slide-panel [style*="rgba(0,0,0,0.32)"] {
+            background: rgba(15, 23, 42, 0.05) !important;
+        }
+        html[data-ev-theme="day"] .slide-pill-btn {
+            color: #475569 !important;
+        }
+        html[data-ev-theme="day"] .slide-pill-btn.active {
+            background: #0f172a !important;
+            border-color: #0f172a !important;
+            color: #ffffff !important;
+        }
+        html[data-ev-theme="day"] #dock-home.glass-active,
+        html[data-ev-theme="day"] #dock-apps.glass-active,
+        html[data-ev-theme="day"] #dock-service.glass-active,
+        html[data-ev-theme="day"] #dock-settings.glass-active {
+            background: #0f172a !important;
+            border-color: #0f172a !important;
+            color: #ffffff !important;
+        }
+        html[data-ev-theme="day"] #cat-pribadi.glass-active,
+        html[data-ev-theme="day"] #cat-kerja.glass-active {
+            background: #0f172a !important;
+            color: #ffffff !important;
+        }
+        .ev-dock-shortcut {
+            height: 40px;
+            min-width: 88px;
+            max-width: 122px;
+            padding: 0 9px;
+            border-radius: 11px;
+            background: var(--squircle-bg);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-primary);
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            cursor: pointer;
+            overflow: hidden;
+            flex-shrink: 0;
+            transition: transform 0.14s ease, border-color 0.18s ease;
+        }
+        .ev-dock-shortcut:active {
+            transform: scale(0.97);
+        }
+        .ev-gear-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: var(--squircle-bg);
+            border: 1px solid var(--border-faint);
+            font-size: 10.5px;
+            font-weight: 900;
+            letter-spacing: 0.06em;
+        }
+        .ev-gear-chip span {
+            opacity: 0.34;
+            color: var(--text-primary);
+            transition: opacity 0.18s ease, color 0.18s ease;
+        }
+        .ev-gear-chip span.active {
+            opacity: 1;
+            color: var(--accent-light);
+        }
+        .ev-style-btn {
+            padding: 6px 6px;
+            border-radius: 9px;
+            font-size: 10px;
+            font-weight: 800;
+            border: 1px solid var(--border-faint);
+            background: var(--squircle-bg);
+            color: var(--text-muted);
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.18s ease;
+        }
+        .ev-style-btn.active {
+            background: var(--btn-primary) !important;
+            border-color: var(--accent-light) !important;
+            color: #ffffff !important;
+        }
 
         /* 2-Slide Center Panel (Peta GPS <-> OBD-II & BBM) */
         .tnum { font-variant-numeric: tabular-nums; font-feature-settings: 'tnum'; }
@@ -815,160 +994,139 @@
             </div>
         </div>
 
-        <!-- 1. STATUS BAR ATAS (52px) -->
+        <!-- 1. STATUS BAR ATAS EV COCKPIT (50px) -->
         <header class="hu-header glass-card shrink-0">
-            <div style="display:flex; align-items:center; gap:10px;">
-                <img src="pangdash-logo.webp" alt="PangDash" style="width:32px; height:32px; border-radius:9px; object-fit:cover; border:1px solid var(--border-subtle); box-shadow:0 0 10px var(--dock-active-bg);" />
-                <span id="net-dot" style="width:9px; height:9px; border-radius:999px; background:#10b981; box-shadow:0 0 10px #10b981;"></span>
-                <span id="vehicle-brand" style="font-size:14px; font-weight:800; letter-spacing:0.12em; color:var(--text-muted);">PangDash</span>
-                <span style="font-size:12px; color:rgba(216,180,254,0.7);">| 29°C</span>
-                <span id="trip-badge" style="font-size:10px; font-weight:800; padding:3px 10px; border-radius:999px; background:var(--dock-active-bg); border:1px solid var(--border-subtle); color:var(--text-muted);">MODE: PRIBADI</span>
-                <button id="hdr-obd-pill" onclick="handleHeaderObdPillClick()" title="Status OBD-II — Ketuk untuk buka panel OBD-II & BBM" style="font-size:10px; font-weight:800; padding:4px 10px; border-radius:999px; background:rgba(148,163,184,0.14); border:1px solid rgba(148,163,184,0.34); color:#cbd5e1; display:inline-flex; align-items:center; gap:6px; cursor:pointer; transition:all 0.2s;">
+            <div style="display:flex; align-items:center; gap:8px; min-width:0;">
+                <img src="pangdash-logo.webp" alt="PangDash" style="width:30px; height:30px; border-radius:9px; object-fit:cover; border:1px solid var(--border-subtle);" />
+                <span id="net-dot" style="width:8px; height:8px; border-radius:999px; background:#10b981; box-shadow:0 0 8px #10b981; flex-shrink:0;"></span>
+                <span id="vehicle-brand" style="font-size:13px; font-weight:800; letter-spacing:0.12em; color:var(--text-primary); white-space:nowrap;">PangDash</span>
+                <div id="ev-gear-indicator" class="ev-gear-chip" title="Status berkendara otomatis dari kecepatan">
+                    <span data-gear="P" class="active">P</span>
+                    <span data-gear="R">R</span>
+                    <span data-gear="N">N</span>
+                    <span data-gear="D">D</span>
+                </div>
+                <span style="font-size:11px; font-weight:700; color:var(--text-muted); white-space:nowrap;">29°C</span>
+                <span id="trip-badge" style="font-size:9.5px; font-weight:800; padding:3px 8px; border-radius:999px; background:var(--dock-active-bg); border:1px solid var(--border-subtle); color:var(--text-muted); white-space:nowrap;">MODE: PRIBADI</span>
+                <button id="hdr-obd-pill" onclick="handleHeaderObdPillClick()" title="Status OBD-II — Ketuk untuk buka panel OBD-II & BBM" style="font-size:9.5px; font-weight:800; padding:3px 9px; border-radius:999px; background:rgba(148,163,184,0.14); border:1px solid rgba(148,163,184,0.34); color:var(--text-muted); display:inline-flex; align-items:center; gap:5px; cursor:pointer; white-space:nowrap;">
                     <span id="hdr-obd-dot" style="width:7px; height:7px; border-radius:999px; background:#94a3b8;"></span>
                     <span id="hdr-obd-text" class="tnum">OBD &bull; Siap</span>
                 </button>
             </div>
 
-            <div style="display:flex; align-items:baseline; gap:8px;">
-                <span id="clock-text" style="font-size:20px; font-weight:900; color:#fff;">09:45</span>
-                <span id="date-text" style="font-size:12px; font-weight:600; color:rgba(216,180,254,0.8);">Sel, 10 Nov 2026</span>
+            <div style="display:flex; align-items:baseline; gap:7px; flex-shrink:0;">
+                <span id="clock-text" style="font-size:19px; font-weight:900; color:var(--text-primary);">09:45</span>
+                <span id="date-text" style="font-size:11px; font-weight:600; color:var(--text-muted);">Sel, 10 Nov 2026</span>
             </div>
 
-            <!-- Pojok Kanan Atas: Bar Brightness Headunit -->
-            <div style="display:flex; align-items:center; gap:8px; background:var(--panel-bg); border:1px solid var(--border-faint); padding:5px 12px; border-radius:12px;">
-                <span style="display:inline-flex;align-items:center;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--accent-light)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></span>
-                <button onclick="adjustBrightness(-10)" style="width:24px; height:24px; border-radius:6px; background:var(--btn-secondary); color:#fff; border:none; font-weight:800;">-</button>
-                <input id="brightness-slider" type="range" min="20" max="100" value="90" title="Kecerahan minimum 20% agar layar tetap terlihat" ontouchstart="isUserDraggingBrightness=true" ontouchend="isUserDraggingBrightness=false" onmousedown="isUserDraggingBrightness=true" onmouseup="isUserDraggingBrightness=false" oninput="setBrightness(this.value)" onchange="isUserDraggingBrightness=false; setBrightness(this.value)" style="width:92px; height:6px;">
-                <button onclick="adjustBrightness(10)" style="width:24px; height:24px; border-radius:6px; background:var(--btn-secondary); color:#fff; border:none; font-weight:800;">+</button>
-                <span id="brightness-val" style="font-size:12px; font-weight:800; min-width:34px; text-align:right; color:var(--text-muted);">95%</span>
-                <button id="btn-auto-brightness" onclick="toggleAutoBrightness()" title="Kecerahan otomatis: Siang (06:00-17:59) 100%, Malam (18:00-05:59) 20%" style="padding:3px 8px; border-radius:7px; background:var(--btn-primary); border:1px solid var(--accent-light); color:#fff; font-size:10px; font-weight:900; cursor:pointer; white-space:nowrap;">Auto</button>
+            <!-- Pojok Kanan Atas: Pengalih Cepat EV Style + Bar Brightness -->
+            <div style="display:flex; align-items:center; gap:7px; flex-shrink:0;">
+                <button id="btn-ev-style-quick" onclick="cycleEvThemeMode()" title="Ganti Gaya EV (Auto Siang/Malam, Tesla Gelap, SU7 Electric, BYD Siang)" style="padding:5px 10px; border-radius:10px; background:var(--squircle-bg); border:1px solid var(--border-subtle); color:var(--accent-light); font-size:10px; font-weight:900; letter-spacing:0.06em; cursor:pointer; white-space:nowrap;">EV: AUTO</button>
+                <div style="display:flex; align-items:center; gap:6px; background:var(--panel-bg); border:1px solid var(--border-faint); padding:4px 10px; border-radius:11px;">
+                    <span style="display:inline-flex;align-items:center;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--accent-light)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></span>
+                    <button class="ev-btn-sub" onclick="adjustBrightness(-10)" style="width:22px; height:22px; border-radius:6px; background:var(--btn-secondary); color:#fff; border:none; font-weight:800;">-</button>
+                    <input id="brightness-slider" type="range" min="20" max="100" value="90" title="Kecerahan minimum 20% agar layar tetap terlihat" ontouchstart="isUserDraggingBrightness=true" ontouchend="isUserDraggingBrightness=false" onmousedown="isUserDraggingBrightness=true" onmouseup="isUserDraggingBrightness=false" oninput="setBrightness(this.value)" onchange="isUserDraggingBrightness=false; setBrightness(this.value)" style="width:76px; height:6px;">
+                    <button class="ev-btn-sub" onclick="adjustBrightness(10)" style="width:22px; height:22px; border-radius:6px; background:var(--btn-secondary); color:#fff; border:none; font-weight:800;">+</button>
+                    <span id="brightness-val" class="tnum" style="font-size:11px; font-weight:800; min-width:30px; text-align:right; color:var(--text-muted);">95%</span>
+                    <button id="btn-auto-brightness" onclick="toggleAutoBrightness()" title="Kecerahan otomatis: Siang (06:00-17:59) 100%, Malam (18:00-05:59) 20%" style="padding:3px 7px; border-radius:7px; background:var(--btn-primary); border:1px solid var(--accent-light); color:#fff; font-size:9.5px; font-weight:900; cursor:pointer; white-space:nowrap;">Auto</button>
+                </div>
             </div>
         </header>
 
-        <!-- 2. AREA KONTEN UTAMA (552px) -->
+        <!-- 2. AREA KONTEN UTAMA (556px) -->
         <main class="hu-main shrink-0">
 
-            <!-- TAB 1: BERANDA (1280x720 Presisi) -->
+            <!-- TAB 1: BERANDA EV COCKPIT (1280x720 Presisi — Split 4 Kolom Driver Cluster + 8 Kolom Hero Workspace) -->
             <section id="view-home" class="hu-home-grid">
-                
-                <!-- KOLOM KIRI (4 Kolom): Speedometer OBD-II / GPS Real-Time + Indikator ECO -->
-                <div class="col-4 glass-card" style="border-radius:16px; padding:18px; display:flex; flex-direction:column; justify-content:space-between; height:100%;">
-                    <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
-                        <div style="display:flex; align-items:center; gap:7px;">
-                            <span style="font-size:11px; font-weight:800; letter-spacing:0.1em; color:var(--text-muted);">SPEEDOMETER</span>
-                            <span id="speed-eco-badge" onclick="goToCenterSlide(1)" title="Indikator gaya berkendara otomatis dari OBD-II" style="font-size:10px; font-weight:900; letter-spacing:0.12em; padding:3px 9px; border-radius:999px; background:rgba(148,163,184,0.14); color:#94a3b8; border:1px solid rgba(148,163,184,0.32); display:inline-flex; align-items:center; gap:5px; cursor:pointer; transition:all 0.25s ease;">
-                                <span id="speed-eco-dot" style="width:6px; height:6px; border-radius:999px; background:#94a3b8;"></span>
+
+                <!-- KOLOM KIRI (4 Kolom): EV DRIVER INSTRUMENT CLUSTER (Kecepatan Digital, EV Power Bar, Mobil 3D Live, Odometer & Trip) -->
+                <div class="col-4 glass-card" style="border-radius:16px; padding:14px; display:flex; flex-direction:column; justify-content:space-between; gap:8px; height:100%;">
+
+                    <!-- 1. Baris Atas: Kecepatan Digital Raksasa + ECO + Sumber + EV Power Bar -->
+                    <div style="display:flex; flex-direction:column; gap:7px;">
+                        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:6px;">
+                            <div>
+                                <div style="display:flex; align-items:baseline; gap:7px;">
+                                    <div id="speed-value" style="font-size:66px; font-weight:900; line-height:0.88; color:var(--text-primary); letter-spacing:-0.03em;">0</div>
+                                    <div id="speed-unit" style="font-size:11px; font-weight:800; color:var(--accent-light); letter-spacing:0.14em;">KM/J</div>
+                                </div>
+                                <div id="ev-cluster-sub" class="tnum" style="font-size:10.5px; font-weight:700; color:var(--text-muted); margin-top:4px;">Siap melaju &bull; Pantau OBD-II / GPS</div>
+                            </div>
+                            <div style="display:flex; flex-direction:column; align-items:flex-end; gap:5px;">
+                                <span id="speed-eco-badge" onclick="goToCenterSlide(1)" title="Indikator gaya berkendara otomatis dari OBD-II" style="font-size:10px; font-weight:900; letter-spacing:0.12em; padding:3px 9px; border-radius:999px; background:rgba(148,163,184,0.14); color:#94a3b8; border:1px solid rgba(148,163,184,0.32); display:inline-flex; align-items:center; gap:5px; cursor:pointer; transition:all 0.25s ease;">
+                                    <span id="speed-eco-dot" style="width:6px; height:6px; border-radius:999px; background:#94a3b8;"></span>
+                                    <span>ECO</span>
+                                </span>
+                                <span id="gps-badge" style="font-size:9.5px; font-weight:800; padding:3px 8px; border-radius:999px; background:rgba(16,185,129,0.18); color:#10b981; border:1px solid rgba(16,185,129,0.35);">GPS REAL-TIME</span>
+                            </div>
+                        </div>
+
+                        <!-- Horizontal EV Power / Efficiency Bar (khas Tesla / BYD / Polestar) -->
+                        <div>
+                            <div style="width:100%; height:7px; border-radius:999px; background:var(--squircle-bg); border:1px solid var(--border-faint); overflow:hidden;">
+                                <div id="ev-power-bar" style="width:4%; height:100%; border-radius:999px; background:linear-gradient(90deg, #10b981 0%, var(--accent-light) 62%, #f59e0b 100%); transition:width 0.22s ease;"></div>
+                            </div>
+                            <div style="display:flex; justify-content:space-between; font-size:8.5px; font-weight:800; letter-spacing:0.12em; color:var(--text-muted); margin-top:3px;">
                                 <span>ECO</span>
-                            </span>
-                        </div>
-                        <span id="gps-badge" style="font-size:10px; font-weight:800; padding:3px 10px; border-radius:999px; background:rgba(16,185,129,0.2); color:#6ee7b7; border:1px solid rgba(16,185,129,0.35);">GPS REAL-TIME</span>
-                    </div>
-
-                    <!-- Gauge SVG Speedometer (16.dp Stroke + Dual-Layer Gradient Glow) -->
-                    <div style="position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; margin:2px 0;">
-                        <svg viewBox="0 0 220 138" style="width:276px; height:166px; overflow:visible;">
-                            <defs>
-                                <linearGradient id="purpleGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                                    <stop id="speed-grad-stop1" offset="0%" stop-color="#9333ea" />
-                                    <stop id="speed-grad-stop2" offset="52%" stop-color="#C49BFF" />
-                                    <stop offset="100%" stop-color="#facc15" />
-                                </linearGradient>
-                                <radialGradient id="originBaseGlow" cx="50%" cy="50%" r="50%">
-                                    <stop id="origin-glow-stop1" offset="0%" stop-color="#C49BFF" stop-opacity="0.95" />
-                                    <stop id="origin-glow-stop2" offset="45%" stop-color="#9333ea" stop-opacity="0.55" />
-                                    <stop id="origin-glow-stop3" offset="100%" stop-color="#9333ea" stop-opacity="0" />
-                                </radialGradient>
-                            </defs>
-                            <!-- Busur Skala Tipis Dalam & Garis Tick Marks (Agar Area Speedometer Hidup Saat 0 km/j) -->
-                            <path d="M 34 120 A 76 76 0 0 1 186 120" fill="none" stroke="var(--border-subtle)" stroke-width="1.2" stroke-dasharray="2 5"/>
-                            <line x1="34.0" y1="120.0" x2="44.0" y2="120.0" stroke="var(--accent-light)" stroke-width="2" opacity="0.8" stroke-linecap="round"/>
-                            <line x1="35.2" y1="106.8" x2="40.1" y2="107.7" stroke="var(--border-subtle)" stroke-width="1.2" opacity="0.45" stroke-linecap="round"/>
-                            <line x1="38.6" y1="94.0" x2="43.3" y2="95.7" stroke="var(--border-subtle)" stroke-width="1.2" opacity="0.45" stroke-linecap="round"/>
-                            <line x1="44.2" y1="82.0" x2="52.8" y2="87.0" stroke="var(--accent-light)" stroke-width="2" opacity="0.8" stroke-linecap="round"/>
-                            <line x1="51.8" y1="71.1" x2="55.6" y2="74.4" stroke="var(--border-subtle)" stroke-width="1.2" opacity="0.45" stroke-linecap="round"/>
-                            <line x1="61.1" y1="61.8" x2="64.4" y2="65.6" stroke="var(--border-subtle)" stroke-width="1.2" opacity="0.45" stroke-linecap="round"/>
-                            <line x1="72.0" y1="54.2" x2="77.0" y2="62.8" stroke="var(--accent-light)" stroke-width="2" opacity="0.8" stroke-linecap="round"/>
-                            <line x1="84.0" y1="48.6" x2="85.7" y2="53.3" stroke="var(--border-subtle)" stroke-width="1.2" opacity="0.45" stroke-linecap="round"/>
-                            <line x1="96.8" y1="45.2" x2="97.7" y2="50.1" stroke="var(--border-subtle)" stroke-width="1.2" opacity="0.45" stroke-linecap="round"/>
-                            <line x1="110.0" y1="44.0" x2="110.0" y2="54.0" stroke="var(--accent-light)" stroke-width="2" opacity="0.8" stroke-linecap="round"/>
-                            <line x1="123.2" y1="45.2" x2="122.3" y2="50.1" stroke="var(--border-subtle)" stroke-width="1.2" opacity="0.45" stroke-linecap="round"/>
-                            <line x1="136.0" y1="48.6" x2="134.3" y2="53.3" stroke="var(--border-subtle)" stroke-width="1.2" opacity="0.45" stroke-linecap="round"/>
-                            <line x1="148.0" y1="54.2" x2="143.0" y2="62.8" stroke="var(--accent-light)" stroke-width="2" opacity="0.8" stroke-linecap="round"/>
-                            <line x1="158.9" y1="61.8" x2="155.6" y2="65.6" stroke="var(--border-subtle)" stroke-width="1.2" opacity="0.45" stroke-linecap="round"/>
-                            <line x1="168.2" y1="71.1" x2="164.4" y2="74.4" stroke="var(--border-subtle)" stroke-width="1.2" opacity="0.45" stroke-linecap="round"/>
-                            <line x1="175.8" y1="82.0" x2="167.2" y2="87.0" stroke="var(--accent-light)" stroke-width="2" opacity="0.8" stroke-linecap="round"/>
-                            <line x1="181.4" y1="94.0" x2="176.7" y2="95.7" stroke="var(--border-subtle)" stroke-width="1.2" opacity="0.45" stroke-linecap="round"/>
-                            <line x1="184.8" y1="106.8" x2="179.9" y2="107.7" stroke="var(--border-subtle)" stroke-width="1.2" opacity="0.45" stroke-linecap="round"/>
-                            <line x1="186.0" y1="120.0" x2="176.0" y2="120.0" stroke="var(--accent-light)" stroke-width="2" opacity="0.8" stroke-linecap="round"/>
-                            <!-- Track Dasar 16.dp -->
-                            <path d="M 20 120 A 90 90 0 0 1 200 120" fill="none" stroke="var(--border-subtle)" stroke-width="16" stroke-linecap="round"/>
-                            <!-- Glow Ungu Permanen di Pangkal Kiri Busur (Titik Awal 0 km/j) -->
-                            <circle cx="20" cy="120" r="22" fill="url(#originBaseGlow)" pointer-events="none"/>
-                            <path id="speed-origin-cap" d="M 20 120 A 90 90 0 0 1 23.5 104" fill="none" stroke="var(--accent-main)" stroke-width="19" stroke-linecap="round" opacity="0.45"/>
-                            <!-- Lapisan Efek Gradient Glow Ringan (Tanpa feGaussianBlur SVG) -->
-                            <path id="speed-arc-glow" d="M 20 120 A 90 90 0 0 1 200 120" fill="none" stroke="url(#purpleGrad)" stroke-width="25" stroke-linecap="round" opacity="0.26" stroke-dasharray="283" stroke-dashoffset="277" style="transition: stroke-dashoffset 0.25s ease;"/>
-                            <!-- Busur Utama Tajam 16.dp -->
-                            <path id="speed-arc" d="M 20 120 A 90 90 0 0 1 200 120" fill="none" stroke="url(#purpleGrad)" stroke-width="16" stroke-linecap="round" stroke-dasharray="283" stroke-dashoffset="277" style="transition: stroke-dashoffset 0.25s ease;"/>
-                            <!-- Titik Penanda Pangkal 0 km/j & Label Skala -->
-                            <circle cx="20" cy="120" r="4.5" fill="var(--text-muted)" />
-                            <text x="18" y="135" text-anchor="middle" fill="var(--accent-light)" font-size="9" font-weight="800" opacity="0.85">0</text>
-                            <text x="200" y="135" text-anchor="middle" fill="var(--border-subtle)" font-size="9" font-weight="800">180</text>
-                        </svg>
-                        <div style="position:absolute; bottom:6px; text-align:center;">
-                            <div id="speed-value" style="font-size:88px; font-weight:900; line-height:0.9; color:#ffffff; letter-spacing:-0.03em; text-shadow:0 0 26px var(--border-subtle);">0</div>
-                            <div id="speed-unit" style="font-size:13px; font-weight:800; color:var(--accent-light); margin-top:6px; letter-spacing:0.18em;">KM / JAM</div>
+                                <span>CRUISE</span>
+                                <span>POWER</span>
+                            </div>
                         </div>
                     </div>
 
-                    <!-- Odometer memakai nilai yang sama dengan tab Servis. -->
-                    <div class="glass-inset" style="width:100%; background:var(--squircle-bg); border:1.5px solid var(--border-subtle); border-radius:14px; padding:8px 12px; display:flex; flex-direction:column; align-items:center; text-align:center; box-shadow:inset 0 1px 8px var(--border-faint);">
-                        <span style="font-size:10px; font-weight:800; letter-spacing:0.08em; color:var(--accent-light);">ODOMETER</span>
-                        <span id="home-odo-value" style="font-size:20px; font-weight:900; line-height:1.15; color:var(--text-primary); font-variant-numeric:tabular-nums; font-feature-settings:'tnum';">Belum diatur</span>
-                    </div>
-
-                    <!-- 3 Kartu Statistik Sekali Lirik (JARAK JALAN, WAKTU JALAN, KEC. MAKS) -->
-                    <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px;">
-                        <div class="glass-inset" style="background:var(--squircle-bg); border:1.5px solid var(--border-subtle); border-radius:14px; padding:10px 6px; text-align:center; box-shadow:inset 0 1px 8px var(--border-subtle);">
-                            <div style="font-size:10px; color:var(--accent-light); font-weight:800; letter-spacing:0.06em;">JARAK JALAN</div>
-                            <div id="session-dist" style="font-size:21px; font-weight:900; color:#ffffff; margin-top:4px; line-height:1.15; letter-spacing:-0.02em;">0.0 km</div>
+                    <!-- 2. Panggung Mobil EV 3D Live (Jalan otomatis pakai OBD-II / GPS, tanpa kamera — siap disambung EYD 2K nanti) -->
+                    <div class="glass-inset" style="position:relative; flex:1; min-height:175px; border-radius:14px; overflow:hidden; background:var(--squircle-bg); border:1px solid var(--border-subtle);">
+                        <canvas id="ev-cluster-canvas" style="width:100%; height:100%; display:block;"></canvas>
+                        <div style="position:absolute; top:8px; left:10px; right:10px; display:flex; justify-content:space-between; align-items:center; pointer-events:none;">
+                            <div style="display:flex; align-items:baseline; gap:3px;">
+                                <span id="hero-clock-text" style="font-size:15px; font-weight:900; color:var(--text-primary); line-height:1;">09:45</span>
+                                <span id="hero-sec-text" style="font-size:10px; font-weight:800; color:var(--accent-light);">:00</span>
+                            </div>
+                            <div style="text-align:right; line-height:1.1;">
+                                <span id="hero-day-text" style="font-size:9px; font-weight:900; color:#f59e0b; letter-spacing:0.08em;">RABU</span>
+                                <span id="hero-date-text" style="font-size:9.5px; font-weight:700; color:var(--text-muted); margin-left:4px;">11 Nov 2026</span>
+                            </div>
                         </div>
-                        <div class="glass-inset" style="background:var(--squircle-bg); border:1.5px solid var(--border-subtle); border-radius:14px; padding:10px 6px; text-align:center; box-shadow:inset 0 1px 8px var(--border-subtle);">
-                            <div style="font-size:10px; color:var(--accent-light); font-weight:800; letter-spacing:0.06em;">WAKTU JALAN</div>
-                            <div id="session-time" style="font-size:21px; font-weight:900; color:#ffffff; margin-top:4px; line-height:1.15; letter-spacing:-0.02em;">00:00</div>
-                        </div>
-                        <div class="glass-inset" style="--inset-border: rgba(250,204,21,0.45); background:var(--squircle-bg); border:1.5px solid rgba(250,204,21,0.38); border-radius:14px; padding:10px 6px; text-align:center; box-shadow:inset 0 1px 8px rgba(250,204,21,0.08);">
-                            <div style="font-size:10px; color:var(--accent-light); font-weight:800; letter-spacing:0.06em;">KEC. MAKS</div>
-                            <div id="session-max" style="font-size:21px; font-weight:900; color:#facc15; margin-top:4px; line-height:1.15; letter-spacing:-0.02em;">0 km/j</div>
-                        </div>
-                    </div>
-
-                    <!-- Tampilan Jam & Tanggal Besar Sekali Lirik (Mengisi Ruang di Atas Mode Pribadi/Kerja) -->
-                    <div class="glass-inset" style="background:var(--squircle-bg); border:1.5px solid var(--border-subtle); border-radius:14px; padding:10px 15px; display:flex; align-items:center; justify-content:space-between; box-shadow:inset 0 1px 10px var(--border-faint);">
-                        <div style="display:flex; align-items:baseline; gap:4px;">
-                            <span id="hero-clock-text" style="font-size:38px; font-weight:900; line-height:1; color:#ffffff; letter-spacing:0.02em; text-shadow:0 0 18px var(--border-subtle);">09:45</span>
-                            <span id="hero-sec-text" style="font-size:14px; font-weight:800; color:var(--accent-light); letter-spacing:0.04em;">:00</span>
-                        </div>
-                        <div style="text-align:right;">
-                            <div id="hero-day-text" style="font-size:12px; font-weight:900; color:#facc15; text-transform:uppercase; letter-spacing:0.1em;">RABU</div>
-                            <div id="hero-date-text" style="font-size:15px; font-weight:800; color:#ffffff; margin-top:2px;">11 Nov 2026</div>
+                        <div style="position:absolute; bottom:8px; left:10px; right:10px; display:flex; justify-content:space-between; align-items:center; pointer-events:none;">
+                            <div style="display:flex; align-items:baseline; gap:5px; padding:3px 8px; border-radius:8px; background:var(--panel-bg); border:1px solid var(--border-faint);">
+                                <span style="font-size:8.5px; font-weight:800; letter-spacing:0.06em; color:var(--accent-light);">ODO</span>
+                                <span id="home-odo-value" style="font-size:12px; font-weight:900; color:var(--text-primary);">Belum diatur</span>
+                            </div>
+                            <span id="ev-cluster-badge" style="font-size:9px; font-weight:900; letter-spacing:0.08em; padding:3px 7px; border-radius:8px; background:var(--panel-bg); border:1px solid var(--border-faint); color:var(--accent-light);">EV TELEMETRY</span>
                         </div>
                     </div>
 
-                    <!-- Kategori Perjalanan (Digeser ke Paling Bawah Menggantikan Bar Auto-Sync HP) -->
-                    <div style="display:grid; grid-template-columns:repeat(2,1fr); gap:8px;">
-                        <button onclick="setTripCategory('PRIBADI')" id="cat-pribadi" style="padding:11px 10px; border-radius:12px; font-size:12px; font-weight:800; background:var(--btn-primary); color:#fff; border:none; cursor:pointer;">MODE PRIBADI</button>
-                        <button onclick="setTripCategory('KERJA')" id="cat-kerja" style="padding:11px 10px; border-radius:12px; font-size:12px; font-weight:800; background:var(--panel-bg); color:var(--text-muted); border:1px solid var(--border-faint); cursor:pointer;">MODE KERJA</button>
+                    <!-- 3. 3 Kartu Statistik Trip Sekali Lirik (JARAK, WAKTU, KEC. MAKS) -->
+                    <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:7px;">
+                        <div class="glass-inset" style="background:var(--squircle-bg); border:1px solid var(--border-subtle); border-radius:12px; padding:7px 5px; text-align:center;">
+                            <div style="font-size:9px; color:var(--accent-light); font-weight:800; letter-spacing:0.06em;">JARAK JALAN</div>
+                            <div id="session-dist" style="font-size:17px; font-weight:900; color:var(--text-primary); margin-top:2px; line-height:1.15;">0.0 km</div>
+                        </div>
+                        <div class="glass-inset" style="background:var(--squircle-bg); border:1px solid var(--border-subtle); border-radius:12px; padding:7px 5px; text-align:center;">
+                            <div style="font-size:9px; color:var(--accent-light); font-weight:800; letter-spacing:0.06em;">WAKTU JALAN</div>
+                            <div id="session-time" style="font-size:17px; font-weight:900; color:var(--text-primary); margin-top:2px; line-height:1.15;">00:00</div>
+                        </div>
+                        <div class="glass-inset" style="background:var(--squircle-bg); border:1px solid rgba(250,204,21,0.38); border-radius:12px; padding:7px 5px; text-align:center;">
+                            <div style="font-size:9px; color:var(--accent-light); font-weight:800; letter-spacing:0.06em;">KEC. MAKS</div>
+                            <div id="session-max" style="font-size:17px; font-weight:900; color:#f59e0b; margin-top:2px; line-height:1.15;">0 km/j</div>
+                        </div>
+                    </div>
+
+                    <!-- 4. Kategori Perjalanan (Pribadi / Kerja) -->
+                    <div style="display:grid; grid-template-columns:repeat(2,1fr); gap:7px;">
+                        <button onclick="setTripCategory('PRIBADI')" id="cat-pribadi" class="glass-active" style="padding:9px 8px; border-radius:11px; font-size:11px; font-weight:800; background:var(--btn-primary); color:#fff; border:none; cursor:pointer;">MODE PRIBADI</button>
+                        <button onclick="setTripCategory('KERJA')" id="cat-kerja" style="padding:9px 8px; border-radius:11px; font-size:11px; font-weight:800; background:var(--panel-bg); color:var(--text-muted); border:1px solid var(--border-faint); cursor:pointer;">MODE KERJA</button>
                     </div>
                 </div>
 
-                <!-- KOLOM TENGAH (5 Kolom, Tinggi Penuh 552px): 2-SLIDE PETA GPS <-> OBD-II & ESTIMASI BBM -->
-                <div id="center-card" class="col-5 glass-card" style="height:552px; border-radius:16px; position:relative; overflow:hidden; display:flex; flex-direction:column;">
+                <!-- KOLOM KANAN LEGA (8 Kolom, Tinggi Penuh 556px): 2-SLIDE PETA GPS <-> OBD-II & BBM + FLOATING EV MEDIA PLAYER -->
+                <div id="center-card" class="col-8 glass-card" style="height:556px; border-radius:16px; position:relative; overflow:hidden; display:flex; flex-direction:column;">
 
-                    <!-- Bar Pengalih Slide Mengambang (2 Slide: Peta GPS <-> OBD-II & BBM) -->
-                    <div id="center-switcher-bar" class="glass-map-bar" style="position:absolute; top:10px; left:10px; right:10px; z-index:25; padding:6px 8px; border-radius:13px; display:flex; align-items:center; justify-content:space-between; gap:6px; touch-action:pan-y;">
-                        <button onclick="stepCenterSlide(-1)" aria-label="Slide Sebelumnya" style="width:28px; height:28px; border-radius:9px; background:var(--btn-secondary); border:1px solid var(--border-faint); color:#fff; font-size:14px; font-weight:900; display:flex; align-items:center; justify-content:center; cursor:pointer;">&lsaquo;</button>
+                    <!-- Bar Pengalih Slide Mengambang (Kiri: Peta <-> OBD-II) -->
+                    <div id="center-switcher-bar" class="glass-map-bar" style="position:absolute; top:10px; left:10px; z-index:25; padding:5px 7px; border-radius:999px; display:flex; align-items:center; gap:5px; touch-action:pan-y;">
+                        <button onclick="stepCenterSlide(-1)" aria-label="Slide Sebelumnya" style="width:26px; height:26px; border-radius:999px; background:var(--btn-secondary); border:1px solid var(--border-faint); color:#fff; font-size:14px; font-weight:900; display:flex; align-items:center; justify-content:center; cursor:pointer;">&lsaquo;</button>
 
-                        <div style="display:flex; align-items:center; gap:4px; background:rgba(0,0,0,0.34); padding:3px; border-radius:999px; border:1px solid var(--border-faint);">
+                        <div style="display:flex; align-items:center; gap:4px; background:rgba(0,0,0,0.22); padding:2px; border-radius:999px; border:1px solid var(--border-faint);">
                             <button id="center-pill-0" class="slide-pill-btn active" onclick="goToCenterSlide(0)">
                                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
                                 <span>PETA GPS</span>
@@ -980,49 +1138,49 @@
                             </button>
                         </div>
 
-                        <button onclick="stepCenterSlide(1)" aria-label="Slide Berikutnya" style="width:28px; height:28px; border-radius:9px; background:var(--btn-secondary); border:1px solid var(--border-faint); color:#fff; font-size:14px; font-weight:900; display:flex; align-items:center; justify-content:center; cursor:pointer;">&rsaquo;</button>
+                        <button onclick="stepCenterSlide(1)" aria-label="Slide Berikutnya" style="width:26px; height:26px; border-radius:999px; background:var(--btn-secondary); border:1px solid var(--border-faint); color:#fff; font-size:14px; font-weight:900; display:flex; align-items:center; justify-content:center; cursor:pointer;">&rsaquo;</button>
                     </div>
 
                     <!-- Track 2 Slide -->
                     <div id="center-track">
 
-                        <!-- ==================== SLIDE 0: PETA GPS REAL-TIME ==================== -->
+                        <!-- ==================== SLIDE 0: PETA GPS LEGA (8 KOLOM ALA TESLA) ==================== -->
                         <div class="center-slide">
-                            <!-- Peta GPS Interaktif Real-Time (Google Maps Road Tiles + Jejak Perjalanan) -->
+                            <!-- Peta GPS Interaktif Real-Time -->
                             <div id="live-map" class="map-dark-tiles" style="position:absolute; inset:0; width:100%; height:100%; z-index:1;"></div>
 
-                            <!-- Bar Info Koordinat & Kontrol Peta (di bawah switcher bar) -->
-                            <div style="position:absolute; top:58px; left:10px; right:10px; z-index:10; display:flex; justify-content:space-between; align-items:center; gap:6px; pointer-events:none;">
-                                <div class="glass-map-bar" style="padding:6px 10px; border-radius:11px; display:flex; align-items:center; gap:7px; min-width:0; max-width:52%; pointer-events:auto;">
-                                    <span style="width:8px; height:8px; border-radius:999px; background:var(--accent-light); flex-shrink:0;"></span>
-                                    <div id="map-coord-text" style="font-size:10.5px; font-weight:800; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Mengunci lokasi GPS...</div>
+                            <!-- Kontrol Peta Kanan Atas (Sejajar dengan Switcher Bar) -->
+                            <div style="position:absolute; top:10px; right:10px; z-index:20; display:flex; align-items:center; gap:5px;">
+                                <button onclick="toggleMapTheme()" id="btn-map-theme" class="glass-map-bar" style="padding:6px 10px; border-radius:999px; color:#fff; font-size:10px; font-weight:800; display:inline-flex; align-items:center; gap:4px; cursor:pointer;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--accent-light)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg> <span>Gelap</span></button>
+                                <button onclick="centerMapOnCar()" class="glass-map-bar" style="padding:6px 10px; border-radius:999px; color:#fff; font-size:10px; font-weight:800; display:inline-flex; align-items:center; gap:4px; cursor:pointer;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--accent-light)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/></svg> <span>Pusatkan</span></button>
+                                <button onclick="launchHeadunitMaps('')" class="ev-primary-btn" style="padding:6px 12px; border-radius:999px; background:var(--btn-primary); border:1px solid var(--accent-light); color:#fff; font-size:10px; font-weight:800; display:inline-flex; align-items:center; gap:4px; cursor:pointer;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg> <span>Maps</span></button>
+                            </div>
+
+                            <!-- Baris Info Koordinat + Shortcut Cepat Navigasi (Rumah/Kantor/SPBU/Bengkel) -->
+                            <div style="position:absolute; top:54px; left:10px; right:10px; z-index:10; display:flex; justify-content:space-between; align-items:center; gap:6px; pointer-events:none;">
+                                <div class="glass-map-bar" style="padding:5px 10px; border-radius:10px; display:flex; align-items:center; gap:6px; min-width:0; max-width:44%; pointer-events:auto;">
+                                    <span style="width:7px; height:7px; border-radius:999px; background:var(--accent-light); flex-shrink:0;"></span>
+                                    <div id="map-coord-text" style="font-size:10px; font-weight:800; color:var(--text-primary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Mengunci lokasi GPS...</div>
                                 </div>
-                                <div style="display:flex; gap:5px; flex-shrink:0; pointer-events:auto;">
-                                    <button onclick="toggleMapTheme()" id="btn-map-theme" class="glass-map-bar" style="padding:6px 9px; border-radius:9px; color:#fff; font-size:10px; font-weight:800; display:inline-flex; align-items:center; gap:4px; cursor:pointer;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--accent-light)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg> <span>Gelap</span></button>
-                                    <button onclick="centerMapOnCar()" class="glass-map-bar" style="padding:6px 9px; border-radius:9px; color:#fff; font-size:10px; font-weight:800; display:inline-flex; align-items:center; gap:4px; cursor:pointer;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--accent-light)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/></svg> <span>Pusatkan</span></button>
-                                    <button onclick="launchHeadunitMaps('')" style="padding:6px 10px; border-radius:9px; background:var(--btn-primary); border:1px solid var(--accent-light); color:#fff; font-size:10px; font-weight:800; display:inline-flex; align-items:center; gap:4px; cursor:pointer;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg> <span>Maps</span></button>
+                                <div class="glass-map-bar" style="padding:4px; border-radius:11px; display:flex; gap:4px; pointer-events:auto;">
+                                    <button onclick="launchHeadunitMaps('Rumah')" style="padding:5px 9px; border-radius:8px; background:var(--btn-secondary); border:1px solid var(--border-faint); color:#fff; font-size:10px; font-weight:800; display:inline-flex; align-items:center; gap:4px; cursor:pointer;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--accent-light)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg> <span>Rumah</span></button>
+                                    <button onclick="launchHeadunitMaps('Kantor')" style="padding:5px 9px; border-radius:8px; background:var(--btn-secondary); border:1px solid var(--border-faint); color:#fff; font-size:10px; font-weight:800; display:inline-flex; align-items:center; gap:4px; cursor:pointer;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--accent-light)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2" ry="2"/><path d="M9 22v-4h6v4"/></svg> <span>Kantor</span></button>
+                                    <button onclick="launchHeadunitMaps('SPBU Terdekat')" style="padding:5px 9px; border-radius:8px; background:var(--btn-secondary); border:1px solid var(--border-faint); color:#fff; font-size:10px; font-weight:800; display:inline-flex; align-items:center; gap:4px; cursor:pointer;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--accent-light)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="22" x2="15" y2="22"/><path d="M14 22V4a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v18"/><path d="M14 13h2a2 2 0 0 1 2 2v2a2 2 0 0 0 2 2h0a2 2 0 0 0 2-2V9.83a2 2 0 0 0-.59-1.42L18 5"/></svg> <span>SPBU</span></button>
+                                    <button onclick="launchHeadunitMaps('Bengkel Mobil Terdekat')" style="padding:5px 9px; border-radius:8px; background:var(--btn-secondary); border:1px solid var(--border-faint); color:#fff; font-size:10px; font-weight:800; display:inline-flex; align-items:center; gap:4px; cursor:pointer;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--accent-light)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg> <span>Bengkel</span></button>
                                 </div>
                             </div>
 
-                            <!-- Strip Mini OBD-II & BBM di atas bar bawah Peta -->
-                            <div id="map-obd-strip" onclick="goToCenterSlide(1)" class="glass-map-bar" style="position:absolute; bottom:66px; left:10px; right:10px; z-index:10; padding:7px 12px; border-radius:12px; display:flex; align-items:center; justify-content:space-between; gap:8px; cursor:pointer;">
-                                <div id="map-obd-summary" class="tnum" style="display:flex; align-items:center; gap:10px; font-size:11px; font-weight:800; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                            <!-- Strip Mini OBD-II & BBM Mengambang di atas EV Media Bar -->
+                            <div id="map-obd-strip" onclick="goToCenterSlide(1)" class="glass-map-bar" style="position:absolute; bottom:84px; left:10px; right:10px; z-index:10; padding:6px 12px; border-radius:11px; display:flex; align-items:center; justify-content:space-between; gap:8px; cursor:pointer;">
+                                <div id="map-obd-summary" class="tnum" style="display:flex; align-items:center; gap:10px; font-size:10.5px; font-weight:800; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
                                     <span>OBD-II belum terhubung &bull; Ketuk untuk Atur / Demo</span>
                                 </div>
                                 <span style="font-size:10px; font-weight:800; color:var(--accent-light); flex-shrink:0;">OBD-II &rsaquo;</span>
                             </div>
-
-                            <!-- Bar Bawah Peta -->
-                            <div class="glass-map-bar" style="position:absolute; bottom:10px; left:10px; right:10px; z-index:10; padding:8px; border-radius:13px; display:flex; gap:6px;">
-                                <button onclick="launchHeadunitMaps('Rumah')" style="flex:1; padding:8px 6px; border-radius:9px; background:var(--btn-secondary); border:1px solid var(--border-faint); color:#fff; font-size:10.5px; font-weight:800; display:inline-flex; align-items:center; justify-content:center; gap:5px; cursor:pointer;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--accent-light)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg> <span>Rumah</span></button>
-                                <button onclick="launchHeadunitMaps('Kantor')" style="flex:1; padding:8px 6px; border-radius:9px; background:var(--btn-secondary); border:1px solid var(--border-faint); color:#fff; font-size:10.5px; font-weight:800; display:inline-flex; align-items:center; justify-content:center; gap:5px; cursor:pointer;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--accent-light)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;"><rect x="4" y="2" width="16" height="20" rx="2" ry="2"/><path d="M9 22v-4h6v4M8 6h.01M16 6h.01M12 6h.01M12 10h.01M12 14h.01M16 10h.01M16 14h.01M8 10h.01M8 14h.01"/></svg> <span>Kantor</span></button>
-                                <button onclick="launchHeadunitMaps('SPBU Terdekat')" style="flex:1; padding:8px 6px; border-radius:9px; background:var(--btn-secondary); border:1px solid var(--border-faint); color:#fff; font-size:10.5px; font-weight:800; display:inline-flex; align-items:center; justify-content:center; gap:5px; cursor:pointer;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--accent-light)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;"><line x1="3" y1="22" x2="15" y2="22"/><line x1="4" y1="9" x2="14" y2="9"/><path d="M14 22V4a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v18"/><path d="M14 13h2a2 2 0 0 1 2 2v2a2 2 0 0 0 2 2h0a2 2 0 0 0 2-2V9.83a2 2 0 0 0-.59-1.42L18 5"/></svg> <span>Cari SPBU</span></button>
-                                <button onclick="launchHeadunitMaps('Bengkel Mobil Terdekat')" style="flex:1; padding:8px 6px; border-radius:9px; background:var(--btn-secondary); border:1px solid var(--border-faint); color:#fff; font-size:10.5px; font-weight:800; display:inline-flex; align-items:center; justify-content:center; gap:5px; cursor:pointer;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--accent-light)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg> <span>Bengkel</span></button>
-                            </div>
                         </div>
 
-                        <!-- ==================== SLIDE 1: OBD-II & ESTIMASI BBM (GABUNGAN) ==================== -->
-                        <div id="obd-slide-panel" class="center-slide" style="padding:56px 12px 11px 12px; display:flex; flex-direction:column; justify-content:space-between; gap:7px; touch-action:pan-y;">
+                        <!-- ==================== SLIDE 1: OBD-II & ESTIMASI BBM (8 KOLOM LEGA) ==================== -->
+                        <div id="obd-slide-panel" class="center-slide" style="padding:54px 14px 86px 14px; display:flex; flex-direction:column; justify-content:space-between; gap:7px; touch-action:pan-y;">
 
                             <!-- 1. Subheader Koneksi ELM327 + Tombol Cepat Demo & Atur -->
                             <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; padding:0 2px;">
@@ -1178,82 +1336,60 @@
 
                         </div>
                     </div>
-                </div>
 
-                <!-- KOLOM KANAN (3 Kolom): Media Player (272px) + Bar Volume (92px) + Pintasan Cepat Icon+Nama (168px) -->
-                <div class="col-3" style="display:flex; flex-direction:column; gap:10px; height:100%;">
-                    
-                    <!-- Pemutar Musik Terintegrasi (Dengan Pemilih Aplikasi Manual untuk Tab SPOTIFY / MUSIK / FM / BT) -->
-                    <div class="glass-card" style="height:272px; border-radius:16px; padding:14px; display:flex; flex-direction:column; justify-content:space-between;">
-                        <div style="display:flex; justify-content:space-between; align-items:center; gap:4px;">
-                            <div style="display:flex; gap:4px; flex:1;">
-                                <button onclick="activateMusicSourceTab('SPOTIFY')" id="src-btn-SPOTIFY" style="flex:1; font-size:9px; font-weight:800; padding:4px 6px; border-radius:7px; background:var(--btn-primary); color:#fff; border:1px solid var(--accent-light);">SPOTIFY</button>
-                                <button onclick="activateMusicSourceTab('MUSIK')" id="src-btn-MUSIK" style="flex:1; font-size:9px; font-weight:800; padding:4px 6px; border-radius:7px; background:var(--panel-bg); color:var(--text-muted); border:1px solid var(--border-faint);">MUSIK</button>
-                                <button onclick="activateMusicSourceTab('FM')" id="src-btn-FM" style="font-size:9px; font-weight:800; padding:4px 7px; border-radius:7px; background:var(--panel-bg); color:var(--text-muted); border:1px solid var(--border-faint);">FM</button>
-                                <button onclick="activateMusicSourceTab('BT')" id="src-btn-BT" style="font-size:9px; font-weight:800; padding:4px 7px; border-radius:7px; background:var(--panel-bg); color:var(--text-muted); border:1px solid var(--border-faint);">BT</button>
+                    <!-- FLOATING EV MEDIA & VOLUME BAR (ALA TESLA MINI PLAYER DI BAWAH PANEL KANAN) -->
+                    <div class="glass-map-bar" style="position:absolute; bottom:10px; left:10px; right:10px; z-index:24; padding:8px 12px; border-radius:14px; display:flex; align-items:center; justify-content:space-between; gap:10px;">
+                        <!-- Kiri: Info Lagu + Tab Sumber Musik -->
+                        <div style="display:flex; align-items:center; gap:10px; min-width:0; flex:1;">
+                            <div onclick="openCurrentMusicSourceApp()" style="width:40px; height:40px; border-radius:11px; background:linear-gradient(135deg, var(--accent-main), var(--btn-primary)); display:flex; align-items:center; justify-content:center; flex-shrink:0; cursor:pointer; border:1px solid rgba(255,255,255,0.2);">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
                             </div>
-                            <button onclick="openMusicSourcePickerModal()" title="Pilih Aplikasi Musik Manual" style="font-size:10px; font-weight:800; padding:4px 8px; border-radius:7px; background:rgba(250,204,21,0.18); color:#facc15; border:1px solid rgba(250,204,21,0.4); display:inline-flex;align-items:center;gap:4px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--accent-light)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> <span>Pilih</span></button>
+                            <div onclick="openCurrentMusicSourceApp()" style="min-width:0; flex:1; cursor:pointer;">
+                                <div style="display:flex; align-items:center; gap:6px;">
+                                    <div id="song-title" style="font-size:12.5px; font-weight:800; color:var(--text-primary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Memuat Audio...</div>
+                                    <div id="eq-bars" style="display:flex; align-items:flex-end; gap:2.5px; height:16px; flex-shrink:0;">
+                                        <span style="width:2.5px; background:var(--accent-light); border-radius:2px;"></span>
+                                        <span style="width:2.5px; background:#facc15; border-radius:2px;"></span>
+                                        <span style="width:2.5px; background:var(--accent-light); border-radius:2px;"></span>
+                                        <span style="width:2.5px; background:var(--accent-main); border-radius:2px;"></span>
+                                    </div>
+                                </div>
+                                <div style="display:flex; align-items:center; gap:6px; margin-top:2px;">
+                                    <div id="song-artist" style="font-size:10.5px; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Putar musik di headunit</div>
+                                    <span id="playback-status-text" style="font-size:9.5px; font-weight:700; color:var(--text-muted); flex-shrink:0;">&bull; Audio Dijeda</span>
+                                </div>
+                            </div>
+                            <div style="display:flex; gap:3px; flex-shrink:0;">
+                                <button onclick="activateMusicSourceTab('SPOTIFY')" id="src-btn-SPOTIFY" class="ev-primary-btn" style="font-size:8.5px; font-weight:800; padding:4px 6px; border-radius:7px; background:var(--btn-primary); color:#fff; border:1px solid var(--accent-light); cursor:pointer;">SPOTIFY</button>
+                                <button onclick="activateMusicSourceTab('MUSIK')" id="src-btn-MUSIK" style="font-size:8.5px; font-weight:800; padding:4px 6px; border-radius:7px; background:var(--panel-bg); color:var(--text-muted); border:1px solid var(--border-faint); cursor:pointer;">MUSIK</button>
+                                <button onclick="activateMusicSourceTab('FM')" id="src-btn-FM" style="font-size:8.5px; font-weight:800; padding:4px 6px; border-radius:7px; background:var(--panel-bg); color:var(--text-muted); border:1px solid var(--border-faint); cursor:pointer;">FM</button>
+                                <button onclick="activateMusicSourceTab('BT')" id="src-btn-BT" style="font-size:8.5px; font-weight:800; padding:4px 6px; border-radius:7px; background:var(--panel-bg); color:var(--text-muted); border:1px solid var(--border-faint); cursor:pointer;">BT</button>
+                                <button onclick="openMusicSourcePickerModal()" title="Pilih Aplikasi Musik Manual" style="font-size:9px; font-weight:800; padding:4px 6px; border-radius:7px; background:rgba(250,204,21,0.18); color:#f59e0b; border:1px solid rgba(250,204,21,0.4); display:inline-flex; align-items:center; cursor:pointer;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+                            </div>
                         </div>
 
-                        <!-- Kartu Info Aplikasi Musik & Status Audio Aktif (Klik untuk membuka aplikasi musik yang dipilih) -->
-                        <div class="glass-inset" onclick="openCurrentMusicSourceApp()" style="display:flex; align-items:center; gap:11px; cursor:pointer; background:var(--panel-bg); padding:10px; border-radius:14px; border:1px solid var(--border-faint);">
-                            <div style="width:48px; height:48px; border-radius:999px; background:linear-gradient(135deg, var(--accent-main), var(--btn-primary)); display:flex; align-items:center; justify-content:center; font-size:22px; flex-shrink:0; border:2px solid rgba(255,255,255,0.2); box-shadow:0 0 15px var(--border-faint);"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent-light)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></div>
-                            <div style="overflow:hidden; flex:1;">
-                                <div id="song-title" style="font-size:13px; font-weight:800; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Memuat Audio...</div>
-                                <div id="song-artist" style="font-size:11px; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:2px;">Putar musik di headunit</div>
-                            </div>
-                            <div id="eq-bars" style="display:flex; align-items:flex-end; gap:3px; height:20px;">
-                                <span style="width:3px; background:var(--accent-light); border-radius:2px; height:6px;"></span>
-                                <span style="width:3px; background:#facc15; border-radius:2px; height:6px;"></span>
-                                <span style="width:3px; background:var(--accent-light); border-radius:2px; height:6px;"></span>
-                                <span style="width:3px; background:var(--accent-main); border-radius:2px; height:6px;"></span>
-                            </div>
-                        </div>
-
-                        <!-- Bar Status Pemutaran -->
-                        <div style="display:flex; justify-content:space-between; align-items:center; padding:0 2px;">
-                            <span id="playback-status-text" style="font-size:10px; font-weight:700; color:var(--text-muted);">Audio Dijeda</span>
-                            <button onclick="openCurrentMusicSourceApp()" style="background:none; border:none; color:var(--accent-light); font-size:10px; font-weight:800;">Buka Aplikasi ↗</button>
-                        </div>
-
-                        <!-- Tombol Kontrol Media dengan Ikon SVG Play / Pause yang Berubah Otomatis -->
-                        <div style="display:flex; justify-content:space-around; align-items:center;">
-                            <button onclick="sendNativeMediaKey('prev')" style="width:44px; height:40px; border-radius:12px; background:var(--btn-secondary); border:1px solid var(--border-faint); color:#fff; display:flex; align-items:center; justify-content:center;">
-                                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+                        <!-- Tengah: Kontrol Play / Prev / Next -->
+                        <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+                            <button onclick="sendNativeMediaKey('prev')" style="width:34px; height:34px; border-radius:999px; background:var(--btn-secondary); border:1px solid var(--border-faint); color:#fff; display:flex; align-items:center; justify-content:center; cursor:pointer;">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
                             </button>
-                            <button onclick="sendNativeMediaKey('play_pause')" id="btn-play" style="width:52px; height:52px; border-radius:999px; background:linear-gradient(135deg, var(--accent-main), var(--btn-primary)); color:#fff; border:2px solid rgba(255,255,255,0.25); display:flex; align-items:center; justify-content:center; box-shadow:0 6px 20px var(--border-faint); transition:all 0.2s;">
-                                <!-- Default SVG Play Icon -->
-                                <svg id="svg-play-icon" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" style="margin-left:2px;"><path d="M8 5v14l11-7z"/></svg>
-                                <!-- SVG Pause Icon (Hidden when paused) -->
-                                <svg id="svg-pause-icon" class="hidden" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+                            <button onclick="sendNativeMediaKey('play_pause')" id="btn-play" class="ev-primary-btn" style="width:40px; height:40px; border-radius:999px; background:linear-gradient(135deg, var(--accent-main), var(--btn-primary)); color:#fff; border:1.5px solid rgba(255,255,255,0.25); display:flex; align-items:center; justify-content:center; cursor:pointer;">
+                                <svg id="svg-play-icon" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" style="margin-left:2px;"><path d="M8 5v14l11-7z"/></svg>
+                                <svg id="svg-pause-icon" class="hidden" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
                             </button>
-                            <button onclick="sendNativeMediaKey('next')" style="width:44px; height:40px; border-radius:12px; background:var(--btn-secondary); border:1px solid var(--border-faint); color:#fff; display:flex; align-items:center; justify-content:center;">
-                                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+                            <button onclick="sendNativeMediaKey('next')" style="width:34px; height:34px; border-radius:999px; background:var(--btn-secondary); border:1px solid var(--border-faint); color:#fff; display:flex; align-items:center; justify-content:center; cursor:pointer;">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
                             </button>
                         </div>
-                    </div>
 
-                    <!-- Bar Volume Headunit -->
-                    <div class="glass-card" style="height:92px; border-radius:16px; padding:12px; display:flex; flex-direction:column; justify-content:space-between;">
-                        <div style="display:flex; justify-content:space-between; align-items:center; font-size:10px; font-weight:800; color:var(--text-muted);">
-                            <span style="display:inline-flex;align-items:center;gap:6px;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--accent-light)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14"/></svg> <span>VOLUME HEADUNIT</span></span>
-                            <span id="volume-val" style="color:#facc15; font-weight:900;">75%</span>
+                        <!-- Kanan: Volume Headunit Inline -->
+                        <div style="display:flex; align-items:center; gap:5px; padding-left:10px; border-left:1px solid var(--border-faint); flex-shrink:0;">
+                            <button onclick="toggleMute()" id="btn-mute" style="width:26px; height:26px; border-radius:8px; background:var(--squircle-bg); border:1px solid var(--border-subtle); color:var(--accent-light); display:inline-flex; align-items:center; justify-content:center; cursor:pointer;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--accent-light)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg></button>
+                            <button onclick="adjustVolume(-10)" style="width:22px; height:24px; border-radius:6px; background:var(--btn-secondary); color:#fff; border:none; font-weight:800; cursor:pointer;">-</button>
+                            <input id="volume-slider" type="range" min="0" max="100" value="75" ontouchstart="isUserDraggingVolume=true" ontouchend="isUserDraggingVolume=false" onmousedown="isUserDraggingVolume=true" onmouseup="isUserDraggingVolume=false" oninput="setVolume(this.value)" onchange="isUserDraggingVolume=false; setVolume(this.value)" style="width:74px; height:6px;">
+                            <button onclick="adjustVolume(10)" style="width:22px; height:24px; border-radius:6px; background:var(--btn-secondary); color:#fff; border:none; font-weight:800; cursor:pointer;">+</button>
+                            <span id="volume-val" class="tnum" style="font-size:10.5px; font-weight:900; color:#f59e0b; min-width:28px; text-align:right;">75%</span>
                         </div>
-                        <div style="display:flex; align-items:center; gap:8px;">
-                            <button onclick="toggleMute()" id="btn-mute" style="width:28px; height:28px; border-radius:8px; background:var(--squircle-bg); border:1px solid var(--border-subtle); color:var(--accent-light); display:inline-flex; align-items:center; justify-content:center;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--accent-light)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14"/></svg></button>
-                            <button onclick="adjustVolume(-10)" style="width:28px; height:28px; border-radius:8px; background:var(--btn-secondary); color:#fff; border:none; font-weight:800;">-</button>
-                            <input id="volume-slider" type="range" min="0" max="100" value="75" ontouchstart="isUserDraggingVolume=true" ontouchend="isUserDraggingVolume=false" onmousedown="isUserDraggingVolume=true" onmouseup="isUserDraggingVolume=false" oninput="setVolume(this.value)" onchange="isUserDraggingVolume=false; setVolume(this.value)" style="flex:1; height:6px;">
-                            <button onclick="adjustVolume(10)" style="width:28px; height:28px; border-radius:8px; background:var(--btn-secondary); color:#fff; border:none; font-weight:800;">+</button>
-                        </div>
-                    </div>
-
-                    <!-- Pintasan Cepat: Murni Ikon + Nama Aplikasi & Bisa Diubah -->
-                    <div class="glass-card" style="height:168px; border-radius:16px; padding:12px; display:flex; flex-direction:column; justify-content:space-between;">
-                        <div style="display:flex; justify-content:space-between; align-items:center;">
-                            <span style="font-size:10px; font-weight:800; letter-spacing:0.08em; color:var(--text-muted);">PINTASAN CEPAT</span>
-                            <button onclick="openShortcutPickerModal(0)" style="font-size:10px; font-weight:800; padding:2px 8px; border-radius:6px; background:var(--border-faint); color:var(--text-muted); border:1px solid var(--border-faint); display:inline-flex;align-items:center;gap:4px;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--accent-light)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg> <span>Ubah</span></button>
-                        </div>
-                        <div id="quick-shortcuts-grid" style="display:grid; grid-template-columns:repeat(4,1fr); gap:6px; flex:1; margin-top:8px; align-items:center; justify-items:center;"></div>
                     </div>
                 </div>
             </section>
@@ -1527,8 +1663,14 @@
 
                     <div style="background:var(--panel-bg); border:1px solid var(--border-faint); border-radius:16px; padding:16px; display:flex; flex-direction:column; justify-content:space-between;">
                         <div>
-                            <div style="font-size:12px; font-weight:800; color:#facc15; margin-bottom:10px;">2. TEMA WARNA & PINTASAN</div>
-                            <div id="theme-buttons-grid" style="display:grid; grid-template-columns:repeat(2,1fr); gap:7px; margin-bottom:10px; max-height:205px; overflow-y:auto; padding:2px;">
+                            <div style="font-size:12px; font-weight:800; color:#facc15; margin-bottom:7px;">2. GAYA EV &amp; TEMA WARNA</div>
+                            <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:5px; margin-bottom:8px;">
+                                <button id="ev-mode-btn-auto" class="ev-style-btn active" onclick="setEvThemeMode('auto')">Auto</button>
+                                <button id="ev-mode-btn-tesla" class="ev-style-btn" onclick="setEvThemeMode('tesla')">Tesla</button>
+                                <button id="ev-mode-btn-su7" class="ev-style-btn" onclick="setEvThemeMode('su7')">SU7</button>
+                                <button id="ev-mode-btn-day" class="ev-style-btn" onclick="setEvThemeMode('day')">Siang</button>
+                            </div>
+                            <div id="theme-buttons-grid" style="display:grid; grid-template-columns:repeat(2,1fr); gap:6px; margin-bottom:8px; max-height:165px; overflow-y:auto; padding:2px;">
                                 <button id="theme-btn-0" onclick="applyThemeByIndex(0)" style="padding:8px 8px; border-radius:11px; background:linear-gradient(135deg, #2e1065 0%, #170d2b 100%); color:#ffffff; font-size:11px; font-weight:800; border:2px solid #facc15; box-shadow:0 0 14px rgba(196,155,255,0.55); display:flex; align-items:center; justify-content:flex-start; gap:6px; cursor:pointer; transition:all 0.2s;">
                                     <span class="theme-swatch" style="width:12px; height:12px; border-radius:999px; background:#a855f7; border:1.5px solid #e9d5ff; flex-shrink:0;"></span>
                                     <span style="flex:1; text-align:left; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Cyber Purple</span>
@@ -1639,12 +1781,20 @@
             </section>
         </main>
 
-        <!-- 3. DOCK NAVIGASI BAWAH (64px) DENGAN IKON VEKTOR MONOLINE (var(--accent-light)) -->
+        <!-- 3. DOCK NAVIGASI BAWAH EV COCKPIT (62px: Navigasi Kiri + Pintasan Cepat Kanan) -->
         <nav class="hu-dock glass-card shrink-0">
-            <button onclick="switchTab('home')" id="dock-home" style="background:var(--dock-active-bg); border:1px solid var(--accent-main); color:#fff; padding:8px 22px; border-radius:12px; font-size:12px; font-weight:800; display:inline-flex; align-items:center; gap:8px;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--accent-light)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg> <span>BERANDA</span></button>
-            <button onclick="switchTab('apps')" id="dock-apps" style="background:transparent; border:1px solid transparent; color:var(--text-muted); padding:8px 22px; border-radius:12px; font-size:12px; font-weight:800; display:inline-flex; align-items:center; gap:8px;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--accent-light)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg> <span>APLIKASI</span></button>
-            <button onclick="switchTab('service')" id="dock-service" style="background:transparent; border:1px solid transparent; color:var(--text-muted); padding:8px 22px; border-radius:12px; font-size:12px; font-weight:800; display:inline-flex; align-items:center; gap:8px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--accent-light)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg> <span>PENGINGAT SERVIS</span></button>
-            <button onclick="switchTab('settings')" id="dock-settings" style="background:transparent; border:1px solid transparent; color:var(--text-muted); padding:8px 22px; border-radius:12px; font-size:12px; font-weight:800; display:inline-flex; align-items:center; gap:8px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--accent-light)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> <span>SETELAN LAUNCHER</span></button>
+            <div style="display:flex; align-items:center; gap:6px;">
+                <button onclick="switchTab('home')" id="dock-home" class="glass-active" style="background:var(--dock-active-bg); border:1px solid var(--accent-main); color:#fff; padding:8px 16px; border-radius:12px; font-size:11.5px; font-weight:800; display:inline-flex; align-items:center; gap:7px; cursor:pointer;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg> <span>BERANDA</span></button>
+                <button onclick="switchTab('apps')" id="dock-apps" style="background:transparent; border:1px solid transparent; color:var(--text-muted); padding:8px 16px; border-radius:12px; font-size:11.5px; font-weight:800; display:inline-flex; align-items:center; gap:7px; cursor:pointer;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg> <span>APLIKASI</span></button>
+                <button onclick="switchTab('service')" id="dock-service" style="background:transparent; border:1px solid transparent; color:var(--text-muted); padding:8px 16px; border-radius:12px; font-size:11.5px; font-weight:800; display:inline-flex; align-items:center; gap:7px; cursor:pointer;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg> <span>SERVIS</span></button>
+                <button onclick="switchTab('settings')" id="dock-settings" style="background:transparent; border:1px solid transparent; color:var(--text-muted); padding:8px 16px; border-radius:12px; font-size:11.5px; font-weight:800; display:inline-flex; align-items:center; gap:7px; cursor:pointer;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> <span>SETELAN</span></button>
+            </div>
+
+            <!-- Pintasan Cepat Aplikasi Sejajar di Kanan Dock (Ala Tesla / SU7) -->
+            <div style="display:flex; align-items:center; gap:6px; min-width:0;">
+                <div id="quick-shortcuts-grid" style="display:flex; align-items:center; gap:6px;"></div>
+                <button onclick="openShortcutPickerModal(0)" title="Ubah Pintasan Cepat" style="padding:7px 9px; border-radius:10px; background:var(--squircle-bg); border:1px solid var(--border-faint); color:var(--text-muted); font-size:10px; font-weight:800; display:inline-flex; align-items:center; gap:4px; cursor:pointer; flex-shrink:0;"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="var(--accent-light)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg> <span>Ubah</span></button>
+            </div>
         </nav>
     </div>
 </div>
@@ -1894,10 +2044,13 @@
         if (document.hidden) {
             dashboardUiHidden = true;
             if (document.body) document.body.classList.add('hu-paused');
+            if (typeof stopEvClusterLoop === 'function') stopEvClusterLoop();
         } else {
             dashboardUiHidden = false;
             if (document.body) document.body.classList.remove('hu-paused');
             if (typeof updateClock === 'function') updateClock();
+            if (typeof refreshEvThemeIfAuto === 'function') refreshEvThemeIfAuto();
+            if (typeof startOrDrawEvCluster === 'function') startOrDrawEvCluster();
             flushPendingMapUpdates();
         }
     });
@@ -1910,9 +2063,14 @@
         syncAppVersionLabels();
         const savedOffset = parseInt(localStorage.getItem('gc_gps_offset_v13') || '0');
         setGpsOffsetValue(savedOffset);
-        const savedThemeIdx = parseInt(localStorage.getItem('gc_theme_idx_v16') || '0');
-        if (savedThemeIdx !== lastAppliedThemeIdx) {
-            applyThemeByIndex(savedThemeIdx, true);
+        if (typeof refreshEvThemeIfAuto === 'function') {
+            refreshEvThemeIfAuto();
+        }
+        if (typeof evThemeMode === 'undefined' || evThemeMode === 'custom') {
+            const savedThemeIdx = parseInt(localStorage.getItem('gc_theme_idx_v16') || '0');
+            if (savedThemeIdx !== lastAppliedThemeIdx) {
+                applyThemeByIndex(savedThemeIdx, true);
+            }
         }
         // Saat resume hanya periksa diam-diam: jangan memunculkan popup lagi
         // setiap kembali dari Setelan/aplikasi lain.
@@ -1921,6 +2079,7 @@
         refreshNotificationListenerUI();
         if (typeof updateClock === 'function') updateClock();
         if (typeof applyAutoBrightness === 'function') applyAutoBrightness(false);
+        if (typeof startOrDrawEvCluster === 'function') startOrDrawEvCluster();
         // Saat kembali dari Setelan/aplikasi lain, ambil perubahan servis yang
         // mungkin terlewat ketika koneksi SSE sedang terputus.
         refreshServiceFromRemote();
@@ -2005,17 +2164,29 @@
         }
     }
 
-    function toggleMapTheme() {
-        isDarkMap = !isDarkMap;
+    let mapThemeUserOverrideStyle = '';
+
+    function setMapThemeDark(wantDark, isUserAction) {
+        isDarkMap = !!wantDark;
+        if (isUserAction && typeof currentEffectiveEvStyle !== 'undefined') {
+            mapThemeUserOverrideStyle = currentEffectiveEvStyle;
+        }
         const mapEl = document.getElementById('live-map');
         const btn = document.getElementById('btn-map-theme');
-        if (isDarkMap) {
-            mapEl.classList.add('map-dark-tiles');
-            btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--accent-light)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg> <span>Gelap</span>';
-        } else {
-            mapEl.classList.remove('map-dark-tiles');
-            btn.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--accent-light)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg> <span>Terang</span>';
+        if (mapEl && mapEl.classList) {
+            mapEl.classList.toggle('map-dark-tiles', isDarkMap);
         }
+        if (btn) {
+            if (isDarkMap) {
+                btn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--accent-light)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg> <span>Gelap</span>';
+            } else {
+                btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--accent-light)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg> <span>Terang</span>';
+            }
+        }
+    }
+
+    function toggleMapTheme() {
+        setMapThemeDark(!isDarkMap, true);
     }
 
     function centerMapOnCar() {
@@ -2280,6 +2451,7 @@
     window.onNativeDashboardHidden = function() {
         dashboardUiHidden = true;
         if (document.body) document.body.classList.add('hu-paused');
+        if (typeof stopEvClusterLoop === 'function') stopEvClusterLoop();
         upsertCurrentSessionToHistory(true);
         flushStorageWrites();
         saveNativeGpsCheckpoint(true);
@@ -2895,12 +3067,50 @@
 
     // Render murni: menampilkan fix terbaru tidak boleh mendahului hitungan trip.
     function renderSpeedValue(calibrated) {
-        document.getElementById('speed-value').innerText = calibrated;
-        const ratio = Math.min(1, calibrated / 180);
-        const dashOffset = calibrated === 0 ? 277 : Math.max(0, 283 - (283 * ratio));
-        document.getElementById('speed-arc').style.strokeDashoffset = dashOffset;
+        const speedNum = Math.max(0, Math.round(Number(calibrated) || 0));
+        const valEl = document.getElementById('speed-value');
+        if (valEl) valEl.innerText = speedNum;
+
+        const ratio = Math.min(1, speedNum / 180);
+        const dashOffset = speedNum === 0 ? 277 : Math.max(0, 283 - (283 * ratio));
+        const arcEl = document.getElementById('speed-arc');
+        if (arcEl && arcEl.style) arcEl.style.strokeDashoffset = dashOffset;
         const glowArc = document.getElementById('speed-arc-glow');
-        if (glowArc) glowArc.style.strokeDashoffset = dashOffset;
+        if (glowArc && glowArc.style) glowArc.style.strokeDashoffset = dashOffset;
+
+        // Horizontal EV Power / Efficiency Bar
+        const powerBar = document.getElementById('ev-power-bar');
+        if (powerBar && powerBar.style) {
+            const pct = speedNum <= 0 ? 4 : Math.max(8, Math.min(100, Math.round((speedNum / 140) * 100)));
+            powerBar.style.width = pct + '%';
+        }
+
+        // Indikator P / R / N / D otomatis dari kecepatan (P saat berhenti, D saat melaju)
+        const gearBox = document.getElementById('ev-gear-indicator');
+        if (gearBox && typeof gearBox.querySelectorAll === 'function') {
+            const activeGear = speedNum > 0 ? 'D' : 'P';
+            gearBox.querySelectorAll('span[data-gear]').forEach(function(sp) {
+                if (sp.classList) sp.classList.toggle('active', sp.getAttribute('data-gear') === activeGear);
+            });
+        }
+
+        // Subjudul EV Cluster saat OBD-II tidak aktif
+        if (typeof isObdSpeedActive !== 'function' || !isObdSpeedActive()) {
+            const subEl = document.getElementById('ev-cluster-sub');
+            if (subEl) {
+                if (speedNum <= 0) {
+                    subEl.innerText = 'Siap melaju \u2022 Pantau OBD-II / GPS';
+                } else if (speedNum >= 80) {
+                    subEl.innerText = 'Mode Jelajah Cepat \u2022 GPS Real-Time';
+                } else {
+                    subEl.innerText = 'Melaju Stabil \u2022 GPS Real-Time';
+                }
+            }
+        }
+
+        if (typeof updateEvClusterSpeed === 'function') {
+            updateEvClusterSpeed(speedNum);
+        }
     }
 
     window.onNativeGpsUpdate = function(speedKmh, lat, lng, bearing, accuracyMeters, isGpsProvider, fixElapsedMs, fixAgeMs, hasSpeed, recordedAt) {
@@ -3172,6 +3382,9 @@
 
     function renderGpsMapFix(fix) {
         gpsLatestDisplayFix = fix;
+        if (typeof updateEvClusterHeading === 'function' && fix && Number.isFinite(fix.bearing)) {
+            updateEvClusterHeading(fix.bearing);
+        }
         if (typeof isLiveMapVisible === 'function' && !isLiveMapVisible()) {
             mapFixDirty = true;
             return;
@@ -3513,16 +3726,16 @@
             playSvg.classList.add('hidden');
             pauseSvg.classList.remove('hidden');
             eq.classList.add('eq-active');
-            statusTxt.innerText = 'Sedang Memutar Audio';
-            statusTxt.style.color = '#6ee7b7';
+            statusTxt.innerText = '\u2022 Sedang Diputar';
+            statusTxt.style.color = '#10b981';
             btnPlay.style.background = 'linear-gradient(135deg,#facc15,#f59e0b)';
             btnPlay.style.color = '#000';
         } else {
             playSvg.classList.remove('hidden');
             pauseSvg.classList.add('hidden');
             eq.classList.remove('eq-active');
-            statusTxt.innerText = 'Audio Dijeda';
-            statusTxt.style.color = 'rgba(216,180,254,0.75)';
+            statusTxt.innerText = '\u2022 Audio Dijeda';
+            statusTxt.style.color = 'var(--text-muted)';
             btnPlay.style.background = 'linear-gradient(135deg, var(--accent-main), var(--btn-primary))';
             btnPlay.style.color = '#fff';
         }
@@ -3655,16 +3868,17 @@
     function renderQuickShortcuts() {
         ensureDefaultShortcuts();
         const grid = document.getElementById('quick-shortcuts-grid');
+        if (!grid) return;
         grid.innerHTML = customShortcuts.map((item, idx) => {
             const liveApp = installedAppsList.find(a => a.pkg === item.pkg);
             const label = (liveApp && liveApp.name) ? liveApp.name : (item.name || 'Pilih App');
             const safeLabel = escapeHtml(label);
             const iconSource = (liveApp && liveApp.icon) ? liveApp.icon : (item.icon || '');
-            const iconHtml = `<div style="width:50px; height:50px; border-radius:16px; background:var(--squircle-bg); border:1px solid var(--border-subtle); display:flex; align-items:center; justify-content:center; padding:6px; box-shadow:inset 0 2px 8px rgba(0,0,0,0.55);">${appIconInnerHtml({ name: label, pkg: item.pkg, icon: iconSource }, 'width:100%; height:100%; border-radius:11px; object-fit:contain;', 'width:100%; height:100%; display:flex; align-items:center; justify-content:center; font-size:18px; font-weight:900; color:var(--accent-light);')}</div>`;
+            const iconHtml = `<div style="width:24px; height:24px; border-radius:7px; background:var(--panel-bg); border:1px solid var(--border-faint); display:flex; align-items:center; justify-content:center; padding:2px; flex-shrink:0;">${appIconInnerHtml({ name: label, pkg: item.pkg, icon: iconSource }, 'width:100%; height:100%; border-radius:5px; object-fit:contain;', 'width:100%; height:100%; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:900; color:var(--accent-light);')}</div>`;
             return `
-                <button class="glass-inset" onclick="handleShortcutClick(${idx})" oncontextmenu="openShortcutPickerModal(${idx}); return false;" style="background:var(--squircle-bg); border:1px solid var(--border-subtle); border-radius:18px; padding:8px 4px; width:100%; height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; color:#fff; overflow:hidden; box-shadow:0 6px 16px rgba(0,0,0,0.4);">
+                <button class="ev-dock-shortcut" onclick="handleShortcutClick(${idx})" oncontextmenu="openShortcutPickerModal(${idx}); return false;" title="${safeLabel}">
                     ${iconHtml}
-                    <span style="font-size:10px; font-weight:700; color:var(--text-muted); width:95%; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${safeLabel}</span>
+                    <span style="font-size:10.5px; font-weight:800; color:var(--text-primary); max-width:74px; text-align:left; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${safeLabel}</span>
                 </button>
             `;
         }).join('');
@@ -4391,7 +4605,10 @@
 
     function initAutoBrightness() {
         applyAutoBrightness(true);
-        setInterval(function() { applyAutoBrightness(false); }, 30000);
+        setInterval(function() {
+            applyAutoBrightness(false);
+            if (typeof refreshEvThemeIfAuto === 'function') refreshEvThemeIfAuto();
+        }, 30000);
     }
 
     // Dipanggil saat pengguna menekan tombol - atau + di layar (menggunakan step native AudioManager)
@@ -5758,6 +5975,7 @@
         root.setProperty('--dock-active-bg', t.dockActiveBg);
         root.setProperty('--accent-main', t.accentMain);
         root.setProperty('--accent-light', t.accentLight);
+        root.setProperty('--text-primary', '#ffffff');
         root.setProperty('--text-muted', t.textMuted);
         root.setProperty('--border-subtle', t.borderSubtle);
         root.setProperty('--border-faint', t.borderFaint);
@@ -5820,8 +6038,601 @@
         }
 
         if (!silent) {
+            evThemeMode = 'custom';
+            currentEffectiveEvStyle = 'custom';
+            try { localStorage.setItem(EV_THEME_STORAGE_KEY, 'custom'); } catch (_e) {}
+            if (document.documentElement) document.documentElement.setAttribute('data-ev-theme', 'custom');
+            if (typeof setMapThemeDark === 'function' && mapThemeUserOverrideStyle !== 'custom') {
+                setMapThemeDark(true, false);
+            }
+            if (typeof syncEvThemeButtons === 'function') syncEvThemeButtons('custom', 'custom');
+            if (typeof drawEvClusterFrame === 'function') drawEvClusterFrame(0);
             showToast('Tema ' + t.name + ' Diterapkan');
         }
+    }
+
+    // =========================================================================
+    // 11B. EV COCKPIT ADAPTIVE THEME ENGINE (Auto Siang/Malam, Tesla, SU7, BYD)
+    // =========================================================================
+    const EV_THEME_STORAGE_KEY = 'gc_ev_theme_mode_v1';
+    let evThemeMode = 'auto';
+    let currentEffectiveEvStyle = 'tesla';
+
+    const EV_THEME_PRESETS = {
+        tesla: {
+            label: 'Tesla Gelap',
+            bgDeep: '#090c11',
+            bgPrimary: '#0e131b',
+            bgSecondary: '#151c28',
+            glow1: 'rgba(56, 189, 248, 0.22)',
+            glow2: 'rgba(16, 185, 129, 0.16)',
+            cardBg: '#11161f',
+            cardBorder: 'rgba(255, 255, 255, 0.09)',
+            squircleBg: '#171e2b',
+            inputBg: '#0b0f16',
+            panelBg: 'rgba(22, 29, 41, 0.90)',
+            panelDarkBg: 'rgba(13, 17, 24, 0.96)',
+            btnPrimary: '#0284c7',
+            btnSecondary: 'rgba(30, 41, 59, 0.85)',
+            dockActiveBg: 'rgba(56, 189, 248, 0.20)',
+            accentMain: '#38bdf8',
+            accentLight: '#7dd3fc',
+            textPrimary: '#f8fafc',
+            textMuted: '#94a3b8',
+            borderSubtle: 'rgba(148, 163, 184, 0.22)',
+            borderFaint: 'rgba(148, 163, 184, 0.13)'
+        },
+        su7: {
+            label: 'SU7 Electric',
+            bgDeep: '#070914',
+            bgPrimary: '#0d1124',
+            bgSecondary: '#161c38',
+            glow1: 'rgba(99, 102, 241, 0.30)',
+            glow2: 'rgba(34, 211, 238, 0.22)',
+            cardBg: '#101426',
+            cardBorder: 'rgba(129, 140, 248, 0.22)',
+            squircleBg: '#171d36',
+            inputBg: '#0b0f1e',
+            panelBg: 'rgba(21, 27, 50, 0.90)',
+            panelDarkBg: 'rgba(12, 16, 32, 0.96)',
+            btnPrimary: '#4f46e5',
+            btnSecondary: 'rgba(49, 46, 129, 0.62)',
+            dockActiveBg: 'rgba(99, 102, 241, 0.28)',
+            accentMain: '#818cf8',
+            accentLight: '#38bdf8',
+            textPrimary: '#f8fafc',
+            textMuted: '#a5b4fc',
+            borderSubtle: 'rgba(129, 140, 248, 0.30)',
+            borderFaint: 'rgba(129, 140, 248, 0.18)'
+        },
+        day: {
+            label: 'BYD Siang Terang',
+            bgDeep: '#e5ebf2',
+            bgPrimary: '#edf2f7',
+            bgSecondary: '#dce4ee',
+            glow1: 'rgba(2, 132, 199, 0.14)',
+            glow2: 'rgba(5, 150, 105, 0.12)',
+            cardBg: '#ffffff',
+            cardBorder: 'rgba(15, 23, 42, 0.10)',
+            squircleBg: '#f1f5f9',
+            inputBg: '#ffffff',
+            panelBg: 'rgba(241, 245, 249, 0.94)',
+            panelDarkBg: '#f8fafc',
+            btnPrimary: '#0284c7',
+            btnSecondary: '#e2e8f0',
+            dockActiveBg: '#0f172a',
+            accentMain: '#0284c7',
+            accentLight: '#0369a1',
+            textPrimary: '#0f172a',
+            textMuted: '#475569',
+            borderSubtle: 'rgba(15, 23, 42, 0.14)',
+            borderFaint: 'rgba(15, 23, 42, 0.09)'
+        }
+    };
+
+    function resolveEffectiveEvStyle(mode, nowDate) {
+        const clean = String(mode || 'auto').toLowerCase();
+        if (clean === 'tesla' || clean === 'su7' || clean === 'day' || clean === 'custom') {
+            return clean;
+        }
+        const dt = (nowDate instanceof Date) ? nowDate : new Date();
+        const hour = dt.getHours();
+        return (hour >= 6 && hour < 18) ? 'day' : 'tesla';
+    }
+
+    function syncEvThemeButtons(mode, effective) {
+        const modes = ['auto', 'tesla', 'su7', 'day'];
+        modes.forEach(function(m) {
+            const btn = document.getElementById('ev-mode-btn-' + m);
+            if (btn && btn.classList) btn.classList.toggle('active', m === mode);
+        });
+        const quickBtn = document.getElementById('btn-ev-style-quick');
+        if (quickBtn) {
+            if (mode === 'auto') {
+                quickBtn.innerText = effective === 'day' ? 'AUTO \u2022 SIANG' : 'AUTO \u2022 MALAM';
+            } else if (mode === 'tesla') {
+                quickBtn.innerText = 'EV: TESLA';
+            } else if (mode === 'su7') {
+                quickBtn.innerText = 'EV: SU7';
+            } else if (mode === 'day') {
+                quickBtn.innerText = 'EV: SIANG';
+            } else {
+                quickBtn.innerText = 'EV: KUSTOM';
+            }
+        }
+        // Sembunyikan tanda centang pada 8 preset klasik saat gaya EV aktif agar tidak ambigu.
+        if (mode !== 'custom') {
+            for (let i = 0; i < THEME_PRESETS.length; i++) {
+                const btn = document.getElementById('theme-btn-' + i);
+                if (!btn) continue;
+                btn.style.border = '1px solid rgba(255,255,255,0.16)';
+                btn.style.boxShadow = 'none';
+                const checkSpan = btn.querySelector ? btn.querySelector('.theme-check-icon') : null;
+                if (checkSpan) {
+                    if (checkSpan.classList) checkSpan.classList.add('hidden');
+                    checkSpan.style.display = 'none';
+                }
+            }
+        }
+    }
+
+    function applyEvThemeMode(mode, silent, nowDate) {
+        const cleanMode = (mode === 'tesla' || mode === 'su7' || mode === 'day' || mode === 'custom') ? mode : 'auto';
+        evThemeMode = cleanMode;
+        const effective = resolveEffectiveEvStyle(cleanMode, nowDate);
+        const prevEffective = currentEffectiveEvStyle;
+        currentEffectiveEvStyle = effective;
+        if (document.documentElement) {
+            document.documentElement.setAttribute('data-ev-theme', effective);
+        }
+
+        if (effective === 'custom') {
+            const savedIdx = parseInt(localStorage.getItem('gc_theme_idx_v16') || '0');
+            applyThemeByIndex(isNaN(savedIdx) ? 0 : savedIdx, true);
+        } else {
+            const p = EV_THEME_PRESETS[effective] || EV_THEME_PRESETS.tesla;
+            const root = document.documentElement.style;
+            root.setProperty('--bg-deep', p.bgDeep);
+            root.setProperty('--bg-primary', p.bgPrimary);
+            root.setProperty('--bg-secondary', p.bgSecondary);
+            root.setProperty('--glow-1', p.glow1);
+            root.setProperty('--glow-2', p.glow2);
+            root.setProperty('--card-bg', p.cardBg);
+            root.setProperty('--card-border', p.cardBorder);
+            root.setProperty('--squircle-bg', p.squircleBg);
+            root.setProperty('--input-bg', p.inputBg);
+            root.setProperty('--panel-bg', p.panelBg);
+            root.setProperty('--panel-dark-bg', p.panelDarkBg);
+            root.setProperty('--btn-primary', p.btnPrimary);
+            root.setProperty('--btn-secondary', p.btnSecondary);
+            root.setProperty('--dock-active-bg', p.dockActiveBg);
+            root.setProperty('--accent-main', p.accentMain);
+            root.setProperty('--accent-light', p.accentLight);
+            root.setProperty('--text-primary', p.textPrimary);
+            root.setProperty('--text-muted', p.textMuted);
+            root.setProperty('--border-subtle', p.borderSubtle);
+            root.setProperty('--border-faint', p.borderFaint);
+            root.setProperty('--bg-ambient-glow', p.glow1);
+            root.setProperty('--ambient-glow-secondary', p.glow2);
+            root.setProperty('--glass-surface', p.cardBg);
+            root.setProperty('--glass-border', p.borderSubtle);
+            root.setProperty('--glass-border-soft', p.borderFaint);
+            root.setProperty('--glass-border-top', p.accentLight);
+            root.setProperty('--glass-secondary', p.panelBg);
+            root.setProperty('--glass-map-surface', effective === 'day' ? 'rgba(255,255,255,0.94)' : p.panelDarkBg);
+            root.setProperty('--glass-sheen', p.borderFaint);
+            root.setProperty('--glass-sheen-soft', p.borderFaint);
+            root.setProperty('--glass-edge-glow', p.glow1);
+            root.setProperty('--accent-glow', p.glow1);
+            if (typeof routePolyline !== 'undefined' && routePolyline && routePolyline.setStyle) {
+                try { routePolyline.setStyle({ color: p.accentMain }); } catch (_e) {}
+            }
+        }
+
+        if (typeof setMapThemeDark === 'function' && mapThemeUserOverrideStyle !== effective) {
+            if (prevEffective !== effective || silent === 'boot') {
+                setMapThemeDark(effective !== 'day', false);
+            }
+        }
+        syncEvThemeButtons(cleanMode, effective);
+        if (typeof drawEvClusterFrame === 'function') drawEvClusterFrame(0);
+        if (!silent) {
+            const toastText = cleanMode === 'auto'
+                ? ('EV Adaptive Aktif (' + (effective === 'day' ? 'Siang Terang' : 'Malam Gelap') + ')')
+                : ('Gaya EV: ' + ((EV_THEME_PRESETS[effective] && EV_THEME_PRESETS[effective].label) || 'Kustom'));
+            showToast(toastText);
+        }
+        return effective;
+    }
+
+    function setEvThemeMode(mode) {
+        const clean = (mode === 'tesla' || mode === 'su7' || mode === 'day') ? mode : 'auto';
+        try { localStorage.setItem(EV_THEME_STORAGE_KEY, clean); } catch (_e) {}
+        mapThemeUserOverrideStyle = '';
+        applyEvThemeMode(clean, false);
+    }
+
+    function cycleEvThemeMode() {
+        const order = ['auto', 'tesla', 'su7', 'day'];
+        const idx = order.indexOf(evThemeMode);
+        const next = order[(idx + 1) % order.length];
+        setEvThemeMode(next);
+    }
+
+    function refreshEvThemeIfAuto(nowDate) {
+        if (evThemeMode !== 'auto') return false;
+        const target = resolveEffectiveEvStyle('auto', nowDate);
+        if (target !== currentEffectiveEvStyle) {
+            mapThemeUserOverrideStyle = '';
+            applyEvThemeMode('auto', true, nowDate);
+            return true;
+        }
+        return false;
+    }
+
+    function initEvThemeMode() {
+        let saved = 'auto';
+        try { saved = localStorage.getItem(EV_THEME_STORAGE_KEY) || 'auto'; } catch (_e) {}
+        applyEvThemeMode(saved, 'boot');
+    }
+
+    // =========================================================================
+    // 11C. EV LIVE 3D INSTRUMENT CLUSTER CANVAS (TANPA KAMERA + SIAP EYD 2K)
+    // =========================================================================
+    let evClusterCanvas = null;
+    let evClusterCtx = null;
+    let evClusterSpeed = 0;
+    let evClusterRoadOffset = 0;
+    let evClusterLastHeading = null;
+    let evClusterTurnTarget = 0;
+    let evClusterTurnSmooth = 0;
+    let evClusterRafId = null;
+    let evClusterLastFrameTs = 0;
+    let evClusterVisionObjects = [];
+    let evClusterVisionUpdatedAt = 0;
+
+    function updateEvClusterBadge() {
+        const badge = document.getElementById('ev-cluster-badge');
+        if (!badge) return;
+        const hasVision = evClusterVisionObjects.length > 0 && (Date.now() - evClusterVisionUpdatedAt) < 2200;
+        if (hasVision) {
+            badge.innerText = 'VISION AI';
+        } else if (typeof isObdSpeedActive === 'function' && isObdSpeedActive()) {
+            badge.innerText = evClusterSpeed > 0 ? 'OBD-II LIVE' : 'OBD SIAGA';
+        } else if (evClusterSpeed > 0) {
+            badge.innerText = 'GPS LIVE';
+        } else {
+            badge.innerText = 'PARKIR \u2022 P';
+        }
+    }
+
+    function updateEvClusterSubFromObd(stateObj) {
+        const subEl = document.getElementById('ev-cluster-sub');
+        if (!subEl) return;
+        if (typeof isObdSpeedActive === 'function' && isObdSpeedActive() && stateObj) {
+            const rpmText = Number.isFinite(stateObj.rpm) ? (Math.round(stateObj.rpm).toLocaleString('id-ID') + ' RPM') : 'ECU Aktif';
+            const fuelText = (stateObj.fuelInstKmL !== null && Number.isFinite(stateObj.fuelInstKmL))
+                ? (stateObj.fuelInstKmL.toFixed(1).replace('.', ',') + ' km/L')
+                : (stateObj.coolantC !== null ? (stateObj.coolantC + '\u00B0C') : 'OBD-II');
+            subEl.innerText = rpmText + ' \u2022 ' + fuelText;
+        }
+        updateEvClusterBadge();
+    }
+
+    function updateEvClusterSpeed(kmh) {
+        const clean = Math.max(0, Math.min(260, Number(kmh) || 0));
+        evClusterSpeed = clean;
+        updateEvClusterBadge();
+        if (clean > 0) {
+            startOrDrawEvCluster();
+        } else {
+            stopEvClusterLoop();
+            drawEvClusterFrame(0);
+        }
+    }
+
+    function updateEvClusterHeading(bearing) {
+        if (!Number.isFinite(bearing)) return;
+        if (evClusterLastHeading !== null) {
+            let delta = bearing - evClusterLastHeading;
+            while (delta > 180) delta -= 360;
+            while (delta < -180) delta += 360;
+            if (Math.abs(delta) < 60 && evClusterSpeed >= 5) {
+                evClusterTurnTarget = Math.max(-1, Math.min(1, delta / 14));
+            }
+        }
+        evClusterLastHeading = bearing;
+    }
+
+    // Hook siap pakai untuk kamera USB EYD 2K di masa depan (0 beban saat tidak dipasang)
+    window.onNativeVisionObjects = function(jsonOrArr) {
+        let arr = jsonOrArr;
+        if (typeof jsonOrArr === 'string') {
+            try { arr = JSON.parse(jsonOrArr); } catch (_e) { return; }
+        }
+        evClusterVisionObjects = Array.isArray(arr) ? arr.slice(0, 6) : [];
+        evClusterVisionUpdatedAt = Date.now();
+        updateEvClusterBadge();
+        drawEvClusterFrame(0);
+    };
+
+    function stopEvClusterLoop() {
+        if (evClusterRafId !== null) {
+            try { cancelAnimationFrame(evClusterRafId); } catch (_e) {}
+            evClusterRafId = null;
+        }
+        evClusterLastFrameTs = 0;
+    }
+
+    function drawEvClusterFrame(nowTs) {
+        if (!evClusterCanvas || !evClusterCtx) return;
+        const rectW = evClusterCanvas.clientWidth || 380;
+        const rectH = evClusterCanvas.clientHeight || 200;
+        if (rectW < 40 || rectH < 40) return;
+        if (evClusterCanvas.width !== rectW || evClusterCanvas.height !== rectH) {
+            evClusterCanvas.width = rectW;
+            evClusterCanvas.height = rectH;
+        }
+
+        const ctx = evClusterCtx;
+        const w = rectW;
+        const h = rectH;
+        const isDay = currentEffectiveEvStyle === 'day';
+        const isSu7 = currentEffectiveEvStyle === 'su7';
+        const accent = isDay ? '#0284c7' : (isSu7 ? '#818cf8' : '#38bdf8');
+        const accentSoft = isDay ? 'rgba(2,132,199,0.16)' : (isSu7 ? 'rgba(129,140,248,0.22)' : 'rgba(56,189,248,0.20)');
+
+        if (nowTs && evClusterLastFrameTs) {
+            const dt = Math.min(0.08, Math.max(0.008, (nowTs - evClusterLastFrameTs) / 1000));
+            evClusterRoadOffset = (evClusterRoadOffset + (evClusterSpeed * 0.42 + 4) * dt) % 100;
+            evClusterTurnSmooth += (evClusterTurnTarget - evClusterTurnSmooth) * Math.min(1, dt * 3.5);
+            evClusterTurnTarget *= Math.pow(0.45, dt);
+        } else {
+            evClusterTurnSmooth *= 0.85;
+        }
+
+        // 1. Latar panggung jalan bersih (adaptif Siang / Tesla / SU7)
+        const bgGrad = ctx.createLinearGradient(0, 0, 0, h);
+        if (isDay) {
+            bgGrad.addColorStop(0, '#dde7f3');
+            bgGrad.addColorStop(0.32, '#e8eff7');
+            bgGrad.addColorStop(1, '#f4f7fb');
+        } else if (isSu7) {
+            bgGrad.addColorStop(0, '#090d1f');
+            bgGrad.addColorStop(0.35, '#111733');
+            bgGrad.addColorStop(1, '#182144');
+        } else {
+            bgGrad.addColorStop(0, '#0b0f17');
+            bgGrad.addColorStop(0.35, '#121824');
+            bgGrad.addColorStop(1, '#182130');
+        }
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, w, h);
+
+        // 2. Permukaan jalan perspektif 3 lajur
+        const horizonY = Math.round(h * 0.23);
+        const vpX = Math.round(w * 0.5 + evClusterTurnSmooth * 28);
+        const roadBotHalf = w * 0.48;
+        const roadTopHalf = w * 0.085;
+
+        const roadGrad = ctx.createLinearGradient(0, horizonY, 0, h);
+        if (isDay) {
+            roadGrad.addColorStop(0, 'rgba(148,163,184,0.16)');
+            roadGrad.addColorStop(1, 'rgba(148,163,184,0.34)');
+        } else {
+            roadGrad.addColorStop(0, 'rgba(15,23,42,0.15)');
+            roadGrad.addColorStop(1, 'rgba(30,41,59,0.58)');
+        }
+        ctx.beginPath();
+        ctx.moveTo(vpX - roadTopHalf, horizonY);
+        ctx.lineTo(vpX + roadTopHalf, horizonY);
+        ctx.lineTo(w * 0.5 + roadBotHalf, h);
+        ctx.lineTo(w * 0.5 - roadBotHalf, h);
+        ctx.closePath();
+        ctx.fillStyle = roadGrad;
+        ctx.fill();
+
+        // Sorotan jalur ego (tengah) khas Tesla / SU7 Autopilot
+        const egoTopHalf = roadTopHalf * 0.36;
+        const egoBotHalf = roadBotHalf * 0.34;
+        const egoGrad = ctx.createLinearGradient(0, horizonY, 0, h);
+        egoGrad.addColorStop(0, 'rgba(56,189,248,0)');
+        egoGrad.addColorStop(0.55, accentSoft);
+        egoGrad.addColorStop(1, isDay ? 'rgba(2,132,199,0.06)' : 'rgba(56,189,248,0.08)');
+        ctx.beginPath();
+        ctx.moveTo(vpX - egoTopHalf, horizonY);
+        ctx.lineTo(vpX + egoTopHalf, horizonY);
+        ctx.lineTo(w * 0.5 + egoBotHalf, h);
+        ctx.lineTo(w * 0.5 - egoBotHalf, h);
+        ctx.closePath();
+        ctx.fillStyle = egoGrad;
+        ctx.fill();
+
+        // Garis tepi jalan kiri & kanan
+        ctx.strokeStyle = isDay ? 'rgba(15,23,42,0.22)' : 'rgba(148,163,184,0.28)';
+        ctx.lineWidth = 1.5;
+        [-1, 1].forEach(function(side) {
+            ctx.beginPath();
+            ctx.moveTo(vpX + side * roadTopHalf, horizonY);
+            ctx.lineTo(w * 0.5 + side * roadBotHalf, h);
+            ctx.stroke();
+        });
+
+        // Garis lajur putus-putus bergerak sesuai kecepatan real-time
+        const dashCount = 6;
+        const phase = (evClusterRoadOffset % 20) / 20;
+        ctx.strokeStyle = accent;
+        ctx.lineCap = 'round';
+        [-0.36, 0.36].forEach(function(laneFrac) {
+            for (let i = 0; i < dashCount; i++) {
+                const t0 = Math.pow((i + phase) / dashCount, 1.75);
+                const t1 = Math.pow(Math.min(1, (i + phase + 0.46) / dashCount), 1.75);
+                if (t1 <= t0 + 0.01) continue;
+                const y0 = horizonY + (h - horizonY) * t0;
+                const y1 = horizonY + (h - horizonY) * t1;
+                const half0 = roadTopHalf + (roadBotHalf - roadTopHalf) * t0;
+                const half1 = roadTopHalf + (roadBotHalf - roadTopHalf) * t1;
+                const cx0 = vpX + (w * 0.5 - vpX) * t0;
+                const cx1 = vpX + (w * 0.5 - vpX) * t1;
+                ctx.globalAlpha = Math.min(0.85, 0.15 + t0 * 0.85);
+                ctx.lineWidth = 1.2 + t0 * 2.2;
+                ctx.beginPath();
+                ctx.moveTo(cx0 + laneFrac * half0, y0);
+                ctx.lineTo(cx1 + laneFrac * half1, y1);
+                ctx.stroke();
+            }
+        });
+        ctx.globalAlpha = 1;
+
+        // 3. Objek AI Opsional (hanya tampil jika kamera USB EYD 2K mengirim deteksi)
+        if (evClusterVisionObjects.length > 0 && (Date.now() - evClusterVisionUpdatedAt) < 2200) {
+            evClusterVisionObjects.forEach(function(obj) {
+                const dist = Math.max(4, Math.min(55, Number(obj.distM) || 18));
+                const t = Math.max(0.08, Math.min(0.75, 1 - (dist / 60)));
+                const y = horizonY + (h - horizonY) * t;
+                const half = roadTopHalf + (roadBotHalf - roadTopHalf) * t;
+                const lane = Math.max(-1, Math.min(1, Number(obj.lane) || 0));
+                const cx = (vpX + (w * 0.5 - vpX) * t) + lane * half * 0.62;
+                const ow = 16 + t * 26;
+                const oh = 10 + t * 18;
+                ctx.fillStyle = dist < 12 ? 'rgba(239,68,68,0.85)' : (isDay ? 'rgba(51,65,85,0.75)' : 'rgba(226,232,240,0.75)');
+                ctx.beginPath();
+                ctx.roundRect ? ctx.roundRect(cx - ow / 2, y - oh, ow, oh, 4) : ctx.rect(cx - ow / 2, y - oh, ow, oh);
+                ctx.fill();
+            });
+        }
+
+        // 4. Mobil EV Ego (Tampilan Belakang 3/4 Ramping khas Tesla / SU7 / BYD)
+        const carX = Math.round(w * 0.5);
+        const carY = Math.round(h * 0.67);
+        const carW = Math.round(Math.min(72, w * 0.19));
+        const carH = Math.round(carW * 1.48);
+
+        // Sorot lampu depan lembut saat mode gelap
+        if (!isDay) {
+            const beamGrad = ctx.createLinearGradient(0, carY - carH * 0.45, 0, horizonY + 8);
+            beamGrad.addColorStop(0, isSu7 ? 'rgba(129,140,248,0.22)' : 'rgba(186,230,253,0.19)');
+            beamGrad.addColorStop(1, 'rgba(56,189,248,0)');
+            ctx.beginPath();
+            ctx.moveTo(carX - carW * 0.36, carY - carH * 0.42);
+            ctx.lineTo(carX + carW * 0.36, carY - carH * 0.42);
+            ctx.lineTo(vpX + roadTopHalf * 1.4, horizonY + 8);
+            ctx.lineTo(vpX - roadTopHalf * 1.4, horizonY + 8);
+            ctx.closePath();
+            ctx.fillStyle = beamGrad;
+            ctx.fill();
+        }
+
+        // Bayangan lembut di bawah mobil (tanpa shadowBlur GPU)
+        ctx.fillStyle = isDay ? 'rgba(15,23,42,0.18)' : 'rgba(0,0,0,0.48)';
+        ctx.beginPath();
+        ctx.ellipse(carX, carY + carH * 0.12, carW * 0.62, carH * 0.42, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Gelombang sensor tipis di belakang saat melaju
+        if (evClusterSpeed > 0) {
+            ctx.strokeStyle = isDay ? 'rgba(2,132,199,0.34)' : 'rgba(56,189,248,0.35)';
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.arc(carX, carY - carH * 0.1, carW * 0.78, Math.PI * 1.18, Math.PI * 1.82);
+            ctx.stroke();
+        }
+
+        // Bodi utama EV
+        const bodyGrad = ctx.createLinearGradient(carX - carW * 0.5, carY - carH * 0.5, carX + carW * 0.5, carY + carH * 0.5);
+        if (isDay) {
+            bodyGrad.addColorStop(0, '#ffffff');
+            bodyGrad.addColorStop(0.55, '#e2e8f0');
+            bodyGrad.addColorStop(1, '#cbd5e1');
+        } else if (isSu7) {
+            bodyGrad.addColorStop(0, '#c7d2fe');
+            bodyGrad.addColorStop(0.5, '#6366f1');
+            bodyGrad.addColorStop(1, '#312e81');
+        } else {
+            bodyGrad.addColorStop(0, '#f8fafc');
+            bodyGrad.addColorStop(0.55, '#cbd5e1');
+            bodyGrad.addColorStop(1, '#94a3b8');
+        }
+        ctx.fillStyle = bodyGrad;
+        ctx.beginPath();
+        ctx.moveTo(carX - carW * 0.38, carY - carH * 0.47);
+        ctx.quadraticCurveTo(carX, carY - carH * 0.55, carX + carW * 0.38, carY - carH * 0.47);
+        ctx.quadraticCurveTo(carX + carW * 0.52, carY - carH * 0.15, carX + carW * 0.48, carY + carH * 0.38);
+        ctx.quadraticCurveTo(carX + carW * 0.46, carY + carH * 0.49, carX + carW * 0.30, carY + carH * 0.50);
+        ctx.lineTo(carX - carW * 0.30, carY + carH * 0.50);
+        ctx.quadraticCurveTo(carX - carW * 0.46, carY + carH * 0.49, carX - carW * 0.48, carY + carH * 0.38);
+        ctx.quadraticCurveTo(carX - carW * 0.52, carY - carH * 0.15, carX - carW * 0.38, carY - carH * 0.47);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = isDay ? 'rgba(15,23,42,0.16)' : 'rgba(255,255,255,0.28)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        // Spion kiri & kanan
+        ctx.fillStyle = isDay ? '#cbd5e1' : '#e2e8f0';
+        ctx.fillRect(carX - carW * 0.58, carY - carH * 0.19, carW * 0.12, carH * 0.06);
+        ctx.fillRect(carX + carW * 0.46, carY - carH * 0.19, carW * 0.12, carH * 0.06);
+
+        // Atap kaca panoramik gelap khas EV
+        const glassGrad = ctx.createLinearGradient(0, carY - carH * 0.28, 0, carY + carH * 0.32);
+        glassGrad.addColorStop(0, '#0f172a');
+        glassGrad.addColorStop(0.5, '#1e293b');
+        glassGrad.addColorStop(1, '#090d16');
+        ctx.fillStyle = glassGrad;
+        ctx.beginPath();
+        ctx.moveTo(carX - carW * 0.32, carY - carH * 0.25);
+        ctx.quadraticCurveTo(carX, carY - carH * 0.31, carX + carW * 0.32, carY - carH * 0.25);
+        ctx.lineTo(carX + carW * 0.36, carY + carH * 0.26);
+        ctx.quadraticCurveTo(carX, carY + carH * 0.32, carX - carW * 0.36, carY + carH * 0.26);
+        ctx.closePath();
+        ctx.fill();
+
+        // Lampu LED Tail Lightbar penuh (menyala merah rem terang saat P/0 km/j)
+        const isStopped = evClusterSpeed <= 0;
+        if (isStopped) {
+            ctx.fillStyle = 'rgba(239,68,68,0.34)';
+            ctx.beginPath();
+            ctx.ellipse(carX, carY + carH * 0.49, carW * 0.48, 8, 0, 0, Math.PI * 2);
+            ctx.fill();
+        }
+        ctx.fillStyle = isStopped ? '#ef4444' : '#f43f5e';
+        ctx.fillRect(carX - carW * 0.37, carY + carH * 0.43, carW * 0.74, isStopped ? 4 : 3);
+    }
+
+    function evClusterTick(ts) {
+        evClusterRafId = null;
+        if (evClusterSpeed <= 0 || isDashboardHidden() || currentActiveTab !== 'home') {
+            evClusterLastFrameTs = 0;
+            return;
+        }
+        // Throttle halus ~30 FPS agar GPU PowerVR GE8322 tetap dingin & irit daya
+        if (!evClusterLastFrameTs || (ts - evClusterLastFrameTs) >= 33) {
+            drawEvClusterFrame(ts);
+            evClusterLastFrameTs = ts;
+        }
+        evClusterRafId = requestAnimationFrame(evClusterTick);
+    }
+
+    function startOrDrawEvCluster() {
+        if (!evClusterCanvas) initEvClusterCanvas();
+        if (!evClusterCanvas) return;
+        if (evClusterSpeed > 0 && !isDashboardHidden() && currentActiveTab === 'home') {
+            if (evClusterRafId === null) {
+                evClusterLastFrameTs = 0;
+                evClusterRafId = requestAnimationFrame(evClusterTick);
+            }
+        } else {
+            stopEvClusterLoop();
+            drawEvClusterFrame(0);
+        }
+    }
+
+    function initEvClusterCanvas() {
+        evClusterCanvas = document.getElementById('ev-cluster-canvas');
+        if (!evClusterCanvas || !evClusterCanvas.getContext) return;
+        evClusterCtx = evClusterCanvas.getContext('2d');
+        updateEvClusterBadge();
+        drawEvClusterFrame(0);
     }
 
 
@@ -6178,9 +6989,14 @@
         if (tab === 'settings') {
             refreshNotificationListenerUI();
         }
-        if (tab === 'home' && mapInstance) {
-            if (typeof flushPendingMapUpdates === 'function') flushPendingMapUpdates();
-            setTimeout(() => mapInstance.invalidateSize({ pan: false }), 100);
+        if (tab === 'home') {
+            if (mapInstance) {
+                if (typeof flushPendingMapUpdates === 'function') flushPendingMapUpdates();
+                setTimeout(() => mapInstance.invalidateSize({ pan: false }), 100);
+            }
+            if (typeof startOrDrawEvCluster === 'function') startOrDrawEvCluster();
+        } else {
+            if (typeof stopEvClusterLoop === 'function') stopEvClusterLoop();
         }
     }
 
@@ -6763,6 +7579,7 @@
         renderObdFuelCards();
         renderObdMapSummaryStrip();
         renderObdHeaderAndStatusIndicators();
+        if (typeof updateEvClusterSubFromObd === 'function') updateEvClusterSubFromObd(obdState);
     }
 
     function renderObdDtcStatusBar() {
@@ -7575,8 +8392,8 @@
                 syncAppVersionLabels();
         const savedOffset = parseInt(localStorage.getItem('gc_gps_offset_v13') || '0');
         setGpsOffsetValue(savedOffset);
-        const savedThemeIdx = parseInt(localStorage.getItem('gc_theme_idx_v16') || '0');
-        applyThemeByIndex(savedThemeIdx, true);
+        initEvThemeMode();
+        initEvClusterCanvas();
         // Popup hanya dicek saat boot, dengan verifikasi ulang di dalam fungsi.
         checkDefaultLauncherStatus(true);
         syncAudioStateFromBridge();
