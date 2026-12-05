@@ -12,6 +12,49 @@
     <link rel="stylesheet" href="vendor/leaflet/leaflet.css" />
     <script src="vendor/leaflet/leaflet.js"></script>
     <style>
+        /* Font futuristik lokal Oxanium (SIL OFL, 100% offline, 21.5 KB total) */
+        @font-face {
+            font-family: 'Oxanium';
+            font-style: normal;
+            font-weight: 400;
+            font-display: block;
+            src: url('fonts/oxanium-500.woff2') format('woff2');
+        }
+        @font-face {
+            font-family: 'Oxanium';
+            font-style: normal;
+            font-weight: 500;
+            font-display: block;
+            src: url('fonts/oxanium-500.woff2') format('woff2');
+        }
+        @font-face {
+            font-family: 'Oxanium';
+            font-style: normal;
+            font-weight: 600;
+            font-display: block;
+            src: url('fonts/oxanium-700.woff2') format('woff2');
+        }
+        @font-face {
+            font-family: 'Oxanium';
+            font-style: normal;
+            font-weight: 700;
+            font-display: block;
+            src: url('fonts/oxanium-700.woff2') format('woff2');
+        }
+        @font-face {
+            font-family: 'Oxanium';
+            font-style: normal;
+            font-weight: 800;
+            font-display: block;
+            src: url('fonts/oxanium-800.woff2') format('woff2');
+        }
+        @font-face {
+            font-family: 'Oxanium';
+            font-style: normal;
+            font-weight: 900;
+            font-display: block;
+            src: url('fonts/oxanium-800.woff2') format('woff2');
+        }
         :root {
             --bg-deep: #070312;
             --bg-primary: #0d061f;
@@ -58,12 +101,20 @@
             height: 100vh;
             overflow: hidden;
             background-color: var(--bg-deep);
-            font-family: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+            font-family: 'Oxanium', system-ui, -apple-system, sans-serif;
             color: #ffffff;
             display: flex;
             align-items: center;
             justify-content: center;
             transition: background-color 0.3s ease;
+        }
+        button, input, select, textarea {
+            font-family: inherit;
+        }
+        #speed-value, #clock-text, #hero-clock-text, #hero-sec-text,
+        #session-dist, #session-time, #session-max, #home-odo-value {
+            font-variant-numeric: tabular-nums;
+            font-feature-settings: 'tnum';
         }
         #viewport-scaler {
             width: 1280px;
@@ -206,7 +257,7 @@
         /* Leaflet Map Dark Theme Filter */
         .leaflet-container {
             background: var(--bg-primary) !important;
-            font-family: 'Space Grotesk', sans-serif;
+            font-family: 'Oxanium', system-ui, sans-serif;
         }
         .map-dark-tiles .leaflet-tile-pane {
             filter: invert(92%) hue-rotate(190deg) brightness(95%) contrast(92%) saturate(130%);
