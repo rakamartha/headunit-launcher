@@ -1288,17 +1288,27 @@ class MainActivity : Activity() {
     }
 
     private fun drawableToBase64(drawable: Drawable): String {
+        var bitmap: Bitmap? = null
         return try {
             val size = 48
-            val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
-            val canvas = Canvas(bitmap)
+            val bmp = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+            bitmap = bmp
+            val canvas = Canvas(bmp)
             drawable.setBounds(0, 0, size, size)
             drawable.draw(canvas)
             val stream = ByteArrayOutputStream()
-            bitmap.compress(Bitmap.CompressFormat.PNG, 80, stream)
-            "data:image/png;base64," + Base64.encodeToString(stream.toByteArray(), Base64.NO_WRAP)
+            val format = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                Bitmap.CompressFormat.WEBP_LOSSY
+            } else {
+                @Suppress("DEPRECATION")
+                Bitmap.CompressFormat.WEBP
+            }
+            bmp.compress(format, 78, stream)
+            "data:image/webp;base64," + Base64.encodeToString(stream.toByteArray(), Base64.NO_WRAP)
         } catch (_: Throwable) {
             ""
+        } finally {
+            try { bitmap?.recycle() } catch (_: Throwable) {}
         }
     }
 

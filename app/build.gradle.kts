@@ -59,7 +59,7 @@ android {
         // registerVolumeSyncWatchers() dan registerMediaBroadcasts()).
         targetSdk = 34
         // CI mengirim versionCodeOverride berbasis nomor build agar OTA selalu naik.
-        versionCode = (findProperty("versionCodeOverride") as String?)?.toIntOrNull() ?: 148
+        versionCode = (findProperty("versionCodeOverride") as String?)?.toIntOrNull() ?: 166
         versionName = "1.4"
         buildConfigField("String", "SYNC_PROVIDER", buildConfigString(syncProvider))
         buildConfigField("String", "ABLY_API_KEY", buildConfigString(ablyApiKey))
@@ -85,7 +85,12 @@ android {
             isMinifyEnabled = false
         }
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
             // APK debug-signing berubah setiap runner CI, sehingga update in-place gagal.
             // Jika keystore rilis belum tersedia (build lokal), pakai debug signing agar tetap bisa diuji.
             signingConfig = if (hasReleaseKeystore) {
