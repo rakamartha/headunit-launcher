@@ -133,6 +133,7 @@ class MainActivity : Activity() {
     private val REQ_HOME_ROLE = 2002
     private val REQ_BLUETOOTH_CONNECT = 1003
     private var obdManager: ObdManager? = null
+    private var offlineMapStore: OfflineMapTileStore? = null
     private var prefs: SharedPreferences? = null
     private var trackedVolumePercent: Int = 50
     private var isFixedStreamHeadunit: Boolean = false
@@ -506,6 +507,14 @@ class MainActivity : Activity() {
             connectivityManager = getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
             volumeControlStream = AudioManager.STREAM_MUSIC
             initHeadunitVolumeState()
+            offlineMapStore = OfflineMapTileStore(this) { json ->
+                runOnUiThread {
+                    webView?.evaluateJavascript(
+                        "if(window.onNativeOfflineMapProgress) window.onNativeOfflineMapProgress(${JSONObject.quote(json)});",
+                        null
+                    )
+                }
+            }
         } catch (_: Throwable) {}
 
         val container = FrameLayout(this).apply {
@@ -591,6 +600,9 @@ class MainActivity : Activity() {
                 override fun shouldInterceptRequest(view: WebView?, request: WebResourceRequest?): WebResourceResponse? {
                     if (request?.isForMainFrame == true && !UpdatePolicy.isTrustedAppPage(request.url.toString())) {
                         return WebResourceResponse("text/plain", "UTF-8", ByteArrayInputStream(ByteArray(0)))
+                    }
+                    if (request?.isForMainFrame == false) {
+                        offlineMapStore?.interceptTileRequest(request.url?.toString())?.let { return it }
                     }
                     return super.shouldInterceptRequest(view, request)
                 }
@@ -1198,6 +1210,8 @@ class MainActivity : Activity() {
         MediaListenerService.onMediaChangedCallback = null
         try { obdManager?.disconnect() } catch (_: Throwable) {}
         obdManager = null
+        try { offlineMapStore?.shutdown() } catch (_: Throwable) {}
+        offlineMapStore = null
         mainHandler.removeCallbacksAndMessages(null)
         try { volumeStepExecutor.shutdownNow() } catch (_: Throwable) {}
         pendingOtaUpdate?.file?.delete()
@@ -2351,6 +2365,33 @@ class MainActivity : Activity() {
                 mgr.isDiesel = isDiesel
                 mgr.engineDisplacementCc = engineCc.coerceIn(600, 8000)
             }
+        }
+
+        @JavascriptInterface
+        fun getOfflineMapStatsJson(): String {
+            return offlineMapStore?.getStatsJson()
+                ?: "{\"cachedTiles\":0,\"cachedBytes\":0,\"downloading\":false,\"done\":0,\"total\":0}"
+        }
+
+        @JavascriptInterface
+        fun downloadOfflineMapRadius(lat: Double, lng: Double, radiusKm: Double) {
+            offlineMapStore?.startRadiusDownload(lat, lng, radiusKm)
+        }
+
+        @JavascriptInterface
+        fun downloadOfflineMapBounds(south: Double, west: Double, north: Double, east: Double) {
+            offlineMapStore?.startBoundsDownload(south, west, north, east)
+        }
+
+        @JavascriptInterface
+        fun cancelOfflineMapDownload() {
+            offlineMapStore?.cancelDownload()
+        }
+
+        @JavascriptInterface
+        fun clearOfflineMapCache(): String {
+            return offlineMapStore?.clearCache()
+                ?: "{\"cachedTiles\":0,\"cachedBytes\":0,\"downloading\":false,\"done\":0,\"total\":0}"
         }
     }
 }

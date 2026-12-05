@@ -1162,6 +1162,76 @@
             </div>
         </div>
 
+        <!-- MODAL 7: UNDUH PETA OFFLINE (TANPA INTERNET) -->
+        <div id="offline-map-modal" class="hidden" style="position:absolute; inset:0; z-index:107; background:rgba(9,12,17,0.88); display:flex; align-items:center; justify-content:center; padding:24px;">
+            <div class="glass-card" style="width:580px; border-radius:20px; padding:20px 22px; background:var(--card-bg); border:1px solid var(--card-border); box-shadow:0 20px 60px rgba(0,0,0,0.65); display:flex; flex-direction:column; gap:12px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border-faint); padding-bottom:10px;">
+                    <div>
+                        <div style="font-size:10px; font-weight:900; color:var(--accent-main); letter-spacing:0.10em;">PENYIMPANAN PETA LOKAL HEADUNIT</div>
+                        <h3 style="font-size:18px; font-weight:900; color:var(--text-primary); margin:2px 0 0 0;">Peta Offline (Tanpa Internet)</h3>
+                    </div>
+                    <button onclick="closeOfflineMapModal()" aria-label="Tutup" style="background:var(--squircle-bg); border:1px solid var(--border-faint); color:var(--text-primary); width:34px; height:34px; border-radius:10px; font-size:16px; font-weight:900; cursor:pointer;">&times;</button>
+                </div>
+
+                <!-- Ringkasan Cache Lokal -->
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding:11px 14px; border-radius:13px; background:var(--squircle-bg); border:1px solid var(--border-faint);">
+                    <div>
+                        <div style="font-size:10px; font-weight:800; color:var(--text-muted);">PETA TERSIMPAN DI HEADUNIT</div>
+                        <div style="display:flex; align-items:baseline; gap:8px; margin-top:2px;">
+                            <span id="offline-map-stats-size" class="tnum" style="font-size:20px; font-weight:900; color:var(--text-primary);">0,0 MB</span>
+                            <span id="offline-map-stats-count" class="tnum" style="font-size:11px; font-weight:800; color:var(--text-muted);">(0 ubin)</span>
+                        </div>
+                    </div>
+                    <div style="text-align:right;">
+                        <span style="display:inline-flex; align-items:center; gap:5px; padding:3px 9px; border-radius:999px; background:rgba(16,185,129,0.16); border:1px solid rgba(16,185,129,0.34); color:#10b981; font-size:9.5px; font-weight:900;">
+                            <span style="width:6px; height:6px; border-radius:999px; background:#10b981;"></span>
+                            <span>Auto-Cache Aktif</span>
+                        </span>
+                        <div style="font-size:9.5px; color:var(--text-muted); margin-top:4px;">Rute yang dilewati otomatis tersimpan</div>
+                    </div>
+                </div>
+
+                <!-- 3 Pilihan Unduh Area Offline -->
+                <div style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:9px;">
+                    <button id="btn-dl-map-10" onclick="startOfflineMapRadius(10)" style="padding:11px 10px; border-radius:13px; background:var(--squircle-bg); border:1px solid var(--border-subtle); color:var(--text-primary); text-align:left; cursor:pointer; display:flex; flex-direction:column; gap:3px;">
+                        <span style="font-size:11.5px; font-weight:900; color:var(--accent-main);">Area 10 km</span>
+                        <span style="font-size:10px; font-weight:700; color:var(--text-muted); line-height:1.3;">Sekitar posisi peta (~16 MB · Cepat)</span>
+                    </button>
+                    <button id="btn-dl-map-25" onclick="startOfflineMapRadius(25)" style="padding:11px 10px; border-radius:13px; background:var(--squircle-bg); border:1px solid var(--border-subtle); color:var(--text-primary); text-align:left; cursor:pointer; display:flex; flex-direction:column; gap:3px;">
+                        <span style="font-size:11.5px; font-weight:900; color:#10b981;">Satu Kota 25 km</span>
+                        <span style="font-size:10px; font-weight:700; color:var(--text-muted); line-height:1.3;">Rute harian lengkap (~45 MB)</span>
+                    </button>
+                    <button id="btn-dl-map-view" onclick="startOfflineMapViewport()" style="padding:11px 10px; border-radius:13px; background:var(--squircle-bg); border:1px solid var(--border-subtle); color:var(--text-primary); text-align:left; cursor:pointer; display:flex; flex-direction:column; gap:3px;">
+                        <span style="font-size:11.5px; font-weight:900; color:#f59e0b;">Area di Layar</span>
+                        <span style="font-size:10px; font-weight:700; color:var(--text-muted); line-height:1.3;">Sesuai tampilan peta saat ini</span>
+                    </button>
+                </div>
+
+                <!-- Progres Unduhan -->
+                <div id="offline-map-progress-wrap" class="hidden" style="padding:10px 12px; border-radius:12px; background:var(--squircle-bg); border:1px solid var(--border-faint); display:flex; flex-direction:column; gap:6px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                        <span id="offline-map-progress-text" style="font-size:11px; font-weight:800; color:var(--text-primary);">Menyiapkan unduhan peta...</span>
+                        <span id="offline-map-progress-pct" class="tnum" style="font-size:11px; font-weight:900; color:var(--accent-main);">0%</span>
+                    </div>
+                    <div style="width:100%; height:7px; border-radius:999px; background:rgba(148,163,184,0.20); overflow:hidden;">
+                        <div id="offline-map-progress-bar" style="width:0%; height:100%; border-radius:999px; background:linear-gradient(90deg, var(--accent-main), #10b981); transition:width 0.2s ease;"></div>
+                    </div>
+                    <div style="display:flex; justify-content:flex-end;">
+                        <button id="btn-cancel-offline-map" onclick="cancelOfflineMapDownload()" style="padding:4px 10px; border-radius:8px; background:rgba(239,68,68,0.18); border:1px solid rgba(248,113,113,0.4); color:#f87171; font-size:10px; font-weight:800; cursor:pointer;">Batalkan</button>
+                    </div>
+                </div>
+
+                <div style="font-size:10.5px; color:var(--text-muted); line-height:1.45;">
+                    Tip: Peta tetap tampil walau di-zoom tinggi (z17–z19) tanpa internet berkat pembesaran otomatis dari ubin lokal. Unduh saat terhubung Wi-Fi/hotspot sebelum perjalanan.
+                </div>
+
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+                    <button id="btn-offline-map-clear" onclick="handleClearOfflineMapCache()" style="padding:9px 14px; border-radius:10px; background:rgba(239,68,68,0.16); border:1px solid rgba(248,113,113,0.35); color:#f87171; font-size:11px; font-weight:800; cursor:pointer;">Hapus Cache Peta</button>
+                    <button onclick="closeOfflineMapModal()" style="padding:9px 22px; border-radius:10px; background:var(--btn-primary); border:none; color:#ffffff; font-size:11.5px; font-weight:900; cursor:pointer;">Tutup</button>
+                </div>
+            </div>
+        </div>
+
         <!-- 1. STATUS BAR ATAS EV COCKPIT FRAMELESS (40px ALA TESLA) -->
         <header class="hu-header glass-card shrink-0">
             <div style="display:flex; align-items:center; gap:9px; min-width:0;">
@@ -1313,6 +1383,7 @@
                                 <button onclick="launchHeadunitMaps('Bengkel Mobil Terdekat')" style="padding:4px 9px; border-radius:999px; background:var(--squircle-bg); border:1px solid var(--card-border); color:var(--text-primary); font-size:10px; font-weight:800; cursor:pointer;">Bengkel</button>
                                 <button onclick="toggleMapTheme()" id="btn-map-theme" title="Ganti Peta Gelap / Terang" style="width:26px; height:26px; border-radius:999px; background:var(--squircle-bg); border:1px solid var(--card-border); color:var(--text-primary); display:inline-flex; align-items:center; justify-content:center; cursor:pointer;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--accent-main)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
                                 <button onclick="centerMapOnCar()" title="Pusatkan Peta ke Posisi Mobil" style="width:26px; height:26px; border-radius:999px; background:var(--squircle-bg); border:1px solid var(--card-border); color:var(--text-primary); display:inline-flex; align-items:center; justify-content:center; cursor:pointer;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--accent-main)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/></svg></button>
+                                <button onclick="openOfflineMapModal()" id="btn-offline-map" title="Unduh Peta Offline (Tanpa Internet)" style="width:26px; height:26px; border-radius:999px; background:var(--squircle-bg); border:1px solid var(--card-border); color:var(--text-primary); display:inline-flex; align-items:center; justify-content:center; cursor:pointer;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--accent-main)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></button>
                                 <button onclick="launchHeadunitMaps('')" class="ev-primary-btn ev-maps-btn" style="padding:4px 11px; border-radius:999px; background:var(--accent-main); border:none; color:#ffffff; font-size:10px; font-weight:900; cursor:pointer;">Maps</button>
                             </div>
 
@@ -1879,20 +1950,24 @@
                                 <input id="gps-offset-slider" type="range" min="0" max="10" value="0" oninput="setGpsOffsetValue(this.value)" style="flex:1; height:6px;">
                                 <button onclick="adjustGpsOffset(1)" style="width:34px; height:34px; border-radius:9px; background:var(--squircle-bg); border:1px solid var(--border-subtle); color:var(--accent-light); font-size:16px; font-weight:900; display:flex; align-items:center; justify-content:center; cursor:pointer;">+</button>
                             </div>
-                            <button onclick="openNotificationAccessGuide()" style="width:100%; padding:7px 10px; border-radius:10px; background:var(--squircle-bg); border:1px solid var(--border-subtle); color:#fff; font-size:11px; font-weight:800; display:flex; align-items:center; justify-content:space-between; gap:8px; cursor:pointer; margin-bottom:7px;">
+                            <button onclick="openNotificationAccessGuide()" style="width:100%; padding:6px 10px; border-radius:10px; background:var(--squircle-bg); border:1px solid var(--border-subtle); color:#fff; font-size:11px; font-weight:800; display:flex; align-items:center; justify-content:space-between; gap:8px; cursor:pointer; margin-bottom:6px;">
                                 <span>Akses Notifikasi Media</span>
                                 <span id="notif-listener-status" style="font-size:10px; font-weight:900; color:#fca5a5;">Memeriksa...</span>
                             </button>
-                            <button onclick="enableGpsBootRecording()" style="width:100%; padding:7px 10px; border-radius:10px; background:var(--squircle-bg); border:1px solid var(--border-subtle); color:#fff; font-size:11px; font-weight:800; cursor:pointer; text-align:left; margin-bottom:7px;">
+                            <button onclick="enableGpsBootRecording()" style="width:100%; padding:6px 10px; border-radius:10px; background:var(--squircle-bg); border:1px solid var(--border-subtle); color:#fff; font-size:11px; font-weight:800; cursor:pointer; text-align:left; margin-bottom:6px;">
                                 GPS setelah boot · <span id="gps-boot-status" style="color:var(--text-muted);">Periksa izin</span>
                             </button>
-                            <button onclick="openObdSetupModal()" style="width:100%; padding:7px 10px; border-radius:10px; background:var(--squircle-bg); border:1px solid var(--border-subtle); color:#fff; font-size:11px; font-weight:800; display:flex; align-items:center; justify-content:space-between; gap:8px; cursor:pointer; margin-bottom:7px;">
+                            <button onclick="openObdSetupModal()" style="width:100%; padding:6px 10px; border-radius:10px; background:var(--squircle-bg); border:1px solid var(--border-subtle); color:#fff; font-size:11px; font-weight:800; display:flex; align-items:center; justify-content:space-between; gap:8px; cursor:pointer; margin-bottom:6px;">
                                 <span>Adapter OBD-II &amp; BBM</span>
                                 <span id="settings-obd-status" style="font-size:10px; font-weight:900; color:#7dd3fc;">Atur</span>
                             </button>
-                            <button onclick="toggleAutoBrightness()" style="width:100%; padding:7px 10px; border-radius:10px; background:var(--squircle-bg); border:1px solid var(--border-subtle); color:#fff; font-size:11px; font-weight:800; display:flex; align-items:center; justify-content:space-between; gap:8px; cursor:pointer;">
+                            <button onclick="toggleAutoBrightness()" style="width:100%; padding:6px 10px; border-radius:10px; background:var(--squircle-bg); border:1px solid var(--border-subtle); color:#fff; font-size:11px; font-weight:800; display:flex; align-items:center; justify-content:space-between; gap:8px; cursor:pointer; margin-bottom:6px;">
                                 <span>Layar Auto (Malam 20% / Siang 100%)</span>
                                 <span id="settings-autobrightness-status" style="font-size:10px; font-weight:900; color:#6ee7b7;">ON</span>
+                            </button>
+                            <button onclick="openOfflineMapModal()" style="width:100%; padding:6px 10px; border-radius:10px; background:var(--squircle-bg); border:1px solid var(--border-subtle); color:#fff; font-size:11px; font-weight:800; display:flex; align-items:center; justify-content:space-between; gap:8px; cursor:pointer;">
+                                <span>Peta Offline (Tanpa Internet)</span>
+                                <span id="settings-offline-map-status" class="tnum" style="font-size:10px; font-weight:900; color:#7dd3fc;">Unduh</span>
                             </button>
                         </div>
                         <div style="display:flex; gap:6px;">
@@ -1941,10 +2016,9 @@
                 <button onclick="switchTab('settings')" id="dock-settings" style="background:transparent; border:1px solid transparent; color:var(--text-muted); padding:8px 16px; border-radius:12px; font-size:11.5px; font-weight:800; display:inline-flex; align-items:center; gap:7px; cursor:pointer;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> <span>SETELAN</span></button>
             </div>
 
-            <!-- Pintasan Cepat Aplikasi Sejajar di Kanan Dock (Ala Tesla / SU7) -->
+            <!-- Pintasan Cepat Aplikasi Sejajar di Kanan Dock (Tekan lama untuk ubah aplikasi) -->
             <div style="display:flex; align-items:center; gap:6px; min-width:0;">
                 <div id="quick-shortcuts-grid" style="display:flex; align-items:center; gap:6px;"></div>
-                <button onclick="openShortcutPickerModal(0)" title="Ubah Pintasan Cepat" style="padding:7px 9px; border-radius:10px; background:var(--squircle-bg); border:1px solid var(--border-faint); color:var(--text-muted); font-size:10px; font-weight:800; display:inline-flex; align-items:center; gap:4px; cursor:pointer; flex-shrink:0;"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="var(--accent-light)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg> <span>Ubah</span></button>
             </div>
         </nav>
     </div>
@@ -2357,6 +2431,195 @@
             showToast('Membuka aplikasi Maps Headunit' + (query ? ': ' + query : ''));
         }
     }
+
+    // =========================================================================
+    // 3B. PETA OFFLINE PERMANEN (AUTO-CACHE + UNDUH AREA + PARENT ZOOM FALLBACK)
+    // =========================================================================
+    let offlineMapClearConfirmAt = 0;
+    let offlineMapBusy = false;
+
+    function formatOfflineBytes(bytes) {
+        const n = Math.max(0, Number(bytes) || 0);
+        if (n >= 1024 * 1024) return (n / (1024 * 1024)).toFixed(1).replace('.', ',') + ' MB';
+        if (n >= 1024) return Math.round(n / 1024) + ' KB';
+        return n + ' B';
+    }
+
+    function applyOfflineMapStatsUI(stats) {
+        if (!stats || typeof stats !== 'object') return;
+        const tiles = Math.max(0, parseInt(stats.cachedTiles, 10) || 0);
+        const bytes = Math.max(0, Number(stats.cachedBytes) || 0);
+        const sizeLabel = formatOfflineBytes(bytes);
+        const sizeEl = document.getElementById('offline-map-stats-size');
+        const countEl = document.getElementById('offline-map-stats-count');
+        const setLbl = document.getElementById('settings-offline-map-status');
+        if (sizeEl) sizeEl.innerText = sizeLabel;
+        if (countEl) countEl.innerText = '(' + tiles.toLocaleString('id-ID') + ' ubin)';
+        if (setLbl) {
+            setLbl.innerText = tiles > 0 ? (sizeLabel + ' (' + tiles + ')') : 'Unduh';
+            setLbl.style.color = tiles > 0 ? '#6ee7b7' : '#7dd3fc';
+        }
+    }
+
+    function setOfflineMapDownloadButtonsDisabled(disabled) {
+        offlineMapBusy = !!disabled;
+        ['btn-dl-map-10', 'btn-dl-map-25', 'btn-dl-map-view'].forEach(function(id) {
+            const b = document.getElementById(id);
+            if (!b) return;
+            b.disabled = offlineMapBusy;
+            b.style.opacity = offlineMapBusy ? '0.52' : '1';
+        });
+    }
+
+    function refreshOfflineMapStats() {
+        try {
+            if (window.AndroidBridge && window.AndroidBridge.getOfflineMapStatsJson) {
+                const stats = JSON.parse(window.AndroidBridge.getOfflineMapStatsJson());
+                applyOfflineMapStatsUI(stats);
+                if (stats.downloading) {
+                    setOfflineMapDownloadButtonsDisabled(true);
+                    const wrap = document.getElementById('offline-map-progress-wrap');
+                    if (wrap) wrap.classList.remove('hidden');
+                }
+            }
+        } catch (_e) {}
+    }
+
+    function openOfflineMapModal() {
+        offlineMapClearConfirmAt = 0;
+        const clearBtn = document.getElementById('btn-offline-map-clear');
+        if (clearBtn) clearBtn.innerText = 'Hapus Cache Peta';
+        refreshOfflineMapStats();
+        const modal = document.getElementById('offline-map-modal');
+        if (modal) modal.classList.remove('hidden');
+    }
+
+    function closeOfflineMapModal() {
+        const modal = document.getElementById('offline-map-modal');
+        if (modal) modal.classList.add('hidden');
+    }
+
+    function startOfflineMapRadius(radiusKm) {
+        if (offlineMapBusy) return;
+        if (!navigator.onLine) {
+            showToast('Hubungkan Wi-Fi / internet dulu untuk mengunduh peta offline');
+            return;
+        }
+        let lat = currentLat;
+        let lng = currentLng;
+        if (mapInstance && typeof mapInstance.getCenter === 'function') {
+            try {
+                const c = mapInstance.getCenter();
+                if (c && Number.isFinite(c.lat) && Number.isFinite(c.lng)) {
+                    lat = c.lat;
+                    lng = c.lng;
+                }
+            } catch (_e) {}
+        }
+        if (window.AndroidBridge && window.AndroidBridge.downloadOfflineMapRadius) {
+            setOfflineMapDownloadButtonsDisabled(true);
+            const wrap = document.getElementById('offline-map-progress-wrap');
+            if (wrap) wrap.classList.remove('hidden');
+            window.AndroidBridge.downloadOfflineMapRadius(lat, lng, Number(radiusKm) || 10);
+        } else {
+            showToast('Unduh peta offline hanya tersedia di aplikasi PangDash Android');
+        }
+    }
+
+    function startOfflineMapViewport() {
+        if (offlineMapBusy) return;
+        if (!navigator.onLine) {
+            showToast('Hubungkan Wi-Fi / internet dulu untuk mengunduh peta offline');
+            return;
+        }
+        if (!mapInstance || typeof mapInstance.getBounds !== 'function') {
+            startOfflineMapRadius(10);
+            return;
+        }
+        try {
+            const b = mapInstance.getBounds();
+            const sw = b.getSouthWest();
+            const ne = b.getNorthEast();
+            if (window.AndroidBridge && window.AndroidBridge.downloadOfflineMapBounds) {
+                setOfflineMapDownloadButtonsDisabled(true);
+                const wrap = document.getElementById('offline-map-progress-wrap');
+                if (wrap) wrap.classList.remove('hidden');
+                window.AndroidBridge.downloadOfflineMapBounds(sw.lat, sw.lng, ne.lat, ne.lng);
+            } else {
+                showToast('Unduh peta offline hanya tersedia di aplikasi PangDash Android');
+            }
+        } catch (_e) {
+            startOfflineMapRadius(10);
+        }
+    }
+
+    function cancelOfflineMapDownload() {
+        if (window.AndroidBridge && window.AndroidBridge.cancelOfflineMapDownload) {
+            window.AndroidBridge.cancelOfflineMapDownload();
+        }
+    }
+
+    function handleClearOfflineMapCache() {
+        const now = Date.now();
+        const btn = document.getElementById('btn-offline-map-clear');
+        if (now - offlineMapClearConfirmAt > 4000) {
+            offlineMapClearConfirmAt = now;
+            if (btn) btn.innerText = 'Ketuk Lagi untuk Hapus';
+            return;
+        }
+        offlineMapClearConfirmAt = 0;
+        if (btn) btn.innerText = 'Hapus Cache Peta';
+        if (window.AndroidBridge && window.AndroidBridge.clearOfflineMapCache) {
+            try {
+                const stats = JSON.parse(window.AndroidBridge.clearOfflineMapCache());
+                applyOfflineMapStatsUI(stats);
+            } catch (_e) {}
+            setOfflineMapDownloadButtonsDisabled(false);
+            const wrap = document.getElementById('offline-map-progress-wrap');
+            if (wrap) wrap.classList.add('hidden');
+            showToast('Cache peta offline dibersihkan');
+        }
+    }
+
+    window.onNativeOfflineMapProgress = function(jsonOrObj) {
+        let data = jsonOrObj;
+        if (typeof jsonOrObj === 'string') {
+            try { data = JSON.parse(jsonOrObj); } catch (_e) { return; }
+        }
+        if (!data || typeof data !== 'object') return;
+        const wrap = document.getElementById('offline-map-progress-wrap');
+        const bar = document.getElementById('offline-map-progress-bar');
+        const txt = document.getElementById('offline-map-progress-text');
+        const pctEl = document.getElementById('offline-map-progress-pct');
+        const cancelBtn = document.getElementById('btn-cancel-offline-map');
+        const pct = Math.max(0, Math.min(100, parseInt(data.pct, 10) || 0));
+
+        if (wrap) wrap.classList.remove('hidden');
+        if (bar) bar.style.width = pct + '%';
+        if (pctEl) pctEl.innerText = pct + '%';
+        if (txt && data.message) txt.innerText = String(data.message);
+        if (typeof data.cachedTiles === 'number') {
+            applyOfflineMapStatsUI(data);
+        }
+
+        if (data.state === 'DOWNLOADING') {
+            setOfflineMapDownloadButtonsDisabled(true);
+            if (cancelBtn) cancelBtn.classList.remove('hidden');
+        } else {
+            setOfflineMapDownloadButtonsDisabled(false);
+            if (cancelBtn) cancelBtn.classList.add('hidden');
+            if (data.state === 'DONE') {
+                if (liveTileLayer && typeof liveTileLayer.redraw === 'function') {
+                    try { liveTileLayer.redraw(); } catch (_e) {}
+                }
+                showToast('Peta offline selesai diunduh dan siap dipakai tanpa internet');
+            } else if (data.state === 'ERROR') {
+                showToast(data.message || 'Gagal mengunduh peta offline');
+            } else if (data.state === 'CANCELED') {
+                showToast('Unduhan peta offline dibatalkan');
+            }
+        }
+    };
 
     // 4. GPS REAL-TIME, PENCATAT SESI PER JAM (START-STOP MESIN) & GMAIL CLOUD SYNC
     let currentSessionId = 'TRIP-' + Date.now();
@@ -4051,6 +4314,72 @@
         localStorage.setItem('gc_custom_shortcuts_v6', JSON.stringify(customShortcuts));
     }
 
+    let shortcutLongPressTimer = null;
+    let shortcutLongPressTriggeredIdx = -1;
+    let shortcutLongPressStartX = 0;
+    let shortcutLongPressStartY = 0;
+
+    function cancelShortcutLongPress() {
+        if (shortcutLongPressTimer) {
+            clearTimeout(shortcutLongPressTimer);
+            shortcutLongPressTimer = null;
+        }
+    }
+
+    function attachShortcutLongPress(grid) {
+        if (!grid) return;
+        grid.querySelectorAll('.ev-dock-shortcut[data-slot-idx]').forEach(function(btn) {
+            const idx = parseInt(btn.getAttribute('data-slot-idx'), 10);
+            if (isNaN(idx)) return;
+            const startHold = function(x, y) {
+                cancelShortcutLongPress();
+                shortcutLongPressTriggeredIdx = -1;
+                shortcutLongPressStartX = x;
+                shortcutLongPressStartY = y;
+                shortcutLongPressTimer = setTimeout(function() {
+                    shortcutLongPressTimer = null;
+                    shortcutLongPressTriggeredIdx = idx;
+                    openShortcutPickerModal(idx);
+                }, 520);
+            };
+            const moveHold = function(x, y) {
+                if (!shortcutLongPressTimer) return;
+                if (Math.hypot(x - shortcutLongPressStartX, y - shortcutLongPressStartY) > 12) {
+                    cancelShortcutLongPress();
+                }
+            };
+            if (typeof window !== 'undefined' && 'PointerEvent' in window) {
+                btn.addEventListener('pointerdown', function(ev) {
+                    if (ev.button && ev.button !== 0) return;
+                    startHold(ev.clientX || 0, ev.clientY || 0);
+                });
+                btn.addEventListener('pointermove', function(ev) { moveHold(ev.clientX || 0, ev.clientY || 0); });
+                btn.addEventListener('pointerup', cancelShortcutLongPress);
+                btn.addEventListener('pointercancel', cancelShortcutLongPress);
+                btn.addEventListener('pointerleave', cancelShortcutLongPress);
+            } else {
+                btn.addEventListener('touchstart', function(ev) {
+                    const t = ev.touches && ev.touches[0];
+                    startHold(t ? t.clientX : 0, t ? t.clientY : 0);
+                }, { passive: true });
+                btn.addEventListener('touchmove', function(ev) {
+                    const t = ev.touches && ev.touches[0];
+                    if (t) moveHold(t.clientX, t.clientY);
+                }, { passive: true });
+                btn.addEventListener('touchend', cancelShortcutLongPress);
+                btn.addEventListener('touchcancel', cancelShortcutLongPress);
+            }
+            btn.addEventListener('contextmenu', function(ev) {
+                ev.preventDefault();
+                cancelShortcutLongPress();
+                if (shortcutLongPressTriggeredIdx !== idx) {
+                    shortcutLongPressTriggeredIdx = idx;
+                    openShortcutPickerModal(idx);
+                }
+            });
+        });
+    }
+
     function renderQuickShortcuts() {
         ensureDefaultShortcuts();
         const grid = document.getElementById('quick-shortcuts-grid');
@@ -4062,16 +4391,21 @@
             const iconSource = (liveApp && liveApp.icon) ? liveApp.icon : (item.icon || '');
             const iconHtml = `<div style="width:24px; height:24px; border-radius:7px; background:var(--panel-bg); border:1px solid var(--border-faint); display:flex; align-items:center; justify-content:center; padding:2px; flex-shrink:0;">${appIconInnerHtml({ name: label, pkg: item.pkg, icon: iconSource }, 'width:100%; height:100%; border-radius:5px; object-fit:contain;', 'width:100%; height:100%; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:900; color:var(--accent-light);')}</div>`;
             return `
-                <button class="ev-dock-shortcut" onclick="handleShortcutClick(${idx})" oncontextmenu="openShortcutPickerModal(${idx}); return false;" title="${safeLabel}">
+                <button class="ev-dock-shortcut" data-slot-idx="${idx}" onclick="handleShortcutClick(${idx})" title="${safeLabel} (Tekan lama untuk ubah)">
                     ${iconHtml}
-                    <span style="font-size:10.5px; font-weight:800; color:var(--text-primary); max-width:74px; text-align:left; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${safeLabel}</span>
+                    <span style="font-size:10.5px; font-weight:800; color:var(--text-primary); max-width:78px; text-align:left; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${safeLabel}</span>
                 </button>
             `;
         }).join('');
+        attachShortcutLongPress(grid);
         queueAppIconHydration(grid);
     }
 
     function handleShortcutClick(idx) {
+        if (shortcutLongPressTriggeredIdx === idx) {
+            shortcutLongPressTriggeredIdx = -1;
+            return;
+        }
         const item = customShortcuts[idx];
         if (!item || !item.pkg) {
             openShortcutPickerModal(idx);
@@ -7159,6 +7493,7 @@
         }
         if (tab === 'settings') {
             refreshNotificationListenerUI();
+            if (typeof refreshOfflineMapStats === 'function') refreshOfflineMapStats();
         }
         if (tab === 'home') {
             if (mapInstance) {
@@ -8588,6 +8923,7 @@
             updateBrightnessUIFromNative(window.AndroidBridge.getSystemBrightness());
         }
         initAutoBrightness();
+        if (typeof refreshOfflineMapStats === 'function') refreshOfflineMapStats();
         // Sesi enkripsi disiapkan setelah seluruh fungsi & serviceComponents siap.
         setTimeout(() => { initSecureSync(); }, 250);
         initObdModule();

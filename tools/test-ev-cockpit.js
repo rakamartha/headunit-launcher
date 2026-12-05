@@ -23,6 +23,7 @@ assert.deepEqual(dupIds, [], 'Duplicate HTML IDs found: ' + JSON.stringify(dupId
     'ev-mode-btn-auto', 'ev-mode-btn-tesla', 'ev-mode-btn-su7', 'ev-mode-btn-day',
     'theme-btn-0', 'theme-btn-7', 'quick-shortcuts-grid',
     'ev-media-source-popover', 'ev-active-source-pill', 'ev-active-source-label',
+    'offline-map-modal', 'btn-offline-map', 'settings-offline-map-status',
     'speed-value', 'center-track', 'center-pill-0', 'center-pill-1', 'live-map'
 ].forEach(id => {
     assert(idCounts.has(id), 'Missing required EV Cockpit element #' + id);
@@ -179,5 +180,7 @@ assert(!rootCss.includes('#070312') && !rootCss.includes('#9333ea'), ':root must
 assert(html.includes('<html lang="id" data-ev-theme="tesla">'), 'html root must pre-set EV theme before first paint');
 const mainKt = fs.readFileSync(path.join(__dirname, '../app/src/main/java/com/pangdash/launcher/MainActivity.kt'), 'utf8');
 assert(!mainKt.includes('#070312'), 'MainActivity WebView/container must not use legacy purple #070312 background');
+const dockHtml = markup.slice(markup.indexOf('<nav class="hu-dock'), markup.indexOf('</nav>'));
+assert(!dockHtml.includes('Ubah'), 'Bottom dock must not render the removed Ubah button');
 
-console.log('EV Cockpit OK: zero duplicate IDs, zero purple flash on boot, adaptive day/night + map sync, SU7/Tesla/Custom presets, gear P/D, zero-idle canvas, vision hook.');
+console.log('EV Cockpit OK: zero duplicate IDs, zero purple flash on boot, offline map UI, clean dock without Ubah, adaptive day/night + map sync.');
