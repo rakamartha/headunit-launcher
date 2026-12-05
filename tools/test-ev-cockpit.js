@@ -22,6 +22,7 @@ assert.deepEqual(dupIds, [], 'Duplicate HTML IDs found: ' + JSON.stringify(dupId
     'ev-cluster-canvas', 'ev-cluster-sub', 'ev-cluster-badge',
     'ev-mode-btn-auto', 'ev-mode-btn-tesla', 'ev-mode-btn-su7', 'ev-mode-btn-day',
     'theme-btn-0', 'theme-btn-7', 'quick-shortcuts-grid',
+    'ev-media-source-popover', 'ev-active-source-pill', 'ev-active-source-label',
     'speed-value', 'center-track', 'center-pill-0', 'center-pill-1', 'live-map'
 ].forEach(id => {
     assert(idCounts.has(id), 'Missing required EV Cockpit element #' + id);

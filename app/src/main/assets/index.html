@@ -251,6 +251,63 @@
             border: 1px solid var(--glass-border-soft) !important;
             box-shadow: inset 0 1px 0 rgba(255,255,255,0.12);
         }
+        .glass-map-bar button.ev-clean-btn {
+            border: none !important;
+            box-shadow: none !important;
+        }
+        .ev-media-bar {
+            position: absolute;
+            bottom: 10px;
+            left: 10px;
+            right: 10px;
+            z-index: 24;
+            height: 58px;
+            padding: 0 12px;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+        }
+        .ev-source-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            padding: 1.5px 7px;
+            border-radius: 999px;
+            background: rgba(56, 189, 248, 0.14);
+            color: var(--accent-main) !important;
+            font-size: 9px;
+            font-weight: 900;
+            letter-spacing: 0.06em;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        html[data-ev-theme="day"] .ev-source-chip {
+            background: rgba(2, 132, 199, 0.12) !important;
+            color: #0284c7 !important;
+        }
+        .ev-vol-capsule {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 10px 4px 7px;
+            border-radius: 999px;
+            background: var(--squircle-bg);
+            border: 1px solid var(--card-border);
+            flex-shrink: 0;
+        }
+        .ev-media-popover {
+            position: absolute;
+            bottom: 74px;
+            left: 10px;
+            z-index: 32;
+            padding: 6px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
         .glass-active, #btn-play {
             box-shadow:
                 inset 0 1px 0 rgba(255,255,255,0.30),
@@ -415,7 +472,7 @@
             color: #0f172a !important;
             box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12) !important;
         }
-        html[data-ev-theme="day"] .glass-map-bar button:not(.ev-primary-btn):not(.glass-active):not(#btn-play) {
+        html[data-ev-theme="day"] .glass-map-bar button:not(.ev-primary-btn):not(.glass-active):not(#btn-play):not(.ev-source-chip) {
             color: #0f172a !important;
             border-color: rgba(15, 23, 42, 0.14) !important;
         }
@@ -1260,7 +1317,7 @@
                             </div>
 
                             <!-- Chip Mini OBD-II & Koordinat Ringkas di Sudut Bawah (Tidak Membentang Menutupi Peta) -->
-                            <div style="position:absolute; bottom:70px; left:10px; right:10px; z-index:10; display:flex; justify-content:space-between; align-items:center; gap:8px; pointer-events:none;">
+                            <div style="position:absolute; bottom:74px; left:10px; right:10px; z-index:10; display:flex; justify-content:space-between; align-items:center; gap:8px; pointer-events:none;">
                                 <div id="map-obd-strip" onclick="goToCenterSlide(1)" class="glass-map-bar" style="padding:4px 10px; border-radius:999px; display:inline-flex; align-items:center; gap:8px; cursor:pointer; pointer-events:auto; max-width:62%;">
                                     <div id="map-obd-summary" class="tnum" style="display:flex; align-items:center; gap:8px; font-size:10px; font-weight:800; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
                                         <span>OBD-II Siaga</span>
@@ -1275,7 +1332,7 @@
                         </div>
 
                         <!-- ==================== SLIDE 1: OBD-II & ESTIMASI BBM (LAYOUT EV 4-KOLOM, 0 OVERLAP!) ==================== -->
-                        <div id="obd-slide-panel" class="center-slide" style="padding:52px 14px 72px 14px; display:flex; flex-direction:column; justify-content:space-between; gap:8px; touch-action:pan-y;">
+                        <div id="obd-slide-panel" class="center-slide" style="padding:52px 14px 76px 14px; display:flex; flex-direction:column; justify-content:space-between; gap:8px; touch-action:pan-y;">
 
                             <!-- 1. Subheader Koneksi ELM327 + Tombol Cepat Demo & Atur -->
                             <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; padding:0 2px;">
@@ -1425,16 +1482,25 @@
                         </div>
                     </div>
 
-                    <!-- FLOATING EV MEDIA & VOLUME BAR RAMPING (54px — ALA TESLA MINI PLAYER) -->
-                    <div class="glass-map-bar" style="position:absolute; bottom:10px; left:10px; right:10px; z-index:24; height:54px; padding:0 12px; border-radius:14px; display:flex; align-items:center; justify-content:space-between; gap:10px;">
-                        <!-- Kiri: Info Lagu Lega -->
-                        <div style="display:flex; align-items:center; gap:9px; min-width:0; flex:1;">
-                            <div onclick="openCurrentMusicSourceApp()" style="width:36px; height:36px; border-radius:10px; background:linear-gradient(135deg, var(--accent-main), #10b981); display:flex; align-items:center; justify-content:center; flex-shrink:0; cursor:pointer;">
-                                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+                    <!-- POPOVER PEMILIH SUMBER AUDIO (Muncul 1-ketuk dari chip sumber di bar media) -->
+                    <div id="ev-media-source-popover" class="hidden glass-map-bar ev-media-popover">
+                        <button onclick="activateMusicSourceTab('SPOTIFY')" id="src-btn-SPOTIFY" class="glass-active" style="font-size:10px; font-weight:900; padding:6px 11px; border-radius:9px; background:var(--btn-primary); color:#fff; border:1px solid var(--border-faint); cursor:pointer;">SPOTIFY</button>
+                        <button onclick="activateMusicSourceTab('MUSIK')" id="src-btn-MUSIK" style="font-size:10px; font-weight:900; padding:6px 11px; border-radius:9px; background:var(--squircle-bg); color:var(--text-muted); border:1px solid var(--border-faint); cursor:pointer;">MUSIK</button>
+                        <button onclick="activateMusicSourceTab('FM')" id="src-btn-FM" style="font-size:10px; font-weight:900; padding:6px 11px; border-radius:9px; background:var(--squircle-bg); color:var(--text-muted); border:1px solid var(--border-faint); cursor:pointer;">FM</button>
+                        <button onclick="activateMusicSourceTab('BT')" id="src-btn-BT" style="font-size:10px; font-weight:900; padding:6px 11px; border-radius:9px; background:var(--squircle-bg); color:var(--text-muted); border:1px solid var(--border-faint); cursor:pointer;">BT</button>
+                        <button onclick="closeEvMediaSourcePopover(); openMusicSourcePickerModal();" title="Pilih Aplikasi Musik Manual" style="font-size:10px; font-weight:800; padding:6px 10px; border-radius:9px; background:rgba(245,158,11,0.16); color:#f59e0b; border:1px solid rgba(245,158,11,0.34); display:inline-flex; align-items:center; gap:4px; cursor:pointer;"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> <span>Atur</span></button>
+                    </div>
+
+                    <!-- FLOATING EV MEDIA & VOLUME BAR RAPI 3-ZONA (58px — ALA TESLA / SU7 MINI PLAYER) -->
+                    <div class="glass-map-bar ev-media-bar">
+                        <!-- Zona 1 (Kiri Lega): Ikon + Judul Lagu + Chip Sumber Aktif & Artis -->
+                        <div style="display:flex; align-items:center; gap:11px; min-width:0; flex:1;">
+                            <div onclick="openCurrentMusicSourceApp()" title="Buka Aplikasi Musik Aktif" style="width:38px; height:38px; border-radius:11px; background:linear-gradient(135deg, var(--accent-main), #10b981); display:flex; align-items:center; justify-content:center; flex-shrink:0; cursor:pointer;">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
                             </div>
-                            <div onclick="openCurrentMusicSourceApp()" style="min-width:0; flex:1; cursor:pointer;">
-                                <div style="display:flex; align-items:center; gap:6px;">
-                                    <div id="song-title" style="font-size:12.5px; font-weight:900; color:var(--text-primary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Memuat Audio...</div>
+                            <div style="min-width:0; flex:1;">
+                                <div onclick="openCurrentMusicSourceApp()" style="display:flex; align-items:center; gap:7px; cursor:pointer;">
+                                    <div id="song-title" style="font-size:13.5px; font-weight:900; color:var(--text-primary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; line-height:1.15;">Memuat Audio...</div>
                                     <div id="eq-bars" style="display:flex; align-items:flex-end; gap:2px; height:14px; flex-shrink:0;">
                                         <span style="width:2.5px; background:var(--accent-main); border-radius:2px;"></span>
                                         <span style="width:2.5px; background:#10b981; border-radius:2px;"></span>
@@ -1442,42 +1508,38 @@
                                         <span style="width:2.5px; background:#f59e0b; border-radius:2px;"></span>
                                     </div>
                                 </div>
-                                <div style="display:flex; align-items:center; gap:5px; margin-top:1px;">
-                                    <div id="song-artist" style="font-size:10px; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Putar musik di headunit</div>
+                                <div style="display:flex; align-items:center; gap:6px; margin-top:3px; min-width:0;">
+                                    <button id="ev-active-source-pill" class="ev-clean-btn ev-source-chip" onclick="toggleEvMediaSourcePopover(event)" title="Ganti Sumber Audio (Spotify / Musik / FM / BT)">
+                                        <span id="ev-active-source-label">SPOTIFY</span>
+                                        <span style="font-size:8px; opacity:0.85;">&#9662;</span>
+                                    </button>
+                                    <div id="song-artist" onclick="openCurrentMusicSourceApp()" style="font-size:10.5px; font-weight:600; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; cursor:pointer;">Putar musik di headunit</div>
                                     <span id="playback-status-text" style="font-size:9.5px; font-weight:700; color:var(--text-muted); flex-shrink:0;">&bull; Audio Dijeda</span>
                                 </div>
                             </div>
-                            <!-- Pill Sumber Musik Ringkas -->
-                            <div style="display:flex; gap:2.5px; flex-shrink:0;">
-                                <button onclick="activateMusicSourceTab('SPOTIFY')" id="src-btn-SPOTIFY" class="glass-active" style="font-size:8px; font-weight:900; padding:3px 6px; border-radius:6px; background:var(--btn-primary); color:#fff; border:1px solid var(--border-faint); cursor:pointer;">SPOTIFY</button>
-                                <button onclick="activateMusicSourceTab('MUSIK')" id="src-btn-MUSIK" style="font-size:8px; font-weight:900; padding:3px 5px; border-radius:6px; background:var(--squircle-bg); color:var(--text-muted); border:1px solid var(--border-faint); cursor:pointer;">MUSIK</button>
-                                <button onclick="activateMusicSourceTab('FM')" id="src-btn-FM" style="font-size:8px; font-weight:900; padding:3px 5px; border-radius:6px; background:var(--squircle-bg); color:var(--text-muted); border:1px solid var(--border-faint); cursor:pointer;">FM</button>
-                                <button onclick="activateMusicSourceTab('BT')" id="src-btn-BT" style="font-size:8px; font-weight:900; padding:3px 5px; border-radius:6px; background:var(--squircle-bg); color:var(--text-muted); border:1px solid var(--border-faint); cursor:pointer;">BT</button>
-                                <button onclick="openMusicSourcePickerModal()" title="Pilih Aplikasi Musik Manual" style="width:22px; height:22px; border-radius:6px; background:rgba(245,158,11,0.16); color:#f59e0b; border:1px solid rgba(245,158,11,0.32); display:inline-flex; align-items:center; justify-content:center; cursor:pointer;"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
-                            </div>
                         </div>
 
-                        <!-- Tengah: Kontrol Play / Prev / Next -->
-                        <div style="display:flex; align-items:center; gap:5px; flex-shrink:0;">
-                            <button onclick="sendNativeMediaKey('prev')" style="width:30px; height:30px; border-radius:999px; background:var(--squircle-bg); border:1px solid var(--card-border); color:var(--text-primary); display:flex; align-items:center; justify-content:center; cursor:pointer;">
-                                <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+                        <!-- Zona 2 (Tengah Simetris): Kontrol Prev / Play-Pause / Next -->
+                        <div style="display:flex; align-items:center; gap:7px; flex-shrink:0;">
+                            <button class="ev-clean-btn" onclick="sendNativeMediaKey('prev')" aria-label="Lagu Sebelumnya" style="width:34px; height:34px; border-radius:999px; background:var(--squircle-bg); color:var(--text-primary); display:flex; align-items:center; justify-content:center; cursor:pointer;">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
                             </button>
-                            <button onclick="sendNativeMediaKey('play_pause')" id="btn-play" style="width:36px; height:36px; border-radius:999px; background:linear-gradient(135deg, var(--accent-main), var(--btn-primary)); color:#fff; border:none; display:flex; align-items:center; justify-content:center; cursor:pointer;">
-                                <svg id="svg-play-icon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="margin-left:2px;"><path d="M8 5v14l11-7z"/></svg>
-                                <svg id="svg-pause-icon" class="hidden" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+                            <button class="ev-clean-btn" onclick="sendNativeMediaKey('play_pause')" id="btn-play" aria-label="Putar atau Jeda" style="width:40px; height:40px; border-radius:999px; background:linear-gradient(135deg, var(--accent-main), var(--btn-primary)); color:#fff; display:flex; align-items:center; justify-content:center; cursor:pointer;">
+                                <svg id="svg-play-icon" width="17" height="17" viewBox="0 0 24 24" fill="currentColor" style="margin-left:2px;"><path d="M8 5v14l11-7z"/></svg>
+                                <svg id="svg-pause-icon" class="hidden" width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
                             </button>
-                            <button onclick="sendNativeMediaKey('next')" style="width:30px; height:30px; border-radius:999px; background:var(--squircle-bg); border:1px solid var(--card-border); color:var(--text-primary); display:flex; align-items:center; justify-content:center; cursor:pointer;">
-                                <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+                            <button class="ev-clean-btn" onclick="sendNativeMediaKey('next')" aria-label="Lagu Berikutnya" style="width:34px; height:34px; border-radius:999px; background:var(--squircle-bg); color:var(--text-primary); display:flex; align-items:center; justify-content:center; cursor:pointer;">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
                             </button>
                         </div>
 
-                        <!-- Kanan: Volume Headunit Inline Ringkas -->
-                        <div style="display:flex; align-items:center; gap:4px; padding-left:9px; border-left:1px solid var(--card-border); flex-shrink:0;">
-                            <button onclick="toggleMute()" id="btn-mute" style="width:24px; height:24px; border-radius:7px; background:var(--squircle-bg); border:1px solid var(--card-border); color:var(--accent-main); display:inline-flex; align-items:center; justify-content:center; cursor:pointer;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--accent-main)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg></button>
-                            <button onclick="adjustVolume(-10)" style="width:20px; height:22px; border-radius:6px; background:var(--squircle-bg); color:var(--text-primary); border:none; font-size:11px; font-weight:800; cursor:pointer;">-</button>
-                            <input id="volume-slider" type="range" min="0" max="100" value="75" ontouchstart="isUserDraggingVolume=true" ontouchend="isUserDraggingVolume=false" onmousedown="isUserDraggingVolume=true" onmouseup="isUserDraggingVolume=false" oninput="setVolume(this.value)" onchange="isUserDraggingVolume=false; setVolume(this.value)" style="width:62px; height:5px;">
-                            <button onclick="adjustVolume(10)" style="width:20px; height:22px; border-radius:6px; background:var(--squircle-bg); color:var(--text-primary); border:none; font-size:11px; font-weight:800; cursor:pointer;">+</button>
-                            <span id="volume-val" class="tnum" style="font-size:10px; font-weight:900; color:var(--text-primary); min-width:26px; text-align:right;">75%</span>
+                        <!-- Zona 3 (Kanan Terpadu): 1 Kapsul Volume Rapi -->
+                        <div class="ev-vol-capsule">
+                            <button class="ev-clean-btn" onclick="toggleMute()" id="btn-mute" title="Bisukan / Nyalakan Suara" style="width:24px; height:24px; border-radius:999px; background:transparent; color:var(--accent-main); display:inline-flex; align-items:center; justify-content:center; cursor:pointer;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--accent-main)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg></button>
+                            <button class="ev-clean-btn" onclick="adjustVolume(-10)" aria-label="Kecilkan Volume" style="width:22px; height:22px; border-radius:999px; background:rgba(148,163,184,0.16); color:var(--text-primary); font-size:12px; font-weight:900; display:inline-flex; align-items:center; justify-content:center; cursor:pointer;">-</button>
+                            <input id="volume-slider" type="range" min="0" max="100" value="75" ontouchstart="isUserDraggingVolume=true" ontouchend="isUserDraggingVolume=false" onmousedown="isUserDraggingVolume=true" onmouseup="isUserDraggingVolume=false" oninput="setVolume(this.value)" onchange="isUserDraggingVolume=false; setVolume(this.value)" style="width:82px; height:5px;">
+                            <button class="ev-clean-btn" onclick="adjustVolume(10)" aria-label="Besarkan Volume" style="width:22px; height:22px; border-radius:999px; background:rgba(148,163,184,0.16); color:var(--text-primary); font-size:12px; font-weight:900; display:inline-flex; align-items:center; justify-content:center; cursor:pointer;">+</button>
+                            <span id="volume-val" class="tnum" style="font-size:10.5px; font-weight:900; color:var(--text-primary); min-width:28px; text-align:right;">75%</span>
                         </div>
                     </div>
                 </div>
@@ -3886,6 +3948,25 @@
         }
     }
 
+    function toggleEvMediaSourcePopover(ev) {
+        if (ev && ev.stopPropagation) ev.stopPropagation();
+        const pop = document.getElementById('ev-media-source-popover');
+        if (pop) pop.classList.toggle('hidden');
+    }
+
+    function closeEvMediaSourcePopover() {
+        const pop = document.getElementById('ev-media-source-popover');
+        if (pop) pop.classList.add('hidden');
+    }
+
+    document.addEventListener('click', function(ev) {
+        const pop = document.getElementById('ev-media-source-popover');
+        const pill = document.getElementById('ev-active-source-pill');
+        if (!pop || pop.classList.contains('hidden')) return;
+        if (pop.contains(ev.target) || (pill && pill.contains(ev.target))) return;
+        pop.classList.add('hidden');
+    });
+
     function renderMusicSourceCard() {
         ['SPOTIFY', 'MUSIK', 'FM', 'BT'].forEach(tab => {
             const btn = document.getElementById('src-btn-' + tab);
@@ -3896,11 +3977,13 @@
                 btn.style.color = '#fff';
                 btn.style.borderColor = 'var(--accent-light)';
             } else {
-                btn.style.background = 'var(--panel-bg)';
+                btn.style.background = 'var(--squircle-bg)';
                 btn.style.color = 'var(--text-muted)';
                 btn.style.borderColor = 'var(--border-faint)';
             }
         });
+        const activeLbl = document.getElementById('ev-active-source-label');
+        if (activeLbl) activeLbl.innerText = activeMusicTab || 'SPOTIFY';
 
         const assigned = customMusicSources[activeMusicTab];
         const iconBox = document.getElementById('music-app-icon-box');
@@ -3917,6 +4000,7 @@
     }
 
     function activateMusicSourceTab(tab) {
+        closeEvMediaSourcePopover();
         if (activeMusicTab === tab && customMusicSources[tab] && customMusicSources[tab].pkg) {
             openCurrentMusicSourceApp();
             return;
