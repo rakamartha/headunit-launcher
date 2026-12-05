@@ -59,8 +59,9 @@ function makeEl(id) {
             const grad = { addColorStop() {} };
             return {
                 createLinearGradient: () => grad,
+                save() {}, restore() {}, translate() {}, setTransform() {},
                 fillRect() {}, beginPath() {}, moveTo() {}, lineTo() {},
-                quadraticCurveTo() {}, closePath() {}, fill() {}, stroke() {},
+                arcTo() {}, quadraticCurveTo() {}, closePath() {}, fill() {}, stroke() {},
                 ellipse() {}, arc() {}, rect() {}, roundRect() {},
                 globalAlpha: 1, lineWidth: 1, lineCap: 'butt',
                 fillStyle: '', strokeStyle: ''
