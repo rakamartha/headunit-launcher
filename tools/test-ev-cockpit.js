@@ -172,4 +172,11 @@ assert.equal(rafCalls, 1, 'canvas animation starts only when driving');
 vm.runInContext("window.onNativeVisionObjects([{type:'car', lane:0, distM:16}])", ctx);
 assert.equal(elements.get('ev-cluster-badge').innerText, 'VISION AI');
 
-console.log('EV Cockpit OK: zero duplicate IDs, adaptive day/night + map sync, SU7/Tesla/Custom presets, gear P/D, zero-idle canvas, vision hook.');
+// 8. Pastikan tidak ada kilasan warna ungu (#070312 / #9333ea) di :root awal maupun MainActivity.kt
+const rootCss = html.slice(html.indexOf(':root {'), html.indexOf('html[data-ev-theme="su7"]'));
+assert(!rootCss.includes('#070312') && !rootCss.includes('#9333ea'), ':root must default to EV neutral palette, not Cyber Purple');
+assert(html.includes('<html lang="id" data-ev-theme="tesla">'), 'html root must pre-set EV theme before first paint');
+const mainKt = fs.readFileSync(path.join(__dirname, '../app/src/main/java/com/pangdash/launcher/MainActivity.kt'), 'utf8');
+assert(!mainKt.includes('#070312'), 'MainActivity WebView/container must not use legacy purple #070312 background');
+
+console.log('EV Cockpit OK: zero duplicate IDs, zero purple flash on boot, adaptive day/night + map sync, SU7/Tesla/Custom presets, gear P/D, zero-idle canvas, vision hook.');
