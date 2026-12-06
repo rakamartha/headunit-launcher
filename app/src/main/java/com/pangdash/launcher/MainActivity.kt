@@ -134,6 +134,7 @@ class MainActivity : Activity() {
     private val REQ_BLUETOOTH_CONNECT = 1003
     private var obdManager: ObdManager? = null
     private var offlineMapStore: OfflineMapTileStore? = null
+    private var usbTpmsManager: UsbTpmsManager? = null
     private var prefs: SharedPreferences? = null
     private var trackedVolumePercent: Int = 50
     private var isFixedStreamHeadunit: Boolean = false
@@ -651,6 +652,26 @@ class MainActivity : Activity() {
                 }
             }
         )
+
+        usbTpmsManager = UsbTpmsManager(
+            context = this,
+            onStatus = { state, message, deviceLabel ->
+                runOnUiThread {
+                    webView?.evaluateJavascript(
+                        "if(window.onNativeTpmsStatus) window.onNativeTpmsStatus(${JSONObject.quote(state)}, ${JSONObject.quote(message)}, ${JSONObject.quote(deviceLabel)});",
+                        null
+                    )
+                }
+            },
+            onUpdate = { json ->
+                runOnUiThread {
+                    webView?.evaluateJavascript(
+                        "if(window.onNativeTpmsUpdate) window.onNativeTpmsUpdate(${JSONObject.quote(json)});",
+                        null
+                    )
+                }
+            }
+        ).also { it.registerReceivers() }
 
         registerMediaBroadcasts()
         registerVolumeSyncWatchers()
@@ -1210,6 +1231,8 @@ class MainActivity : Activity() {
         MediaListenerService.onMediaChangedCallback = null
         try { obdManager?.disconnect() } catch (_: Throwable) {}
         obdManager = null
+        try { usbTpmsManager?.shutdown() } catch (_: Throwable) {}
+        usbTpmsManager = null
         try { offlineMapStore?.shutdown() } catch (_: Throwable) {}
         offlineMapStore = null
         mainHandler.removeCallbacksAndMessages(null)
@@ -2392,6 +2415,52 @@ class MainActivity : Activity() {
         fun clearOfflineMapCache(): String {
             return offlineMapStore?.clearCache()
                 ?: "{\"cachedTiles\":0,\"cachedBytes\":0,\"downloading\":false,\"done\":0,\"total\":0}"
+        }
+
+        @JavascriptInterface
+        fun listUsbTpmsDevicesJson(): String {
+            return usbTpmsManager?.listUsbDevicesJson() ?: "[]"
+        }
+
+        @JavascriptInterface
+        fun connectUsbTpms(deviceName: String) {
+            usbTpmsManager?.connectDevice(deviceName)
+        }
+
+        @JavascriptInterface
+        fun disconnectUsbTpms() {
+            usbTpmsManager?.disconnect()
+        }
+
+        @JavascriptInterface
+        fun getTpmsSnapshotJson(): String {
+            return usbTpmsManager?.getSnapshotJson()
+                ?: "{\"connected\":false,\"totalPackets\":0,\"tires\":{}}"
+        }
+
+        @JavascriptInterface
+        fun configureUsbTpms(baudRate: Int, pressureScale: String, tempScale: String, autoConnect: Boolean) {
+            usbTpmsManager?.configure(baudRate, pressureScale, tempScale, autoConnect)
+        }
+
+        @JavascriptInterface
+        fun queryUsbTpms() {
+            usbTpmsManager?.requestQueryAll()
+        }
+
+        @JavascriptInterface
+        fun startTpmsPair(posKey: String) {
+            usbTpmsManager?.startPairing(posKey)
+        }
+
+        @JavascriptInterface
+        fun stopTpmsPair() {
+            usbTpmsManager?.stopPairing()
+        }
+
+        @JavascriptInterface
+        fun swapTpmsTires(posA: String, posB: String) {
+            usbTpmsManager?.swapTires(posA, posB)
         }
     }
 }

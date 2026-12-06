@@ -622,32 +622,33 @@
             color: #ffffff !important;
         }
 
-        /* 2-Slide Center Panel (Peta GPS <-> OBD-II & BBM) */
+        /* 3-Slide Center Panel (Peta GPS <-> OBD-II & BBM <-> Ban / TPMS) */
         .tnum { font-variant-numeric: tabular-nums; font-feature-settings: 'tnum'; }
         #center-track {
             display: flex;
-            width: 200%;
+            width: 300%;
             height: 100%;
             transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
             will-change: transform;
         }
         #center-track.dragging { transition: none; }
         .center-slide {
-            width: 50%;
+            width: 33.333333%;
             height: 100%;
             flex-shrink: 0;
             position: relative;
             overflow: hidden;
         }
-        #obd-slide-panel {
+        #obd-slide-panel,
+        #tpms-slide-panel {
             background:
                 linear-gradient(155deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.02) 100%),
                 var(--panel-dark-bg);
         }
         .slide-pill-btn {
-            padding: 5px 13px;
+            padding: 5px 11px;
             border-radius: 999px;
-            font-size: 10.5px;
+            font-size: 10px;
             font-weight: 800;
             letter-spacing: 0.04em;
             border: 1px solid transparent;
@@ -657,7 +658,58 @@
             transition: all 0.2s ease;
             display: inline-flex;
             align-items: center;
+            gap: 5px;
+            white-space: nowrap;
+        }
+        .tpms-chip {
+            background: var(--panel-dark-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 9px;
+            padding: 4px 7px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            backdrop-filter: blur(8px);
+            min-width: 78px;
+        }
+        .tpms-chip.alert {
+            background: rgba(239, 68, 68, 0.28);
+            border-color: #ef4444;
+            box-shadow: 0 0 14px rgba(239, 68, 68, 0.42);
+            animation: tpmsPulse 1.15s ease-in-out infinite;
+        }
+        .tpms-chip.warn {
+            background: rgba(245, 158, 11, 0.22);
+            border-color: #f59e0b;
+        }
+        .tpms-card {
+            background: var(--squircle-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 15px;
+            padding: 11px 12px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
             gap: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .tpms-card.alert {
+            background: rgba(239, 68, 68, 0.16);
+            border-color: #ef4444;
+            box-shadow: 0 0 18px rgba(239, 68, 68, 0.28);
+            animation: tpmsPulse 1.15s ease-in-out infinite;
+        }
+        .tpms-card.warn {
+            background: rgba(245, 158, 11, 0.15);
+            border-color: #f59e0b;
+        }
+        .tpms-card.selected {
+            border-color: var(--accent-main);
+            box-shadow: 0 0 0 2px var(--accent-glow);
+        }
+        @keyframes tpmsPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.022); }
         }
         .slide-pill-btn.active {
             background: var(--btn-primary);
@@ -1232,9 +1284,136 @@
             </div>
         </div>
 
+        <!-- MODAL 9: PENGATURAN, PAIRING, ROTASI & DIAGNOSTIK USB TPMS -->
+        <div id="tpms-setup-modal" class="hidden" style="position:absolute; inset:0; z-index:96; background:rgba(9,12,17,0.88); display:flex; align-items:center; justify-content:center;">
+            <div class="glass-card" style="width:740px; max-height:660px; border-radius:20px; padding:18px 20px; border:1px solid var(--border-subtle); display:flex; flex-direction:column; gap:11px; overflow-y:auto;">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+                    <div>
+                        <div style="font-size:10px; font-weight:900; letter-spacing:0.12em; color:var(--accent-main);">USB TPMS ANDROID &bull; 433.92 MHZ</div>
+                        <h3 style="font-size:16px; font-weight:900; color:var(--text-primary); margin:2px 0 0 0;">Pengaturan Receiver &amp; Sensor Ban</h3>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:8px;">
+                        <span id="tpms-modal-status-badge" style="font-size:10px; font-weight:900; padding:4px 10px; border-radius:999px; background:rgba(148,163,184,0.16); color:var(--text-muted);">Siaga</span>
+                        <button onclick="closeTpmsSetupModal()" style="width:30px; height:30px; border-radius:999px; background:var(--squircle-bg); border:1px solid var(--border-subtle); color:var(--text-primary); font-size:15px; font-weight:900; cursor:pointer;">&times;</button>
+                    </div>
+                </div>
+
+                <!-- Baris 1: Koneksi Receiver USB & Daftar Perangkat -->
+                <div style="display:grid; grid-template-columns:1.15fr 1fr; gap:10px;">
+                    <div style="padding:11px 12px; border-radius:13px; background:var(--squircle-bg); border:1px solid var(--border-faint); display:flex; flex-direction:column; gap:8px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <span style="font-size:10.5px; font-weight:900; color:var(--accent-main);">1. RECEIVER USB TPMS</span>
+                            <div style="display:flex; gap:5px;">
+                                <button onclick="refreshUsbTpmsDeviceList()" style="padding:4px 9px; border-radius:8px; background:var(--panel-bg); border:1px solid var(--border-subtle); color:var(--text-primary); font-size:10px; font-weight:800; cursor:pointer;">Pindai USB</button>
+                                <button id="btn-tpms-connect-auto" onclick="connectUsbTpmsAuto()" style="padding:4px 10px; border-radius:8px; background:var(--btn-primary); border:none; color:#fff; font-size:10px; font-weight:900; cursor:pointer;">Hubungkan</button>
+                                <button id="btn-tpms-disconnect" onclick="disconnectUsbTpms()" style="padding:4px 9px; border-radius:8px; background:rgba(239,68,68,0.18); border:1px solid rgba(248,113,113,0.4); color:#f87171; font-size:10px; font-weight:800; cursor:pointer;">Putus</button>
+                            </div>
+                        </div>
+                        <div id="tpms-usb-device-list" style="display:flex; flex-direction:column; gap:5px; max-height:92px; overflow-y:auto;">
+                            <div style="font-size:10.5px; color:var(--text-muted);">Colokkan receiver USB TPMS ke port USB headunit lalu tekan Pindai USB.</div>
+                        </div>
+                        <label style="display:flex; align-items:center; gap:7px; font-size:10.5px; font-weight:700; color:var(--text-muted); cursor:pointer;">
+                            <input id="tpms-auto-connect-chk" type="checkbox" checked onchange="saveTpmsConfigFromModal()" />
+                            <span>Hubungkan otomatis saat USB receiver dicolok / headunit menyala</span>
+                        </label>
+                    </div>
+
+                    <!-- Batas Alarm & Satuan -->
+                    <div style="padding:11px 12px; border-radius:13px; background:var(--squircle-bg); border:1px solid var(--border-faint); display:flex; flex-direction:column; gap:7px;">
+                        <span style="font-size:10.5px; font-weight:900; color:#f59e0b;">2. BATAS ALARM &amp; SATUAN</span>
+                        <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:6px;">
+                            <div>
+                                <div style="font-size:9px; font-weight:800; color:var(--text-muted); margin-bottom:2px;">MIN (PSI)</div>
+                                <input id="tpms-min-psi-input" type="number" min="15" max="45" value="28" onchange="saveTpmsConfigFromModal()" style="width:100%; padding:5px 7px; border-radius:8px; background:var(--input-bg); border:1px solid var(--border-subtle); color:var(--text-primary); font-size:12px; font-weight:900;" />
+                            </div>
+                            <div>
+                                <div style="font-size:9px; font-weight:800; color:var(--text-muted); margin-bottom:2px;">MAKS (PSI)</div>
+                                <input id="tpms-max-psi-input" type="number" min="30" max="80" value="42" onchange="saveTpmsConfigFromModal()" style="width:100%; padding:5px 7px; border-radius:8px; background:var(--input-bg); border:1px solid var(--border-subtle); color:var(--text-primary); font-size:12px; font-weight:900;" />
+                            </div>
+                            <div>
+                                <div style="font-size:9px; font-weight:800; color:var(--text-muted); margin-bottom:2px;">SUHU (°C)</div>
+                                <input id="tpms-max-temp-input" type="number" min="45" max="90" value="65" onchange="saveTpmsConfigFromModal()" style="width:100%; padding:5px 7px; border-radius:8px; background:var(--input-bg); border:1px solid var(--border-subtle); color:var(--text-primary); font-size:12px; font-weight:900;" />
+                            </div>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                            <div style="display:flex; gap:4px;">
+                                <button id="tpms-unit-psi" onclick="setTpmsUnit('PSI')" class="fuel-chip active">PSI</button>
+                                <button id="tpms-unit-bar" onclick="setTpmsUnit('Bar')" class="fuel-chip">Bar</button>
+                                <button id="tpms-unit-kpa" onclick="setTpmsUnit('kPa')" class="fuel-chip">kPa</button>
+                            </div>
+                            <label style="display:flex; align-items:center; gap:5px; font-size:10px; font-weight:800; color:var(--text-primary); cursor:pointer;">
+                                <input id="tpms-sound-chk" type="checkbox" checked onchange="saveTpmsConfigFromModal()" />
+                                <span>Alarm Suara</span>
+                            </label>
+                        </div>
+                        <label style="display:flex; align-items:center; gap:5px; font-size:10px; font-weight:700; color:var(--text-muted); cursor:pointer;">
+                            <input id="tpms-cluster-overlay-chk" type="checkbox" checked onchange="saveTpmsConfigFromModal()" />
+                            <span>Tampilkan 4 chip tekanan ban di sudut mobil 3D kiri</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Baris 2: Pairing Sensor, Kalibrasi Protokol & Simulasi Demo -->
+                <div style="display:grid; grid-template-columns:1fr 1.15fr; gap:10px;">
+                    <div style="padding:11px 12px; border-radius:13px; background:var(--squircle-bg); border:1px solid var(--border-faint); display:flex; flex-direction:column; gap:7px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <span style="font-size:10.5px; font-weight:900; color:#10b981;">3. PAIRING SENSOR BARU</span>
+                            <button onclick="stopTpmsSensorPairing()" style="padding:3px 8px; border-radius:7px; background:var(--panel-bg); border:1px solid var(--border-subtle); color:var(--text-muted); font-size:9.5px; font-weight:800; cursor:pointer;">Hentikan</button>
+                        </div>
+                        <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:5px;">
+                            <button id="btn-pair-fl" onclick="startTpmsSensorPairing('fl')" style="padding:6px 4px; border-radius:9px; background:var(--panel-bg); border:1px solid var(--border-subtle); color:var(--text-primary); font-size:10.5px; font-weight:900; cursor:pointer;">Pair FL</button>
+                            <button id="btn-pair-fr" onclick="startTpmsSensorPairing('fr')" style="padding:6px 4px; border-radius:9px; background:var(--panel-bg); border:1px solid var(--border-subtle); color:var(--text-primary); font-size:10.5px; font-weight:900; cursor:pointer;">Pair FR</button>
+                            <button id="btn-pair-rl" onclick="startTpmsSensorPairing('rl')" style="padding:6px 4px; border-radius:9px; background:var(--panel-bg); border:1px solid var(--border-subtle); color:var(--text-primary); font-size:10.5px; font-weight:900; cursor:pointer;">Pair RL</button>
+                            <button id="btn-pair-rr" onclick="startTpmsSensorPairing('rr')" style="padding:6px 4px; border-radius:9px; background:var(--panel-bg); border:1px solid var(--border-subtle); color:var(--text-primary); font-size:10.5px; font-weight:900; cursor:pointer;">Pair RR</button>
+                        </div>
+                        <div id="tpms-pair-hint" style="font-size:10px; color:var(--text-muted); line-height:1.35;">
+                            Pilih posisi ban, lalu pasang/lepaskan tutup sensor (atau kempiskan 3–5 detik) hingga ID sensor terbaca.
+                        </div>
+                    </div>
+
+                    <div style="padding:11px 12px; border-radius:13px; background:var(--squircle-bg); border:1px solid var(--border-faint); display:flex; flex-direction:column; gap:7px;">
+                        <span style="font-size:10.5px; font-weight:900; color:var(--accent-main);">4. KALIBRASI SERIAL &amp; LOG HEX USB</span>
+                        <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:5px;">
+                            <select id="tpms-baud-select" onchange="saveTpmsConfigFromModal()" style="padding:5px 6px; border-radius:8px; background:var(--input-bg); border:1px solid var(--border-subtle); color:var(--text-primary); font-size:10px; font-weight:800;">
+                                <option value="19200">19200 bps</option>
+                                <option value="9600">9600 bps</option>
+                                <option value="38400">38400 bps</option>
+                                <option value="115200">115200 bps</option>
+                            </select>
+                            <select id="tpms-pscale-select" onchange="saveTpmsConfigFromModal()" style="padding:5px 6px; border-radius:8px; background:var(--input-bg); border:1px solid var(--border-subtle); color:var(--text-primary); font-size:10px; font-weight:800;">
+                                <option value="kpa_344">3,44 kPa (Umum)</option>
+                                <option value="direct_psi">Langsung PSI</option>
+                                <option value="kpa_250">Skala 2,5 kPa</option>
+                            </select>
+                            <select id="tpms-tscale-select" onchange="saveTpmsConfigFromModal()" style="padding:5px 6px; border-radius:8px; background:var(--input-bg); border:1px solid var(--border-subtle); color:var(--text-primary); font-size:10px; font-weight:800;">
+                                <option value="offset_50">raw - 50°C</option>
+                                <option value="direct_c">Langsung °C</option>
+                                <option value="fahrenheit">Fahrenheit</option>
+                            </select>
+                        </div>
+                        <div id="tpms-raw-hex-box" class="tnum" style="font-family:monospace; font-size:9.5px; color:var(--text-muted); background:var(--input-bg); border:1px solid var(--border-faint); border-radius:8px; padding:6px 8px; height:52px; overflow-y:auto; white-space:pre-line;">Menunggu paket USB 55 AA...</div>
+                    </div>
+                </div>
+
+                <!-- Baris 3: Simulasi Uji Coba Alarm (Bisa Dicoba Sebelum Receiver Dicolok) -->
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; padding-top:2px;">
+                    <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
+                        <span style="font-size:10px; font-weight:900; color:var(--text-muted);">UJI DEMO:</span>
+                        <button onclick="startTpmsDemoScenario('normal')" class="fuel-chip">Normal</button>
+                        <button onclick="startTpmsDemoScenario('flat')" class="fuel-chip">Kempes RR</button>
+                        <button onclick="startTpmsDemoScenario('leak')" class="fuel-chip">Bocor FL</button>
+                        <button onclick="startTpmsDemoScenario('hot')" class="fuel-chip">Panas 68°C</button>
+                        <button onclick="startTpmsDemoScenario('lowbat')" class="fuel-chip">Baterai RL</button>
+                        <button onclick="stopTpmsDemoMode()" class="fuel-chip" style="color:#fca5a5;">Stop Demo</button>
+                    </div>
+                    <button onclick="closeTpmsSetupModal()" style="padding:8px 20px; border-radius:10px; background:var(--btn-primary); border:none; color:#ffffff; font-size:11.5px; font-weight:900; cursor:pointer;">Selesai</button>
+                </div>
+            </div>
+        </div>
+
         <!-- 1. STATUS BAR ATAS EV COCKPIT FRAMELESS (40px ALA TESLA) -->
         <header class="hu-header glass-card shrink-0">
-            <div style="display:flex; align-items:center; gap:9px; min-width:0;">
+            <div style="display:flex; align-items:center; gap:7px; min-width:0;">
                 <img src="pangdash-logo.png" alt="PangDash" style="width:24px; height:24px; border-radius:7px; object-fit:cover; border:1px solid var(--border-subtle);" />
                 <span id="net-dot" style="width:7px; height:7px; border-radius:999px; background:#10b981; flex-shrink:0;"></span>
                 <span id="vehicle-brand" style="font-size:13px; font-weight:900; letter-spacing:0.14em; color:var(--text-primary); white-space:nowrap;">PANGDASH</span>
@@ -1248,9 +1427,13 @@
                 <span style="opacity:0.25; font-size:11px;">|</span>
                 <span style="font-size:11px; font-weight:700; color:var(--text-muted); white-space:nowrap;">29°C</span>
                 <span id="trip-badge" class="hidden">MODE: PRIBADI</span>
-                <button id="hdr-obd-pill" onclick="handleHeaderObdPillClick()" title="Status OBD-II — Ketuk untuk buka panel OBD-II & BBM" style="font-size:9.5px; font-weight:800; padding:3px 9px; border-radius:999px; background:rgba(148,163,184,0.12); border:1px solid rgba(148,163,184,0.28); color:var(--text-muted); display:inline-flex; align-items:center; gap:5px; cursor:pointer; white-space:nowrap;">
+                <button id="hdr-obd-pill" onclick="handleHeaderObdPillClick()" title="Status OBD-II — Ketuk untuk buka panel OBD-II & BBM" style="font-size:9.5px; font-weight:800; padding:3px 8px; border-radius:999px; background:rgba(148,163,184,0.12); border:1px solid rgba(148,163,184,0.28); color:var(--text-muted); display:inline-flex; align-items:center; gap:5px; cursor:pointer; white-space:nowrap;">
                     <span id="hdr-obd-dot" style="width:6px; height:6px; border-radius:999px; background:#94a3b8;"></span>
                     <span id="hdr-obd-text" class="tnum">OBD &bull; Siap</span>
+                </button>
+                <button id="hdr-tpms-pill" onclick="handleHeaderTpmsPillClick()" title="Status USB TPMS 4 Ban — Ketuk untuk buka panel Ban / TPMS" style="font-size:9.5px; font-weight:800; padding:3px 8px; border-radius:999px; background:rgba(148,163,184,0.12); border:1px solid rgba(148,163,184,0.28); color:var(--text-muted); display:inline-flex; align-items:center; gap:5px; cursor:pointer; white-space:nowrap;">
+                    <span id="hdr-tpms-dot" style="width:6px; height:6px; border-radius:999px; background:#94a3b8;"></span>
+                    <span id="hdr-tpms-text" class="tnum">TPMS &bull; Siaga</span>
                 </button>
             </div>
 
@@ -1318,7 +1501,7 @@
                         </div>
                     </div>
 
-                    <!-- 2. Panggung Mobil EV 3D Live Lega (Tampak 3D belakang 3/4 ala Tesla, bersih tanpa jam dobel) -->
+                    <!-- 2. Panggung Mobil EV 3D Live Lega (Tampak 3D belakang 3/4 ala Tesla + Overlay 4 Chip TPMS) -->
                     <div class="glass-inset" style="position:relative; flex:1; min-height:245px; border-radius:14px; overflow:hidden; background:var(--squircle-bg); border:1px solid var(--card-border);">
                         <canvas id="ev-cluster-canvas" style="width:100%; height:100%; display:block;"></canvas>
                         <div class="hidden">
@@ -1326,6 +1509,29 @@
                             <span id="hero-sec-text">:00</span>
                             <span id="hero-day-text">RABU</span>
                             <span id="hero-date-text">11 Nov 2026</span>
+                        </div>
+                        <!-- Overlay 4 Sudut Tekanan Ban (Otomatis muncul saat USB TPMS / Demo aktif) -->
+                        <div id="cluster-tpms-overlay" class="hidden" style="position:absolute; inset:0; z-index:12; pointer-events:none;">
+                            <div id="cluster-tpms-alert" class="hidden" onclick="handleHeaderTpmsPillClick()" style="position:absolute; top:7px; left:7px; right:7px; z-index:20; padding:5px 9px; border-radius:9px; background:rgba(220,38,38,0.94); color:#ffffff; font-size:10px; font-weight:900; display:flex; align-items:center; justify-content:space-between; gap:6px; box-shadow:0 6px 16px rgba(220,38,38,0.45); pointer-events:auto; cursor:pointer;">
+                                <span id="cluster-tpms-alert-text" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">PERINGATAN BAN!</span>
+                                <span id="cluster-tpms-alert-val" class="tnum" style="flex-shrink:0;">--</span>
+                            </div>
+                            <button id="mini-tpms-fl" class="tpms-chip" onclick="handleHeaderTpmsPillClick()" style="position:absolute; top:38px; left:7px; text-align:left; pointer-events:auto;">
+                                <div style="display:flex; justify-content:space-between; gap:6px; font-size:8.5px; font-weight:800; color:var(--text-muted);"><span>FL</span><span id="mini-tpms-fl-temp" class="tnum">--°C</span></div>
+                                <div id="mini-tpms-fl-psi" class="tnum" style="font-size:12.5px; font-weight:900; color:var(--text-primary); line-height:1.15;">-- PSI</div>
+                            </button>
+                            <button id="mini-tpms-fr" class="tpms-chip" onclick="handleHeaderTpmsPillClick()" style="position:absolute; top:38px; right:7px; text-align:right; pointer-events:auto;">
+                                <div style="display:flex; justify-content:space-between; gap:6px; font-size:8.5px; font-weight:800; color:var(--text-muted);"><span id="mini-tpms-fr-temp" class="tnum">--°C</span><span>FR</span></div>
+                                <div id="mini-tpms-fr-psi" class="tnum" style="font-size:12.5px; font-weight:900; color:var(--text-primary); line-height:1.15;">-- PSI</div>
+                            </button>
+                            <button id="mini-tpms-rl" class="tpms-chip" onclick="handleHeaderTpmsPillClick()" style="position:absolute; bottom:30px; left:7px; text-align:left; pointer-events:auto;">
+                                <div style="display:flex; justify-content:space-between; gap:6px; font-size:8.5px; font-weight:800; color:var(--text-muted);"><span>RL</span><span id="mini-tpms-rl-temp" class="tnum">--°C</span></div>
+                                <div id="mini-tpms-rl-psi" class="tnum" style="font-size:12.5px; font-weight:900; color:var(--text-primary); line-height:1.15;">-- PSI</div>
+                            </button>
+                            <button id="mini-tpms-rr" class="tpms-chip" onclick="handleHeaderTpmsPillClick()" style="position:absolute; bottom:30px; right:7px; text-align:right; pointer-events:auto;">
+                                <div style="display:flex; justify-content:space-between; gap:6px; font-size:8.5px; font-weight:800; color:var(--text-muted);"><span id="mini-tpms-rr-temp" class="tnum">--°C</span><span>RR</span></div>
+                                <div id="mini-tpms-rr-psi" class="tnum" style="font-size:12.5px; font-weight:900; color:var(--text-primary); line-height:1.15;">-- PSI</div>
+                            </button>
                         </div>
                         <div style="position:absolute; bottom:9px; left:11px; right:11px; display:flex; justify-content:space-between; align-items:center; pointer-events:none; font-size:10px; font-weight:800;">
                             <div style="display:flex; align-items:baseline; gap:4px; color:var(--text-muted);">
@@ -1353,10 +1559,10 @@
                     </div>
                 </div>
 
-                <!-- KOLOM KANAN LEGA (8 Kolom, Tinggi Penuh 580px): 2-SLIDE PETA GPS <-> OBD-II & BBM + FLOATING EV MEDIA PLAYER -->
+                <!-- KOLOM KANAN LEGA (8 Kolom, Tinggi Penuh 580px): 3-SLIDE PETA GPS <-> OBD-II & BBM <-> BAN / TPMS + FLOATING EV MEDIA PLAYER -->
                 <div id="center-card" class="col-8 glass-card" style="height:580px; border-radius:16px; position:relative; overflow:hidden; display:flex; flex-direction:column;">
 
-                    <!-- Bar Pengalih Slide Minimalis (Kiri Atas — 1 Baris Bersih Ala Tesla) -->
+                    <!-- Bar Pengalih 3 Slide Minimalis (Kiri Atas — 1 Baris Bersih Ala Tesla) -->
                     <div id="center-switcher-bar" class="glass-map-bar" style="position:absolute; top:10px; left:10px; z-index:25; padding:4px; border-radius:999px; display:flex; align-items:center; gap:3px; touch-action:pan-y;">
                         <button id="center-pill-0" class="slide-pill-btn active" onclick="goToCenterSlide(0)">
                             <span>Peta GPS</span>
@@ -1365,9 +1571,13 @@
                             <span>OBD-II &amp; BBM</span>
                             <span id="pill-obd-dot" style="width:6px; height:6px; border-radius:999px; background:#94a3b8;"></span>
                         </button>
+                        <button id="center-pill-2" class="slide-pill-btn" onclick="goToCenterSlide(2)">
+                            <span>Ban / TPMS</span>
+                            <span id="pill-tpms-dot" style="width:6px; height:6px; border-radius:999px; background:#94a3b8;"></span>
+                        </button>
                     </div>
 
-                    <!-- Track 2 Slide -->
+                    <!-- Track 3 Slide -->
                     <div id="center-track">
 
                         <!-- ==================== SLIDE 0: PETA GPS LEGA (8 KOLOM BERSIH ALA TESLA) ==================== -->
@@ -1548,6 +1758,135 @@
                                     </div>
                                 </div>
                                 <button onclick="openObdDtcModal()" style="padding:5px 11px; border-radius:999px; background:var(--btn-secondary); border:1px solid var(--border-subtle); color:#fff; font-size:10px; font-weight:800; cursor:pointer; flex-shrink:0;">Scan DTC</button>
+                            </div>
+
+                        </div>
+
+                        <!-- ==================== SLIDE 2: BAN / USB TPMS (TESLA / BYD SERVICE VIEW) ==================== -->
+                        <div id="tpms-slide-panel" class="center-slide" style="padding:52px 14px 76px 14px; display:flex; flex-direction:column; justify-content:space-between; gap:8px; touch-action:pan-y;">
+
+                            <!-- 1. Subheader USB TPMS Receiver & Kontrol Cepat -->
+                            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; padding:0 2px;">
+                                <div style="display:flex; align-items:center; gap:7px; min-width:0;">
+                                    <span id="tpms-conn-dot" style="width:8px; height:8px; border-radius:999px; background:#94a3b8; flex-shrink:0;"></span>
+                                    <span id="tpms-conn-label" style="font-size:11px; font-weight:800; color:var(--text-primary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">USB TPMS Belum Terhubung</span>
+                                    <span id="tpms-last-update" class="tnum" style="font-size:9.5px; font-weight:800; padding:2px 7px; border-radius:999px; background:var(--squircle-bg); color:var(--text-muted); flex-shrink:0;">Siaga</span>
+                                </div>
+                                <div style="display:flex; align-items:center; gap:5px; flex-shrink:0;">
+                                    <button id="btn-tpms-unit-quick" onclick="cycleTpmsUnit()" style="padding:4px 9px; border-radius:999px; background:var(--squircle-bg); border:1px solid var(--card-border); color:var(--text-primary); font-size:9.5px; font-weight:800; cursor:pointer;">PSI</button>
+                                    <button id="btn-tpms-swap-mode" onclick="toggleTpmsSwapMode()" style="padding:4px 9px; border-radius:999px; background:var(--squircle-bg); border:1px solid var(--card-border); color:var(--text-primary); font-size:9.5px; font-weight:800; cursor:pointer;">Tukar Ban</button>
+                                    <button id="btn-tpms-demo-inline" onclick="toggleTpmsDemoQuick()" style="padding:4px 9px; border-radius:999px; background:var(--squircle-bg); border:1px solid var(--card-border); color:var(--accent-main); font-size:9.5px; font-weight:800; cursor:pointer;">Demo</button>
+                                    <button onclick="openTpmsSetupModal()" style="padding:4px 10px; border-radius:999px; background:var(--btn-primary); border:none; color:#fff; font-size:9.5px; font-weight:900; cursor:pointer;">Atur TPMS</button>
+                                </div>
+                            </div>
+
+                            <!-- 2. Grid 3 Kolom: FL/RL | Sasis Mobil EV Top-Down | FR/RR -->
+                            <div style="display:grid; grid-template-columns:1fr 0.92fr 1fr; gap:10px; flex:1; align-items:center; min-height:0;">
+                                <!-- Kiri: Depan Kiri (FL) & Belakang Kiri (RL) -->
+                                <div style="display:flex; flex-direction:column; gap:10px; height:100%; justify-content:center;">
+                                    <div id="tpms-card-fl" class="tpms-card" onclick="handleTpmsTireClick('fl')">
+                                        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                                            <span style="font-size:9.5px; font-weight:800; letter-spacing:0.06em; color:var(--text-muted);">DEPAN KIRI (FL)</span>
+                                            <span id="tpms-badge-fl" style="font-size:8.5px; font-weight:900; padding:2px 7px; border-radius:999px; background:rgba(148,163,184,0.18); color:var(--text-muted);">SIAGA</span>
+                                        </div>
+                                        <div style="display:flex; justify-content:space-between; align-items:baseline; gap:6px;">
+                                            <div style="display:flex; align-items:baseline; gap:4px;">
+                                                <span id="tpms-val-fl" class="tnum" style="font-size:32px; font-weight:900; line-height:1; color:var(--text-primary);">--</span>
+                                                <span class="tpms-unit-lbl" style="font-size:10px; font-weight:800; color:var(--text-muted);">PSI</span>
+                                            </div>
+                                            <span id="tpms-temp-fl" class="tnum" style="font-size:14px; font-weight:900; color:var(--accent-main);">--°C</span>
+                                        </div>
+                                        <div style="display:flex; justify-content:space-between; align-items:center; font-size:9.5px; font-weight:700; color:var(--text-muted);">
+                                            <span id="tpms-bat-fl">Baterai: --</span>
+                                            <span id="tpms-id-fl" class="tnum">ID: --</span>
+                                        </div>
+                                    </div>
+
+                                    <div id="tpms-card-rl" class="tpms-card" onclick="handleTpmsTireClick('rl')">
+                                        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                                            <span style="font-size:9.5px; font-weight:800; letter-spacing:0.06em; color:var(--text-muted);">BELAKANG KIRI (RL)</span>
+                                            <span id="tpms-badge-rl" style="font-size:8.5px; font-weight:900; padding:2px 7px; border-radius:999px; background:rgba(148,163,184,0.18); color:var(--text-muted);">SIAGA</span>
+                                        </div>
+                                        <div style="display:flex; justify-content:space-between; align-items:baseline; gap:6px;">
+                                            <div style="display:flex; align-items:baseline; gap:4px;">
+                                                <span id="tpms-val-rl" class="tnum" style="font-size:32px; font-weight:900; line-height:1; color:var(--text-primary);">--</span>
+                                                <span class="tpms-unit-lbl" style="font-size:10px; font-weight:800; color:var(--text-muted);">PSI</span>
+                                            </div>
+                                            <span id="tpms-temp-rl" class="tnum" style="font-size:14px; font-weight:900; color:var(--accent-main);">--°C</span>
+                                        </div>
+                                        <div style="display:flex; justify-content:space-between; align-items:center; font-size:9.5px; font-weight:700; color:var(--text-muted);">
+                                            <span id="tpms-bat-rl">Baterai: --</span>
+                                            <span id="tpms-id-rl" class="tnum">ID: --</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Tengah: Sasis Mobil EV Top-Down + 4 Roda Status Live -->
+                                <div style="height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; position:relative;">
+                                    <svg id="tpms-chassis-svg" viewBox="0 0 220 310" style="width:100%; height:100%; max-height:310px;">
+                                        <rect id="wheel-tpms-fl" onclick="handleTpmsTireClick('fl')" x="24" y="54" width="25" height="58" rx="8" fill="#64748b" style="cursor:pointer; transition:fill 0.25s;"/>
+                                        <rect id="wheel-tpms-fr" onclick="handleTpmsTireClick('fr')" x="171" y="54" width="25" height="58" rx="8" fill="#64748b" style="cursor:pointer; transition:fill 0.25s;"/>
+                                        <rect id="wheel-tpms-rl" onclick="handleTpmsTireClick('rl')" x="24" y="196" width="25" height="58" rx="8" fill="#64748b" style="cursor:pointer; transition:fill 0.25s;"/>
+                                        <rect id="wheel-tpms-rr" onclick="handleTpmsTireClick('rr')" x="171" y="196" width="25" height="58" rx="8" fill="#64748b" style="cursor:pointer; transition:fill 0.25s;"/>
+                                        <line x1="49" y1="83" x2="171" y2="83" stroke="rgba(148,163,184,0.34)" stroke-width="2" stroke-dasharray="4 4"/>
+                                        <line x1="49" y1="225" x2="171" y2="225" stroke="rgba(148,163,184,0.34)" stroke-width="2" stroke-dasharray="4 4"/>
+                                        <line x1="110" y1="83" x2="110" y2="225" stroke="rgba(148,163,184,0.25)" stroke-width="2"/>
+                                        <path d="M 68 34 Q 110 14 152 34 Q 168 65 166 155 Q 168 250 154 276 Q 110 292 66 276 Q 52 250 54 155 Q 52 65 68 34 Z" fill="rgba(148,163,184,0.14)" stroke="rgba(148,163,184,0.52)" stroke-width="2"/>
+                                        <path d="M 76 84 Q 110 72 144 84 L 138 130 Q 110 124 82 130 Z" fill="rgba(56,189,248,0.18)" stroke="rgba(56,189,248,0.45)" stroke-width="1.5"/>
+                                        <rect x="82" y="134" width="56" height="84" rx="14" fill="rgba(15,23,42,0.45)" stroke="rgba(148,163,184,0.34)" stroke-width="1.5"/>
+                                        <rect x="74" y="271" width="72" height="5" rx="2.5" fill="#ef4444"/>
+                                        <text x="110" y="180" text-anchor="middle" fill="var(--text-muted)" font-size="12" font-weight="900" letter-spacing="2">TPMS</text>
+                                    </svg>
+                                    <div id="tpms-mode-hint" class="hidden" style="position:absolute; bottom:4px; left:4px; right:4px; text-align:center; padding:3px 7px; border-radius:999px; background:rgba(56,189,248,0.18); border:1px solid rgba(56,189,248,0.42); color:var(--accent-main); font-size:9px; font-weight:900;">Pilih 2 ban untuk ditukar</div>
+                                </div>
+
+                                <!-- Kanan: Depan Kanan (FR) & Belakang Kanan (RR) -->
+                                <div style="display:flex; flex-direction:column; gap:10px; height:100%; justify-content:center;">
+                                    <div id="tpms-card-fr" class="tpms-card" onclick="handleTpmsTireClick('fr')">
+                                        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                                            <span style="font-size:9.5px; font-weight:800; letter-spacing:0.06em; color:var(--text-muted);">DEPAN KANAN (FR)</span>
+                                            <span id="tpms-badge-fr" style="font-size:8.5px; font-weight:900; padding:2px 7px; border-radius:999px; background:rgba(148,163,184,0.18); color:var(--text-muted);">SIAGA</span>
+                                        </div>
+                                        <div style="display:flex; justify-content:space-between; align-items:baseline; gap:6px;">
+                                            <div style="display:flex; align-items:baseline; gap:4px;">
+                                                <span id="tpms-val-fr" class="tnum" style="font-size:32px; font-weight:900; line-height:1; color:var(--text-primary);">--</span>
+                                                <span class="tpms-unit-lbl" style="font-size:10px; font-weight:800; color:var(--text-muted);">PSI</span>
+                                            </div>
+                                            <span id="tpms-temp-fr" class="tnum" style="font-size:14px; font-weight:900; color:var(--accent-main);">--°C</span>
+                                        </div>
+                                        <div style="display:flex; justify-content:space-between; align-items:center; font-size:9.5px; font-weight:700; color:var(--text-muted);">
+                                            <span id="tpms-bat-fr">Baterai: --</span>
+                                            <span id="tpms-id-fr" class="tnum">ID: --</span>
+                                        </div>
+                                    </div>
+
+                                    <div id="tpms-card-rr" class="tpms-card" onclick="handleTpmsTireClick('rr')">
+                                        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                                            <span style="font-size:9.5px; font-weight:800; letter-spacing:0.06em; color:var(--text-muted);">BELAKANG KANAN (RR)</span>
+                                            <span id="tpms-badge-rr" style="font-size:8.5px; font-weight:900; padding:2px 7px; border-radius:999px; background:rgba(148,163,184,0.18); color:var(--text-muted);">SIAGA</span>
+                                        </div>
+                                        <div style="display:flex; justify-content:space-between; align-items:baseline; gap:6px;">
+                                            <div style="display:flex; align-items:baseline; gap:4px;">
+                                                <span id="tpms-val-rr" class="tnum" style="font-size:32px; font-weight:900; line-height:1; color:var(--text-primary);">--</span>
+                                                <span class="tpms-unit-lbl" style="font-size:10px; font-weight:800; color:var(--text-muted);">PSI</span>
+                                            </div>
+                                            <span id="tpms-temp-rr" class="tnum" style="font-size:14px; font-weight:900; color:var(--accent-main);">--°C</span>
+                                        </div>
+                                        <div style="display:flex; justify-content:space-between; align-items:center; font-size:9.5px; font-weight:700; color:var(--text-muted);">
+                                            <span id="tpms-bat-rr">Baterai: --</span>
+                                            <span id="tpms-id-rr" class="tnum">ID: --</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 3. Strip Batas Alarm & Status Keamanan Ban (100% Bebas di Atas Media Bar!) -->
+                            <div class="glass-inset" style="border-radius:12px; padding:7px 12px; display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                                <span id="tpms-threshold-summary" class="tnum" style="font-size:10px; font-weight:800; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Alarm: Min 28 PSI &bull; Maks 42 PSI &bull; Suhu &gt; 65°C</span>
+                                <div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">
+                                    <span id="tpms-footer-status" style="font-size:10.5px; font-weight:900; color:var(--text-muted);">Colokkan USB TPMS atau tekan Demo</span>
+                                    <button id="btn-tpms-sound-inline" onclick="toggleTpmsSoundQuick()" style="padding:3px 9px; border-radius:999px; background:var(--squircle-bg); border:1px solid var(--card-border); color:var(--accent-main); font-size:9.5px; font-weight:900; cursor:pointer;">Beep: ON</button>
+                                </div>
                             </div>
 
                         </div>
@@ -1965,9 +2304,13 @@
                                 <span>Layar Auto (Malam 20% / Siang 100%)</span>
                                 <span id="settings-autobrightness-status" style="font-size:10px; font-weight:900; color:#6ee7b7;">ON</span>
                             </button>
-                            <button onclick="openOfflineMapModal()" style="width:100%; padding:6px 10px; border-radius:10px; background:var(--squircle-bg); border:1px solid var(--border-subtle); color:#fff; font-size:11px; font-weight:800; display:flex; align-items:center; justify-content:space-between; gap:8px; cursor:pointer;">
+                            <button onclick="openOfflineMapModal()" style="width:100%; padding:6px 10px; border-radius:10px; background:var(--squircle-bg); border:1px solid var(--border-subtle); color:#fff; font-size:11px; font-weight:800; display:flex; align-items:center; justify-content:space-between; gap:8px; cursor:pointer; margin-bottom:6px;">
                                 <span>Peta Offline (Tanpa Internet)</span>
                                 <span id="settings-offline-map-status" class="tnum" style="font-size:10px; font-weight:900; color:#7dd3fc;">Unduh</span>
+                            </button>
+                            <button onclick="openTpmsSetupModal()" style="width:100%; padding:6px 10px; border-radius:10px; background:var(--squircle-bg); border:1px solid var(--border-subtle); color:#fff; font-size:11px; font-weight:800; display:flex; align-items:center; justify-content:space-between; gap:8px; cursor:pointer;">
+                                <span>USB TPMS (Tekanan 4 Ban)</span>
+                                <span id="settings-tpms-status" class="tnum" style="font-size:10px; font-weight:900; color:#7dd3fc;">Siaga</span>
                             </button>
                         </div>
                         <div style="display:flex; gap:6px;">
@@ -8389,18 +8732,25 @@
         }
     }
 
-    // 2-Slide Carousel Controls & Anti-Conflict Swipe
+    // 3-Slide Carousel Controls & Anti-Conflict Swipe (Peta GPS <-> OBD-II <-> Ban / TPMS)
+    const CENTER_SLIDE_COUNT = 3;
+    const CENTER_SLIDE_STEP_PCT = 100 / CENTER_SLIDE_COUNT;
+
     function goToCenterSlide(idx) {
-        centerSlideIndex = idx === 1 ? 1 : 0;
+        const clamped = Math.max(0, Math.min(CENTER_SLIDE_COUNT - 1, Number(idx) || 0));
+        centerSlideIndex = clamped;
         const track = document.getElementById('center-track');
         if (track) {
             if (track.classList) track.classList.remove('dragging');
-            track.style.transform = 'translateX(' + (-centerSlideIndex * 50) + '%)';
+            const pct = centerSlideIndex === 0 ? '0' : (-centerSlideIndex * CENTER_SLIDE_STEP_PCT).toFixed(4);
+            track.style.transform = 'translateX(' + pct + '%)';
         }
         const p0 = document.getElementById('center-pill-0');
         const p1 = document.getElementById('center-pill-1');
+        const p2 = document.getElementById('center-pill-2');
         if (p0 && p0.classList) p0.classList.toggle('active', centerSlideIndex === 0);
         if (p1 && p1.classList) p1.classList.toggle('active', centerSlideIndex === 1);
+        if (p2 && p2.classList) p2.classList.toggle('active', centerSlideIndex === 2);
         if (centerSlideIndex === 0 && typeof mapInstance !== 'undefined' && mapInstance) {
             if (typeof flushPendingMapUpdates === 'function') flushPendingMapUpdates();
             setTimeout(function() {
@@ -8410,7 +8760,7 @@
     }
 
     function stepCenterSlide(delta) {
-        const next = Math.max(0, Math.min(1, centerSlideIndex + (delta > 0 ? 1 : -1)));
+        const next = Math.max(0, Math.min(CENTER_SLIDE_COUNT - 1, centerSlideIndex + (delta > 0 ? 1 : -1)));
         goToCenterSlide(next);
     }
 
@@ -8419,10 +8769,16 @@
         goToCenterSlide(1);
     }
 
+    function handleHeaderTpmsPillClick() {
+        if (typeof switchTab === 'function') switchTab('home');
+        goToCenterSlide(2);
+    }
+
     function initCenterSlideGestures() {
         const track = document.getElementById('center-track');
         const switcherBar = document.getElementById('center-switcher-bar');
         const obdPanel = document.getElementById('obd-slide-panel');
+        const tpmsPanel = document.getElementById('tpms-slide-panel');
         const centerCard = document.getElementById('center-card');
         if (!track || !centerCard) return;
 
@@ -8456,8 +8812,9 @@
             }
             lastDx = dx;
             const width = centerCard.clientWidth || 500;
-            const pct = Math.max(-50, Math.min(0, (-centerSlideIndex * 50) + (dx / width) * 50));
-            track.style.transform = 'translateX(' + pct + '%)';
+            const minPct = -(CENTER_SLIDE_COUNT - 1) * CENTER_SLIDE_STEP_PCT;
+            const pct = Math.max(minPct, Math.min(0, (-centerSlideIndex * CENTER_SLIDE_STEP_PCT) + (dx / width) * CENTER_SLIDE_STEP_PCT));
+            track.style.transform = 'translateX(' + pct.toFixed(4) + '%)';
         };
 
         const endDrag = function() {
@@ -8465,8 +8822,8 @@
             dragging = false;
             if (!dragLocked) return;
             if (track.classList) track.classList.remove('dragging');
-            if (lastDx < -48 && centerSlideIndex === 0) goToCenterSlide(1);
-            else if (lastDx > 48 && centerSlideIndex === 1) goToCenterSlide(0);
+            if (lastDx < -48 && centerSlideIndex < CENTER_SLIDE_COUNT - 1) goToCenterSlide(centerSlideIndex + 1);
+            else if (lastDx > 48 && centerSlideIndex > 0) goToCenterSlide(centerSlideIndex - 1);
             else goToCenterSlide(centerSlideIndex);
         };
 
@@ -8488,10 +8845,11 @@
             });
         };
 
-        // Pada Slide 0 (Peta): hanya area switcher bar yang menggeser slide agar pan peta Leaflet tidak terganggu.
-        // Pada Slide 1 (OBD-II & BBM): seluruh panel dapat digeser ke kanan untuk kembali ke Peta.
+        // Pada Slide 0 (Peta): hanya switcher bar yang menggeser agar pan peta Leaflet tetap mulus.
+        // Pada Slide 1 (OBD-II) & Slide 2 (Ban/TPMS): seluruh panel bisa digeser kiri/kanan.
         bindTarget(switcherBar, null);
         bindTarget(obdPanel, 1);
+        bindTarget(tpmsPanel, 2);
         window.addEventListener('mousemove', function(e) { if (dragging) moveDrag(e.clientX, e.clientY); });
         window.addEventListener('mouseup', endDrag);
     }
@@ -8878,6 +9236,790 @@
     }
     // Akhir Modul OBD-II
 
+    // =========================================================================
+    // 13. MODUL USB TPMS (4 BAN REAL-TIME: FL / FR / RL / RR)
+    // =========================================================================
+    const TPMS_CFG_KEY = 'gc_tpms_cfg_v1';
+    const TPMS_CACHE_KEY = 'gc_tpms_cache_v1';
+    const TPMS_KEYS = ['fl', 'fr', 'rl', 'rr'];
+    const TPMS_LABELS = {
+        fl: 'Depan Kiri (FL)',
+        fr: 'Depan Kanan (FR)',
+        rl: 'Belakang Kiri (RL)',
+        rr: 'Belakang Kanan (RR)'
+    };
+
+    const tpmsConfig = {
+        unit: 'PSI',
+        minPsi: 28,
+        maxPsi: 42,
+        maxTempC: 65,
+        soundAlert: true,
+        showClusterOverlay: true,
+        autoConnect: true,
+        baudRate: 19200,
+        pressureScale: 'kpa_344',
+        tempScale: 'offset_50'
+    };
+
+    const tpmsState = {
+        connected: false,
+        demoActive: false,
+        demoScenario: 'normal',
+        chip: '',
+        deviceLabel: '',
+        statusMessage: 'USB TPMS Belum Terhubung',
+        totalPackets: 0,
+        lastPacketAtMs: 0,
+        pairingPos: '',
+        swapMode: false,
+        swapFirst: '',
+        rawHexLog: [],
+        lastBeepAtMs: 0,
+        lastAlertSig: '',
+        tires: {
+            fl: { hasData: false, psi: null, tempC: null, lowBattery: false, noSignal: false, airLeak: false, highPressureFlag: false, lowPressureFlag: false, sensorId: '', updatedAtMs: 0 },
+            fr: { hasData: false, psi: null, tempC: null, lowBattery: false, noSignal: false, airLeak: false, highPressureFlag: false, lowPressureFlag: false, sensorId: '', updatedAtMs: 0 },
+            rl: { hasData: false, psi: null, tempC: null, lowBattery: false, noSignal: false, airLeak: false, highPressureFlag: false, lowPressureFlag: false, sensorId: '', updatedAtMs: 0 },
+            rr: { hasData: false, psi: null, tempC: null, lowBattery: false, noSignal: false, airLeak: false, highPressureFlag: false, lowPressureFlag: false, sensorId: '', updatedAtMs: 0 }
+        }
+    };
+
+    const TPMS_DEMO_SCENARIOS = {
+        normal: {
+            fl: { psi: 33.0, tempC: 32, lowBattery: false, airLeak: false, noSignal: false, sensorId: 'A4F2' },
+            fr: { psi: 33.2, tempC: 32, lowBattery: false, airLeak: false, noSignal: false, sensorId: 'B19C' },
+            rl: { psi: 34.0, tempC: 31, lowBattery: false, airLeak: false, noSignal: false, sensorId: 'C81E' },
+            rr: { psi: 34.1, tempC: 31, lowBattery: false, airLeak: false, noSignal: false, sensorId: 'D509' }
+        },
+        flat: {
+            fl: { psi: 33.0, tempC: 32, lowBattery: false, airLeak: false, noSignal: false, sensorId: 'A4F2' },
+            fr: { psi: 33.0, tempC: 33, lowBattery: false, airLeak: false, noSignal: false, sensorId: 'B19C' },
+            rl: { psi: 34.0, tempC: 31, lowBattery: false, airLeak: false, noSignal: false, sensorId: 'C81E' },
+            rr: { psi: 21.0, tempC: 44, lowBattery: false, airLeak: false, noSignal: false, sensorId: 'D509' }
+        },
+        leak: {
+            fl: { psi: 24.0, tempC: 39, lowBattery: false, airLeak: true, noSignal: false, sensorId: 'A4F2' },
+            fr: { psi: 33.0, tempC: 32, lowBattery: false, airLeak: false, noSignal: false, sensorId: 'B19C' },
+            rl: { psi: 34.0, tempC: 31, lowBattery: false, airLeak: false, noSignal: false, sensorId: 'C81E' },
+            rr: { psi: 34.0, tempC: 31, lowBattery: false, airLeak: false, noSignal: false, sensorId: 'D509' }
+        },
+        hot: {
+            fl: { psi: 36.0, tempC: 45, lowBattery: false, airLeak: false, noSignal: false, sensorId: 'A4F2' },
+            fr: { psi: 39.0, tempC: 68, lowBattery: false, airLeak: false, noSignal: false, sensorId: 'B19C' },
+            rl: { psi: 35.0, tempC: 42, lowBattery: false, airLeak: false, noSignal: false, sensorId: 'C81E' },
+            rr: { psi: 35.0, tempC: 43, lowBattery: false, airLeak: false, noSignal: false, sensorId: 'D509' }
+        },
+        lowbat: {
+            fl: { psi: 33.0, tempC: 32, lowBattery: false, airLeak: false, noSignal: false, sensorId: 'A4F2' },
+            fr: { psi: 33.0, tempC: 32, lowBattery: false, airLeak: false, noSignal: false, sensorId: 'B19C' },
+            rl: { psi: 34.0, tempC: 31, lowBattery: true, airLeak: false, noSignal: false, sensorId: 'C81E' },
+            rr: { psi: 34.0, tempC: 31, lowBattery: false, airLeak: false, noSignal: false, sensorId: 'D509' }
+        }
+    };
+
+    function loadTpmsConfig() {
+        try {
+            const raw = localStorage.getItem(TPMS_CFG_KEY);
+            if (raw) {
+                const parsed = JSON.parse(raw);
+                if (parsed && typeof parsed === 'object') {
+                    if (['PSI', 'Bar', 'kPa'].includes(parsed.unit)) tpmsConfig.unit = parsed.unit;
+                    if (Number.isFinite(parsed.minPsi)) tpmsConfig.minPsi = Math.max(15, Math.min(45, Number(parsed.minPsi)));
+                    if (Number.isFinite(parsed.maxPsi)) tpmsConfig.maxPsi = Math.max(30, Math.min(80, Number(parsed.maxPsi)));
+                    if (Number.isFinite(parsed.maxTempC)) tpmsConfig.maxTempC = Math.max(45, Math.min(90, Number(parsed.maxTempC)));
+                    if (typeof parsed.soundAlert === 'boolean') tpmsConfig.soundAlert = parsed.soundAlert;
+                    if (typeof parsed.showClusterOverlay === 'boolean') tpmsConfig.showClusterOverlay = parsed.showClusterOverlay;
+                    if (typeof parsed.autoConnect === 'boolean') tpmsConfig.autoConnect = parsed.autoConnect;
+                    if ([9600, 19200, 38400, 57600, 115200].includes(Number(parsed.baudRate))) tpmsConfig.baudRate = Number(parsed.baudRate);
+                    if (['kpa_344', 'direct_psi', 'kpa_250'].includes(parsed.pressureScale)) tpmsConfig.pressureScale = parsed.pressureScale;
+                    if (['offset_50', 'direct_c', 'fahrenheit'].includes(parsed.tempScale)) tpmsConfig.tempScale = parsed.tempScale;
+                }
+            }
+        } catch (_e) {}
+    }
+
+    function persistTpmsConfig() {
+        try { localStorage.setItem(TPMS_CFG_KEY, JSON.stringify(tpmsConfig)); } catch (_e) {}
+    }
+
+    function syncTpmsConfigToNative() {
+        if (window.AndroidBridge && window.AndroidBridge.configureUsbTpms) {
+            try {
+                window.AndroidBridge.configureUsbTpms(
+                    tpmsConfig.baudRate,
+                    tpmsConfig.pressureScale,
+                    tpmsConfig.tempScale,
+                    tpmsConfig.autoConnect
+                );
+            } catch (_e) {}
+        }
+    }
+
+    function formatTpmsPressure(psiVal, unitOverride) {
+        if (psiVal === null || psiVal === undefined || !Number.isFinite(Number(psiVal))) return '--';
+        const psi = Number(psiVal);
+        const unit = unitOverride || tpmsConfig.unit;
+        if (unit === 'Bar') return (psi * 0.0689476).toFixed(1).replace('.', ',');
+        if (unit === 'kPa') return String(Math.round(psi * 6.89476));
+        return String(Math.round(psi));
+    }
+
+    function evaluateTpmsTire(tire) {
+        if (!tire || !tire.hasData || tire.psi === null || tire.psi === undefined) {
+            return { level: 'idle', label: 'SIAGA', alertMsg: '', alertVal: '' };
+        }
+        const psi = Number(tire.psi);
+        const tempC = Number.isFinite(Number(tire.tempC)) ? Number(tire.tempC) : 0;
+        if (tire.airLeak) {
+            return { level: 'alert', label: 'BOCOR CEPAT!', alertMsg: 'BOCOR CEPAT', alertVal: formatTpmsPressure(psi) + ' ' + tpmsConfig.unit };
+        }
+        if (tire.lowPressureFlag || psi < tpmsConfig.minPsi) {
+            return { level: 'alert', label: 'KEMPES!', alertMsg: 'TEKANAN RENDAH', alertVal: formatTpmsPressure(psi) + ' ' + tpmsConfig.unit };
+        }
+        if (tire.highPressureFlag || psi > tpmsConfig.maxPsi) {
+            return { level: 'alert', label: 'TERLALU KERAS!', alertMsg: 'TEKANAN TINGGI', alertVal: formatTpmsPressure(psi) + ' ' + tpmsConfig.unit };
+        }
+        if (tempC >= tpmsConfig.maxTempC) {
+            return { level: 'alert', label: 'PANAS ' + Math.round(tempC) + '°C!', alertMsg: 'SUHU BAN TINGGI', alertVal: Math.round(tempC) + '°C' };
+        }
+        if (tire.noSignal) {
+            return { level: 'warn', label: 'NO SIGNAL', alertMsg: '', alertVal: '' };
+        }
+        if (tire.lowBattery) {
+            return { level: 'warn', label: 'BATERAI LEMAH', alertMsg: '', alertVal: '' };
+        }
+        return { level: 'ok', label: 'NORMAL', alertMsg: '', alertVal: '' };
+    }
+
+    function playTpmsAlertBeep() {
+        if (!tpmsConfig.soundAlert) return;
+        const now = Date.now();
+        if (now - tpmsState.lastBeepAtMs < 12000) return;
+        tpmsState.lastBeepAtMs = now;
+        try {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return;
+            const ctx = new AC();
+            const beep = function(delay, freq) {
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.value = freq;
+                gain.gain.value = 0.14;
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(ctx.currentTime + delay);
+                osc.stop(ctx.currentTime + delay + 0.14);
+            };
+            beep(0.0, 920);
+            beep(0.2, 1180);
+            setTimeout(function() { try { ctx.close(); } catch (_e) {} }, 700);
+        } catch (_e) {}
+    }
+
+    function syncTpmsModalInputs() {
+        const minIn = document.getElementById('tpms-min-psi-input');
+        const maxIn = document.getElementById('tpms-max-psi-input');
+        const tempIn = document.getElementById('tpms-max-temp-input');
+        const soundChk = document.getElementById('tpms-sound-chk');
+        const autoChk = document.getElementById('tpms-auto-connect-chk');
+        const overlayChk = document.getElementById('tpms-cluster-overlay-chk');
+        const baudSel = document.getElementById('tpms-baud-select');
+        const pSel = document.getElementById('tpms-pscale-select');
+        const tSel = document.getElementById('tpms-tscale-select');
+
+        if (minIn) minIn.value = String(tpmsConfig.minPsi);
+        if (maxIn) maxIn.value = String(tpmsConfig.maxPsi);
+        if (tempIn) tempIn.value = String(tpmsConfig.maxTempC);
+        if (soundChk) soundChk.checked = !!tpmsConfig.soundAlert;
+        if (autoChk) autoChk.checked = !!tpmsConfig.autoConnect;
+        if (overlayChk) overlayChk.checked = !!tpmsConfig.showClusterOverlay;
+        if (baudSel) baudSel.value = String(tpmsConfig.baudRate);
+        if (pSel) pSel.value = tpmsConfig.pressureScale;
+        if (tSel) tSel.value = tpmsConfig.tempScale;
+
+        ['psi', 'bar', 'kpa'].forEach(function(u) {
+            const btn = document.getElementById('tpms-unit-' + u);
+            if (btn && btn.classList) {
+                btn.classList.toggle('active', tpmsConfig.unit.toLowerCase() === u);
+            }
+        });
+    }
+
+    function saveTpmsConfigFromModal() {
+        const minIn = document.getElementById('tpms-min-psi-input');
+        const maxIn = document.getElementById('tpms-max-psi-input');
+        const tempIn = document.getElementById('tpms-max-temp-input');
+        const soundChk = document.getElementById('tpms-sound-chk');
+        const autoChk = document.getElementById('tpms-auto-connect-chk');
+        const overlayChk = document.getElementById('tpms-cluster-overlay-chk');
+        const baudSel = document.getElementById('tpms-baud-select');
+        const pSel = document.getElementById('tpms-pscale-select');
+        const tSel = document.getElementById('tpms-tscale-select');
+
+        if (minIn) tpmsConfig.minPsi = Math.max(15, Math.min(45, Number(minIn.value) || 28));
+        if (maxIn) tpmsConfig.maxPsi = Math.max(tpmsConfig.minPsi + 4, Math.min(80, Number(maxIn.value) || 42));
+        if (tempIn) tpmsConfig.maxTempC = Math.max(45, Math.min(90, Number(tempIn.value) || 65));
+        if (soundChk) tpmsConfig.soundAlert = !!soundChk.checked;
+        if (autoChk) tpmsConfig.autoConnect = !!autoChk.checked;
+        if (overlayChk) tpmsConfig.showClusterOverlay = !!overlayChk.checked;
+        if (baudSel) tpmsConfig.baudRate = Number(baudSel.value) || 19200;
+        if (pSel) tpmsConfig.pressureScale = pSel.value || 'kpa_344';
+        if (tSel) tpmsConfig.tempScale = tSel.value || 'offset_50';
+
+        persistTpmsConfig();
+        syncTpmsConfigToNative();
+        renderTpmsUi();
+    }
+
+    function setTpmsUnit(unit) {
+        if (!['PSI', 'Bar', 'kPa'].includes(unit)) return;
+        tpmsConfig.unit = unit;
+        persistTpmsConfig();
+        syncTpmsModalInputs();
+        renderTpmsUi();
+    }
+
+    function cycleTpmsUnit() {
+        const order = ['PSI', 'Bar', 'kPa'];
+        const next = order[(order.indexOf(tpmsConfig.unit) + 1) % order.length];
+        setTpmsUnit(next);
+        showToast('Satuan TPMS: ' + next);
+    }
+
+    function toggleTpmsSoundQuick() {
+        tpmsConfig.soundAlert = !tpmsConfig.soundAlert;
+        persistTpmsConfig();
+        syncTpmsModalInputs();
+        renderTpmsUi();
+        showToast(tpmsConfig.soundAlert ? 'Alarm suara TPMS aktif' : 'Alarm suara TPMS dibisukan');
+    }
+
+    function renderTpmsUi() {
+        let anyData = false;
+        let anyAlert = false;
+        let anyWarn = false;
+        let firstAlertText = '';
+        let firstAlertVal = '';
+        let firstWarnPos = '';
+        const alertParts = [];
+
+        TPMS_KEYS.forEach(function(k) {
+            const t = tpmsState.tires[k];
+            const ev = evaluateTpmsTire(t);
+            if (t && t.hasData) anyData = true;
+            if (ev.level === 'alert') {
+                anyAlert = true;
+                alertParts.push(k.toUpperCase() + ':' + ev.label);
+                if (!firstAlertText) {
+                    firstAlertText = TPMS_LABELS[k].toUpperCase() + ' \u2022 ' + ev.alertMsg + '!';
+                    firstAlertVal = ev.alertVal;
+                }
+            } else if (ev.level === 'warn') {
+                anyWarn = true;
+                if (!firstWarnPos) firstWarnPos = k.toUpperCase();
+            }
+
+            const pText = formatTpmsPressure(t ? t.psi : null);
+            const tText = (t && t.hasData && t.tempC !== null && t.tempC !== undefined) ? (Math.round(Number(t.tempC)) + '°C') : '--°C';
+            const colorVal = ev.level === 'alert' ? '#ef4444' : ev.level === 'warn' ? '#f59e0b' : 'var(--text-primary)';
+
+            // 1. Mini chip di 4 sudut mobil 3D kiri
+            const mini = document.getElementById('mini-tpms-' + k);
+            if (mini && mini.classList) {
+                mini.classList.toggle('alert', ev.level === 'alert');
+                mini.classList.toggle('warn', ev.level === 'warn');
+            }
+            const miniPsi = document.getElementById('mini-tpms-' + k + '-psi');
+            const miniTemp = document.getElementById('mini-tpms-' + k + '-temp');
+            if (miniPsi) {
+                miniPsi.innerText = pText === '--' ? ('-- ' + tpmsConfig.unit) : (pText + ' ' + tpmsConfig.unit);
+                miniPsi.style.color = colorVal;
+            }
+            if (miniTemp) miniTemp.innerText = tText;
+
+            // 2. Kartu detail di Slide 2 (Ban / TPMS)
+            const card = document.getElementById('tpms-card-' + k);
+            if (card && card.classList) {
+                card.classList.toggle('alert', ev.level === 'alert');
+                card.classList.toggle('warn', ev.level === 'warn');
+                card.classList.toggle('selected', tpmsState.swapFirst === k || tpmsState.pairingPos === k);
+            }
+            const valEl = document.getElementById('tpms-val-' + k);
+            const tempEl = document.getElementById('tpms-temp-' + k);
+            const batEl = document.getElementById('tpms-bat-' + k);
+            const idEl = document.getElementById('tpms-id-' + k);
+            const badgeEl = document.getElementById('tpms-badge-' + k);
+
+            if (valEl) { valEl.innerText = pText; valEl.style.color = colorVal; }
+            if (tempEl) tempEl.innerText = tText;
+            if (batEl) {
+                if (!t || !t.hasData) batEl.innerText = 'Baterai: --';
+                else batEl.innerText = t.lowBattery ? 'Baterai: Lemah!' : 'Baterai: Baik';
+            }
+            if (idEl) idEl.innerText = 'ID: ' + ((t && t.sensorId) ? t.sensorId : '--');
+            if (badgeEl) {
+                badgeEl.innerText = ev.label;
+                if (ev.level === 'alert') {
+                    badgeEl.style.background = 'rgba(239,68,68,0.22)';
+                    badgeEl.style.color = '#ef4444';
+                } else if (ev.level === 'warn') {
+                    badgeEl.style.background = 'rgba(245,158,11,0.22)';
+                    badgeEl.style.color = '#f59e0b';
+                } else if (ev.level === 'ok') {
+                    badgeEl.style.background = 'rgba(16,185,129,0.16)';
+                    badgeEl.style.color = '#10b981';
+                } else {
+                    badgeEl.style.background = 'rgba(148,163,184,0.18)';
+                    badgeEl.style.color = 'var(--text-muted)';
+                }
+            }
+
+            // 3. Roda SVG top-down
+            const wheel = document.getElementById('wheel-tpms-' + k);
+            if (wheel && wheel.setAttribute) {
+                const wheelFill = ev.level === 'alert' ? '#ef4444'
+                    : ev.level === 'warn' ? '#f59e0b'
+                    : ev.level === 'ok' ? '#10b981'
+                    : '#64748b';
+                wheel.setAttribute('fill', wheelFill);
+            }
+        });
+
+        if (document.querySelectorAll) {
+            document.querySelectorAll('.tpms-unit-lbl').forEach(function(el) {
+                el.innerText = tpmsConfig.unit;
+            });
+        }
+
+        // Overlay 4 sudut di panggung mobil 3D kiri (auto-hide jika belum aktif)
+        const overlay = document.getElementById('cluster-tpms-overlay');
+        const showOverlay = tpmsConfig.showClusterOverlay && (tpmsState.connected || tpmsState.demoActive || anyData);
+        if (overlay && overlay.classList) {
+            overlay.classList.toggle('hidden', !showOverlay);
+        }
+
+        const alertBanner = document.getElementById('cluster-tpms-alert');
+        if (alertBanner && alertBanner.classList) {
+            if (anyAlert && firstAlertText) {
+                alertBanner.classList.remove('hidden');
+                const aTxt = document.getElementById('cluster-tpms-alert-text');
+                const aVal = document.getElementById('cluster-tpms-alert-val');
+                if (aTxt) aTxt.innerText = firstAlertText;
+                if (aVal) aVal.innerText = firstAlertVal;
+            } else {
+                alertBanner.classList.add('hidden');
+            }
+        }
+
+        // Header pill + Slide pill dot + Footer + Settings status
+        const hdrPill = document.getElementById('hdr-tpms-pill');
+        const hdrDot = document.getElementById('hdr-tpms-dot');
+        const hdrTxt = document.getElementById('hdr-tpms-text');
+        const pillDot = document.getElementById('pill-tpms-dot');
+        const connDot = document.getElementById('tpms-conn-dot');
+        const connLbl = document.getElementById('tpms-conn-label');
+        const foot = document.getElementById('tpms-footer-status');
+        const setSt = document.getElementById('settings-tpms-status');
+        const modalBadge = document.getElementById('tpms-modal-status-badge');
+
+        const activeSource = tpmsState.demoActive
+            ? ('Mode Demo TPMS (' + tpmsState.demoScenario.toUpperCase() + ')')
+            : (tpmsState.connected ? (tpmsState.statusMessage || 'USB TPMS Aktif') : (tpmsState.statusMessage || 'USB TPMS Belum Terhubung'));
+
+        if (connLbl) connLbl.innerText = activeSource;
+        if (connDot) connDot.style.background = anyAlert ? '#ef4444' : (tpmsState.connected || tpmsState.demoActive) ? '#10b981' : '#94a3b8';
+
+        if (anyAlert) {
+            if (hdrPill) {
+                hdrPill.style.background = 'rgba(239,68,68,0.22)';
+                hdrPill.style.borderColor = '#ef4444';
+                hdrPill.style.color = '#ef4444';
+                if (hdrPill.classList) hdrPill.classList.add('warn-pulse');
+            }
+            if (hdrDot) hdrDot.style.background = '#ef4444';
+            if (pillDot) pillDot.style.background = '#ef4444';
+            if (hdrTxt) hdrTxt.innerText = 'TPMS \u2022 CEK BAN!';
+            if (foot) { foot.innerText = 'Peringatan: Periksa Ban Segera!'; foot.style.color = '#ef4444'; }
+            if (setSt) { setSt.innerText = 'Cek Ban!'; setSt.style.color = '#f87171'; }
+            const sig = alertParts.join('|');
+            if (sig && sig !== tpmsState.lastAlertSig) {
+                tpmsState.lastAlertSig = sig;
+                tpmsState.lastBeepAtMs = 0;
+            }
+            playTpmsAlertBeep();
+        } else {
+            tpmsState.lastAlertSig = '';
+            if (hdrPill && hdrPill.classList) hdrPill.classList.remove('warn-pulse');
+            if (anyWarn) {
+                if (hdrPill) { hdrPill.style.background = 'rgba(245,158,11,0.18)'; hdrPill.style.borderColor = '#f59e0b'; hdrPill.style.color = '#f59e0b'; }
+                if (hdrDot) hdrDot.style.background = '#f59e0b';
+                if (pillDot) pillDot.style.background = '#f59e0b';
+                if (hdrTxt) hdrTxt.innerText = 'TPMS \u2022 Cek ' + firstWarnPos;
+                if (foot) { foot.innerText = 'Perhatian: Cek Sensor Ban ' + firstWarnPos; foot.style.color = '#f59e0b'; }
+                if (setSt) { setSt.innerText = 'Cek ' + firstWarnPos; setSt.style.color = '#fbbf24'; }
+            } else if (anyData || tpmsState.connected || tpmsState.demoActive) {
+                if (hdrPill) { hdrPill.style.background = 'rgba(16,185,129,0.16)'; hdrPill.style.borderColor = 'rgba(16,185,129,0.34)'; hdrPill.style.color = '#10b981'; }
+                if (hdrDot) hdrDot.style.background = '#10b981';
+                if (pillDot) pillDot.style.background = '#10b981';
+                if (hdrTxt) hdrTxt.innerText = anyData ? 'TPMS \u2022 4 Ban OK' : 'TPMS \u2022 Aktif';
+                if (foot) { foot.innerText = anyData ? 'Semua 4 Ban Aman' : 'Menunggu sinyal 433 MHz dari sensor ban...'; foot.style.color = '#10b981'; }
+                if (setSt) { setSt.innerText = tpmsState.demoActive ? 'Demo' : 'Aktif'; setSt.style.color = '#6ee7b7'; }
+            } else {
+                if (hdrPill) { hdrPill.style.background = 'rgba(148,163,184,0.12)'; hdrPill.style.borderColor = 'rgba(148,163,184,0.28)'; hdrPill.style.color = 'var(--text-muted)'; }
+                if (hdrDot) hdrDot.style.background = '#94a3b8';
+                if (pillDot) pillDot.style.background = '#94a3b8';
+                if (hdrTxt) hdrTxt.innerText = 'TPMS \u2022 Siaga';
+                if (foot) { foot.innerText = 'Colokkan USB TPMS atau tekan Demo'; foot.style.color = 'var(--text-muted)'; }
+                if (setSt) { setSt.innerText = 'Siaga'; setSt.style.color = '#7dd3fc'; }
+            }
+        }
+
+        if (modalBadge) {
+            modalBadge.innerText = tpmsState.connected ? 'Terhubung' : tpmsState.demoActive ? 'Demo' : 'Siaga';
+            modalBadge.style.color = tpmsState.connected ? '#10b981' : tpmsState.demoActive ? '#38bdf8' : 'var(--text-muted)';
+        }
+
+        const unitBtn = document.getElementById('btn-tpms-unit-quick');
+        if (unitBtn) unitBtn.innerText = tpmsConfig.unit;
+        const soundBtn = document.getElementById('btn-tpms-sound-inline');
+        if (soundBtn) soundBtn.innerText = tpmsConfig.soundAlert ? 'Beep: ON' : 'Beep: OFF';
+        const demoBtn = document.getElementById('btn-tpms-demo-inline');
+        if (demoBtn) demoBtn.innerText = tpmsState.demoActive ? 'Stop Demo' : 'Demo';
+        const swapBtn = document.getElementById('btn-tpms-swap-mode');
+        if (swapBtn) {
+            swapBtn.innerText = tpmsState.swapMode ? 'Batal Tukar' : 'Tukar Ban';
+            swapBtn.style.color = tpmsState.swapMode ? '#f59e0b' : 'var(--text-primary)';
+        }
+        const hint = document.getElementById('tpms-mode-hint');
+        if (hint && hint.classList) {
+            if (tpmsState.swapMode) {
+                hint.classList.remove('hidden');
+                hint.innerText = tpmsState.swapFirst
+                    ? ('Pilih ban ke-2 untuk tukar dengan ' + tpmsState.swapFirst.toUpperCase())
+                    : 'Ketuk 2 ban untuk tukar posisi';
+            } else if (tpmsState.pairingPos) {
+                hint.classList.remove('hidden');
+                hint.innerText = 'Pairing ' + tpmsState.pairingPos.toUpperCase() + ': pasang/kempiskan sensor';
+            } else {
+                hint.classList.add('hidden');
+            }
+        }
+        const thr = document.getElementById('tpms-threshold-summary');
+        if (thr) {
+            thr.innerText = 'Alarm: Min ' + formatTpmsPressure(tpmsConfig.minPsi) + ' ' + tpmsConfig.unit
+                + ' \u2022 Maks ' + formatTpmsPressure(tpmsConfig.maxPsi) + ' ' + tpmsConfig.unit
+                + ' \u2022 Suhu > ' + tpmsConfig.maxTempC + '°C';
+        }
+        const updEl = document.getElementById('tpms-last-update');
+        if (updEl) {
+            if (tpmsState.demoActive) {
+                updEl.innerText = 'Simulasi';
+            } else if (tpmsState.lastPacketAtMs > 0) {
+                const sec = Math.max(0, Math.floor((Date.now() - tpmsState.lastPacketAtMs) / 1000));
+                updEl.innerText = sec < 60 ? ('Update ' + sec + ' dtk lalu') : ('Update ' + Math.floor(sec / 60) + ' mnt lalu');
+            } else {
+                updEl.innerText = 'Siaga';
+            }
+        }
+        const hexBox = document.getElementById('tpms-raw-hex-box');
+        if (hexBox) {
+            hexBox.textContent = tpmsState.rawHexLog.length
+                ? tpmsState.rawHexLog.join('\n')
+                : 'Menunggu paket USB 55 AA...';
+        }
+    }
+
+    function toggleTpmsSwapMode() {
+        tpmsState.swapMode = !tpmsState.swapMode;
+        tpmsState.swapFirst = '';
+        renderTpmsUi();
+        if (tpmsState.swapMode) {
+            showToast('Mode Tukar Ban aktif: ketuk 2 ban yang ingin ditukar');
+        }
+    }
+
+    function handleTpmsTireClick(posKey) {
+        if (!TPMS_KEYS.includes(posKey)) return;
+        if (tpmsState.swapMode) {
+            if (!tpmsState.swapFirst) {
+                tpmsState.swapFirst = posKey;
+                renderTpmsUi();
+                return;
+            }
+            if (tpmsState.swapFirst === posKey) {
+                tpmsState.swapFirst = '';
+                renderTpmsUi();
+                return;
+            }
+            const first = tpmsState.swapFirst;
+            const tmp = tpmsState.tires[first];
+            tpmsState.tires[first] = tpmsState.tires[posKey];
+            tpmsState.tires[posKey] = tmp;
+            tpmsState.swapMode = false;
+            tpmsState.swapFirst = '';
+            if (window.AndroidBridge && window.AndroidBridge.swapTpmsTires && tpmsState.connected) {
+                try { window.AndroidBridge.swapTpmsTires(first, posKey); } catch (_e) {}
+            }
+            renderTpmsUi();
+            showToast('Posisi ban ' + first.toUpperCase() + ' \u2194 ' + posKey.toUpperCase() + ' ditukar');
+            return;
+        }
+        openTpmsSetupModal();
+    }
+
+    function startTpmsSensorPairing(posKey) {
+        if (!TPMS_KEYS.includes(posKey)) return;
+        tpmsState.pairingPos = posKey;
+        if (window.AndroidBridge && window.AndroidBridge.startTpmsPair && tpmsState.connected) {
+            try { window.AndroidBridge.startTpmsPair(posKey); } catch (_e) {}
+        }
+        const hint = document.getElementById('tpms-pair-hint');
+        if (hint) {
+            hint.innerText = 'Pairing ' + TPMS_LABELS[posKey] + ' aktif: lepas/pasang sensor atau kempiskan ban 3\u20135 detik...';
+            hint.style.color = '#10b981';
+        }
+        renderTpmsUi();
+        showToast('Pairing sensor ' + posKey.toUpperCase() + ' dikirim ke USB receiver');
+    }
+
+    function stopTpmsSensorPairing() {
+        tpmsState.pairingPos = '';
+        if (window.AndroidBridge && window.AndroidBridge.stopTpmsPair && tpmsState.connected) {
+            try { window.AndroidBridge.stopTpmsPair(); } catch (_e) {}
+        }
+        const hint = document.getElementById('tpms-pair-hint');
+        if (hint) {
+            hint.innerText = 'Pilih posisi ban, lalu pasang/lepaskan tutup sensor (atau kempiskan 3\u20135 detik) hingga ID sensor terbaca.';
+            hint.style.color = 'var(--text-muted)';
+        }
+        renderTpmsUi();
+    }
+
+    function startTpmsDemoScenario(name) {
+        const scn = TPMS_DEMO_SCENARIOS[name] || TPMS_DEMO_SCENARIOS.normal;
+        tpmsState.demoActive = true;
+        tpmsState.demoScenario = TPMS_DEMO_SCENARIOS[name] ? name : 'normal';
+        const now = Date.now();
+        TPMS_KEYS.forEach(function(k) {
+            const s = scn[k];
+            tpmsState.tires[k] = {
+                hasData: true,
+                psi: s.psi,
+                tempC: s.tempC,
+                lowBattery: !!s.lowBattery,
+                noSignal: !!s.noSignal,
+                airLeak: !!s.airLeak,
+                highPressureFlag: false,
+                lowPressureFlag: false,
+                sensorId: s.sensorId,
+                updatedAtMs: now
+            };
+        });
+        tpmsState.lastPacketAtMs = now;
+        renderTpmsUi();
+        showToast('Simulasi TPMS: ' + tpmsState.demoScenario.toUpperCase());
+    }
+
+    function stopTpmsDemoMode() {
+        if (!tpmsState.demoActive) return;
+        tpmsState.demoActive = false;
+        if (!tpmsState.connected) {
+            TPMS_KEYS.forEach(function(k) {
+                tpmsState.tires[k] = { hasData: false, psi: null, tempC: null, lowBattery: false, noSignal: false, airLeak: false, highPressureFlag: false, lowPressureFlag: false, sensorId: '', updatedAtMs: 0 };
+            });
+            tpmsState.lastPacketAtMs = 0;
+        }
+        renderTpmsUi();
+        showToast('Mode Demo TPMS dimatikan');
+    }
+
+    function toggleTpmsDemoQuick() {
+        if (tpmsState.demoActive) {
+            stopTpmsDemoMode();
+        } else {
+            startTpmsDemoScenario('normal');
+        }
+    }
+
+    function refreshUsbTpmsDeviceList() {
+        const box = document.getElementById('tpms-usb-device-list');
+        if (!box) return;
+        while (box.firstChild) box.removeChild(box.firstChild);
+
+        let devices = [];
+        if (window.AndroidBridge && window.AndroidBridge.listUsbTpmsDevicesJson) {
+            try {
+                const parsed = JSON.parse(window.AndroidBridge.listUsbTpmsDevicesJson());
+                if (Array.isArray(parsed)) devices = parsed;
+            } catch (_e) {}
+        }
+
+        if (!devices.length) {
+            const empty = document.createElement('div');
+            empty.style.cssText = 'font-size:10.5px; color:var(--text-muted); padding:4px 2px;';
+            empty.textContent = 'Belum ada perangkat USB terdeteksi. Colok receiver USB TPMS ke port USB headunit lalu ketuk Pindai USB.';
+            box.appendChild(empty);
+            return;
+        }
+
+        devices.forEach(function(dev) {
+            const row = document.createElement('div');
+            row.style.cssText = 'display:flex; align-items:center; justify-content:space-between; gap:8px; padding:6px 8px; border-radius:9px; background:var(--panel-bg); border:1px solid var(--border-faint);';
+
+            const info = document.createElement('div');
+            info.style.cssText = 'min-width:0; flex:1;';
+
+            const title = document.createElement('div');
+            title.style.cssText = 'font-size:10.5px; font-weight:900; color:var(--text-primary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;';
+            title.textContent = (dev.productName || 'USB Device') + ' (' + (dev.chipType || 'USB') + ')';
+
+            const sub = document.createElement('div');
+            sub.style.cssText = 'font-size:9px; font-weight:700; color:var(--text-muted);';
+            sub.textContent = (dev.vendorId || '') + ':' + (dev.productId || '') + (dev.likelyTpms ? ' \u2022 Kandidat TPMS' : '');
+
+            info.appendChild(title);
+            info.appendChild(sub);
+
+            const btn = document.createElement('button');
+            btn.style.cssText = 'padding:4px 9px; border-radius:8px; background:var(--btn-primary); border:none; color:#fff; font-size:9.5px; font-weight:900; cursor:pointer; flex-shrink:0;';
+            btn.textContent = 'Pilih';
+            btn.onclick = function() {
+                connectUsbTpmsDevice(dev.deviceName || '');
+            };
+
+            row.appendChild(info);
+            row.appendChild(btn);
+            box.appendChild(row);
+        });
+    }
+
+    function connectUsbTpmsAuto() {
+        connectUsbTpmsDevice('');
+    }
+
+    function connectUsbTpmsDevice(deviceName) {
+        tpmsState.demoActive = false;
+        syncTpmsConfigToNative();
+        if (window.AndroidBridge && window.AndroidBridge.connectUsbTpms) {
+            window.AndroidBridge.connectUsbTpms(String(deviceName || ''));
+        } else {
+            showToast('Bridge USB Android hanya aktif di perangkat headunit');
+        }
+    }
+
+    function disconnectUsbTpms() {
+        tpmsState.demoActive = false;
+        if (window.AndroidBridge && window.AndroidBridge.disconnectUsbTpms) {
+            window.AndroidBridge.disconnectUsbTpms();
+        } else {
+            window.onNativeTpmsStatus('DISCONNECTED', 'USB TPMS diputus.', '');
+        }
+    }
+
+    function openTpmsSetupModal() {
+        syncTpmsModalInputs();
+        refreshUsbTpmsDeviceList();
+        renderTpmsUi();
+        const modal = document.getElementById('tpms-setup-modal');
+        if (modal && modal.classList) modal.classList.remove('hidden');
+    }
+
+    function closeTpmsSetupModal() {
+        const modal = document.getElementById('tpms-setup-modal');
+        if (modal && modal.classList) modal.classList.add('hidden');
+    }
+
+    window.onNativeTpmsStatus = function(state, message, deviceLabel) {
+        const st = String(state || '').toUpperCase();
+        tpmsState.connected = (st === 'CONNECTED');
+        tpmsState.statusMessage = String(message || 'USB TPMS');
+        tpmsState.deviceLabel = String(deviceLabel || '');
+        if (tpmsState.connected) {
+            tpmsState.demoActive = false;
+        }
+        renderTpmsUi();
+        if (st === 'ERROR' && message) {
+            showToast(message);
+        }
+    };
+
+    window.onNativeTpmsUpdate = function(payload) {
+        let data = payload;
+        if (typeof payload === 'string') {
+            try { data = JSON.parse(payload); } catch (_e) { return; }
+        }
+        if (!data || typeof data !== 'object') return;
+        tpmsState.demoActive = false;
+        if (typeof data.connected === 'boolean') tpmsState.connected = data.connected;
+        if (data.chip) tpmsState.chip = String(data.chip);
+        if (data.device) tpmsState.deviceLabel = String(data.device);
+        if (Number.isFinite(data.totalPackets)) tpmsState.totalPackets = Number(data.totalPackets);
+        if (Number.isFinite(data.lastPacketAtMs)) tpmsState.lastPacketAtMs = Number(data.lastPacketAtMs);
+        tpmsState.pairingPos = String(data.pairingPosition || '');
+        if (Array.isArray(data.rawHexLog)) tpmsState.rawHexLog = data.rawHexLog.slice(-10);
+
+        if (data.tires && typeof data.tires === 'object') {
+            TPMS_KEYS.forEach(function(k) {
+                const src = data.tires[k];
+                if (!src || typeof src !== 'object') return;
+                tpmsState.tires[k] = {
+                    hasData: !!src.hasData,
+                    psi: src.psi !== null && src.psi !== undefined ? Number(src.psi) : null,
+                    tempC: src.tempC !== null && src.tempC !== undefined ? Number(src.tempC) : null,
+                    lowBattery: !!src.lowBattery,
+                    noSignal: !!src.noSignal,
+                    airLeak: !!src.airLeak,
+                    highPressureFlag: !!src.highPressureFlag,
+                    lowPressureFlag: !!src.lowPressureFlag,
+                    sensorId: String(src.sensorId || ''),
+                    updatedAtMs: Number(src.updatedAtMs || 0)
+                };
+            });
+            try {
+                localStorage.setItem(TPMS_CACHE_KEY, JSON.stringify({ savedAt: Date.now(), tires: tpmsState.tires }));
+            } catch (_e) {}
+        }
+        renderTpmsUi();
+    };
+
+    function initTpmsModule() {
+        loadTpmsConfig();
+        syncTpmsModalInputs();
+        syncTpmsConfigToNative();
+        // Pulihkan pembacaan terakhir jika masih baru (< 24 jam) agar langsung tampil saat kontak ON
+        try {
+            const cachedRaw = localStorage.getItem(TPMS_CACHE_KEY);
+            if (cachedRaw) {
+                const cached = JSON.parse(cachedRaw);
+                if (cached && cached.tires && (Date.now() - Number(cached.savedAt || 0)) < 86400000) {
+                    TPMS_KEYS.forEach(function(k) {
+                        if (cached.tires[k] && cached.tires[k].hasData) {
+                            tpmsState.tires[k] = cached.tires[k];
+                        }
+                    });
+                }
+            }
+        } catch (_e) {}
+
+        renderTpmsUi();
+        setInterval(function() {
+            if (tpmsState.lastPacketAtMs > 0 && !tpmsState.demoActive) {
+                renderTpmsUi();
+            }
+        }, 5000);
+
+        if (tpmsConfig.autoConnect && window.AndroidBridge && window.AndroidBridge.connectUsbTpms) {
+            setTimeout(function() {
+                if (!tpmsState.connected && !tpmsState.demoActive) {
+                    try { window.AndroidBridge.connectUsbTpms(''); } catch (_e) {}
+                }
+            }, 1600);
+        }
+    }
+    // Akhir Modul USB TPMS
+
     window.addEventListener('DOMContentLoaded', () => {
         restoreNativeGpsSession();
         refreshGpsBootStatus();
@@ -8927,6 +10069,7 @@
         // Sesi enkripsi disiapkan setelah seluruh fungsi & serviceComponents siap.
         setTimeout(() => { initSecureSync(); }, 250);
         initObdModule();
+        initTpmsModule();
     });
 </script>
 </body>

@@ -240,11 +240,14 @@ assert.equal(+h.el('speed-value').innerText, 35, 'OBD timeout seamlessly falls b
 assert.equal(h.el('gps-badge').innerText, 'GPS REAL-TIME');
 assert.equal(h.el('speed-eco-badge').style.color, '#94a3b8', 'ECO resets to standby on OBD timeout');
 
-// 5. 2-slide switcher & Leaflet invalidateSize on return to slide 0
+// 5. 3-slide switcher (Peta GPS <-> OBD-II <-> Ban/TPMS) & Leaflet invalidateSize on return to slide 0
 h.run('goToCenterSlide(1);');
-assert.equal(h.el('center-track').style.transform, 'translateX(-50%)');
+assert.equal(h.el('center-track').style.transform, 'translateX(-33.3333%)');
 assert(h.el('center-pill-1').classList.contains('active'));
-h.run('stepCenterSlide(-1);');
+h.run('stepCenterSlide(1);');
+assert.equal(h.el('center-track').style.transform, 'translateX(-66.6667%)');
+assert(h.el('center-pill-2').classList.contains('active'));
+h.run('goToCenterSlide(0);');
 h.flushTimeouts();
 assert.equal(h.el('center-track').style.transform, 'translateX(0%)');
 assert(h.el('center-pill-0').classList.contains('active'));
