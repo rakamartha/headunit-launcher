@@ -87,6 +87,7 @@ const ctx = vm.createContext({
             configureUsbTpms: (...args) => bridgeCalls.push(['configureUsbTpms', ...args]),
             connectUsbTpms: dev => bridgeCalls.push(['connectUsbTpms', dev]),
             disconnectUsbTpms: () => bridgeCalls.push(['disconnectUsbTpms']),
+            queryUsbTpms: () => bridgeCalls.push(['queryUsbTpms']),
             swapTpmsTires: (a, b) => bridgeCalls.push(['swapTpmsTires', a, b]),
             startTpmsPair: pos => bridgeCalls.push(['startTpmsPair', pos]),
             stopTpmsPair: () => bridgeCalls.push(['stopTpmsPair']),
@@ -183,4 +184,16 @@ const listBox = getEl('tpms-usb-device-list');
 assert.equal(listBox.children.length, 1);
 assert.equal(listBox.children[0].children[0].children[0].textContent, '<img src=x onerror=alert(1)> USB TPMS (CH340/CH341)');
 
-console.log('USB TPMS OK: auto-hide standby, live 4-tire telemetry, PSI/Bar/kPa conversion, flat/hot/lowbat alerts, swap/pair native bridge, XSS-safe USB list.');
+// 8. Status jujur saat terputus meski cache masih ada + tombol Segarkan memanggil queryUsbTpms / connectUsbTpms
+vm.runInContext(`
+    tpmsState.demoActive = false;
+    tpmsState.connected = true;
+    refreshTpmsNow();
+    window.onNativeTpmsStatus('DISCONNECTED', 'USB TPMS diputus.', '');
+`, ctx);
+assert(bridgeCalls.some(c => c[0] === 'queryUsbTpms'), 'refreshTpmsNow must query active USB TPMS receiver');
+assert.equal(getEl('hdr-tpms-text').innerText, 'TPMS \u2022 Terputus', 'cached data while disconnected must NOT fake green 4 Ban OK');
+vm.runInContext('refreshTpmsNow();', ctx);
+assert(bridgeCalls.some(c => c[0] === 'connectUsbTpms' && c[1] === ''), 'refreshTpmsNow reconnects automatically when disconnected');
+
+console.log('USB TPMS OK: auto-hide standby, live 4-tire telemetry, PSI/Bar/kPa conversion, flat/hot/lowbat alerts, swap/pair native bridge, honest disconnected status, XSS-safe USB list.');

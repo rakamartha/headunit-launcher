@@ -1773,6 +1773,7 @@
                                     <span id="tpms-last-update" class="tnum" style="font-size:11px; font-weight:800; padding:3px 8px; border-radius:999px; background:var(--squircle-bg); color:var(--text-muted); flex-shrink:0;">Siaga</span>
                                 </div>
                                 <div style="display:flex; align-items:center; gap:5px; flex-shrink:0;">
+                                    <button id="btn-tpms-refresh-quick" onclick="refreshTpmsNow()" title="Ambil data terbaru dari receiver USB TPMS" style="padding:5px 10px; border-radius:999px; background:var(--squircle-bg); border:1px solid var(--card-border); color:var(--accent-main); font-size:11.5px; font-weight:800; cursor:pointer;">Segarkan</button>
                                     <button id="btn-tpms-unit-quick" onclick="cycleTpmsUnit()" style="padding:5px 10px; border-radius:999px; background:var(--squircle-bg); border:1px solid var(--card-border); color:var(--text-primary); font-size:11.5px; font-weight:800; cursor:pointer;">PSI</button>
                                     <button id="btn-tpms-swap-mode" onclick="toggleTpmsSwapMode()" style="padding:5px 10px; border-radius:999px; background:var(--squircle-bg); border:1px solid var(--card-border); color:var(--text-primary); font-size:11.5px; font-weight:800; cursor:pointer;">Tukar Ban</button>
                                     <button id="btn-tpms-demo-inline" onclick="toggleTpmsDemoQuick()" style="padding:5px 10px; border-radius:999px; background:var(--squircle-bg); border:1px solid var(--card-border); color:var(--accent-main); font-size:11.5px; font-weight:800; cursor:pointer;">Demo</button>
@@ -9631,7 +9632,8 @@
         if (connLbl) connLbl.innerText = activeSource;
         if (connDot) connDot.style.background = anyAlert ? '#ef4444' : (tpmsState.connected || tpmsState.demoActive) ? '#10b981' : '#94a3b8';
 
-        if (anyAlert) {
+        const isLive = tpmsState.connected || tpmsState.demoActive;
+        if (anyAlert && isLive) {
             if (hdrPill) {
                 hdrPill.style.background = 'rgba(239,68,68,0.22)';
                 hdrPill.style.borderColor = '#ef4444';
@@ -9652,20 +9654,28 @@
         } else {
             tpmsState.lastAlertSig = '';
             if (hdrPill && hdrPill.classList) hdrPill.classList.remove('warn-pulse');
-            if (anyWarn) {
+            if (anyWarn && isLive) {
                 if (hdrPill) { hdrPill.style.background = 'rgba(245,158,11,0.18)'; hdrPill.style.borderColor = '#f59e0b'; hdrPill.style.color = '#f59e0b'; }
                 if (hdrDot) hdrDot.style.background = '#f59e0b';
                 if (pillDot) pillDot.style.background = '#f59e0b';
                 if (hdrTxt) hdrTxt.innerText = 'TPMS \u2022 Cek ' + firstWarnPos;
                 if (foot) { foot.innerText = 'Perhatian: Cek Sensor Ban ' + firstWarnPos; foot.style.color = '#f59e0b'; }
                 if (setSt) { setSt.innerText = 'Cek ' + firstWarnPos; setSt.style.color = '#fbbf24'; }
-            } else if (anyData || tpmsState.connected || tpmsState.demoActive) {
+            } else if (isLive) {
                 if (hdrPill) { hdrPill.style.background = 'rgba(16,185,129,0.16)'; hdrPill.style.borderColor = 'rgba(16,185,129,0.34)'; hdrPill.style.color = '#10b981'; }
                 if (hdrDot) hdrDot.style.background = '#10b981';
                 if (pillDot) pillDot.style.background = '#10b981';
                 if (hdrTxt) hdrTxt.innerText = anyData ? 'TPMS \u2022 4 Ban OK' : 'TPMS \u2022 Aktif';
-                if (foot) { foot.innerText = anyData ? 'Semua 4 Ban Aman' : 'Menunggu sinyal 433 MHz dari sensor ban...'; foot.style.color = '#10b981'; }
+                if (foot) { foot.innerText = anyData ? 'Semua 4 Ban Aman (Auto-Sync 2,5 dtk)' : 'Menunggu sinyal 433 MHz dari sensor ban...'; foot.style.color = '#10b981'; }
                 if (setSt) { setSt.innerText = tpmsState.demoActive ? 'Demo' : 'Aktif'; setSt.style.color = '#6ee7b7'; }
+            } else if (anyData) {
+                // Data lama tersimpan di cache, tetapi koneksi USB saat ini belum/tidak terhubung!
+                if (hdrPill) { hdrPill.style.background = 'rgba(148,163,184,0.14)'; hdrPill.style.borderColor = 'rgba(148,163,184,0.32)'; hdrPill.style.color = 'var(--text-muted)'; }
+                if (hdrDot) hdrDot.style.background = '#94a3b8';
+                if (pillDot) pillDot.style.background = '#94a3b8';
+                if (hdrTxt) hdrTxt.innerText = 'TPMS \u2022 Terputus';
+                if (foot) { foot.innerText = 'Menampilkan data terakhir \u2022 Ketuk Segarkan untuk sambungkan USB'; foot.style.color = '#f59e0b'; }
+                if (setSt) { setSt.innerText = 'Terputus'; setSt.style.color = '#fbbf24'; }
             } else {
                 if (hdrPill) { hdrPill.style.background = 'rgba(148,163,184,0.12)'; hdrPill.style.borderColor = 'rgba(148,163,184,0.28)'; hdrPill.style.color = 'var(--text-muted)'; }
                 if (hdrDot) hdrDot.style.background = '#94a3b8';
@@ -9872,18 +9882,18 @@
             info.style.cssText = 'min-width:0; flex:1;';
 
             const title = document.createElement('div');
-            title.style.cssText = 'font-size:10.5px; font-weight:900; color:var(--text-primary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;';
+            title.style.cssText = 'font-size:12px; font-weight:900; color:var(--text-primary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;';
             title.textContent = (dev.productName || 'USB Device') + ' (' + (dev.chipType || 'USB') + ')';
 
             const sub = document.createElement('div');
-            sub.style.cssText = 'font-size:9px; font-weight:700; color:var(--text-muted);';
+            sub.style.cssText = 'font-size:11px; font-weight:700; color:var(--text-muted);';
             sub.textContent = (dev.vendorId || '') + ':' + (dev.productId || '') + (dev.likelyTpms ? ' \u2022 Kandidat TPMS' : '');
 
             info.appendChild(title);
             info.appendChild(sub);
 
             const btn = document.createElement('button');
-            btn.style.cssText = 'padding:4px 9px; border-radius:8px; background:var(--btn-primary); border:none; color:#fff; font-size:9.5px; font-weight:900; cursor:pointer; flex-shrink:0;';
+            btn.style.cssText = 'padding:5px 11px; border-radius:8px; background:var(--btn-primary); border:none; color:#fff; font-size:11.5px; font-weight:900; cursor:pointer; flex-shrink:0;';
             btn.textContent = 'Pilih';
             btn.onclick = function() {
                 connectUsbTpmsDevice(dev.deviceName || '');
@@ -9897,6 +9907,20 @@
 
     function connectUsbTpmsAuto() {
         connectUsbTpmsDevice('');
+    }
+
+    function refreshTpmsNow() {
+        if (tpmsState.demoActive) {
+            showToast('Mode Demo sedang aktif \u2014 matikan Demo untuk membaca sensor asli');
+            return;
+        }
+        if (tpmsState.connected && window.AndroidBridge && window.AndroidBridge.queryUsbTpms) {
+            try { window.AndroidBridge.queryUsbTpms(); } catch (_e) {}
+            showToast('Meminta pembacaan terbaru dari USB TPMS...');
+        } else {
+            connectUsbTpmsAuto();
+            showToast('Menyambungkan ulang USB TPMS...');
+        }
     }
 
     function connectUsbTpmsDevice(deviceName) {
@@ -10008,7 +10032,7 @@
             if (tpmsState.lastPacketAtMs > 0 && !tpmsState.demoActive) {
                 renderTpmsUi();
             }
-        }, 5000);
+        }, 1000);
 
         if (tpmsConfig.autoConnect && window.AndroidBridge && window.AndroidBridge.connectUsbTpms) {
             setTimeout(function() {

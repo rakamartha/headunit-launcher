@@ -17,6 +17,7 @@ import android.util.Log
 import org.json.JSONArray
 import org.json.JSONObject
 import java.util.ArrayDeque
+import java.util.concurrent.ConcurrentLinkedQueue
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 
@@ -34,6 +35,8 @@ internal class UsbTpmsManager(
         private const val TAG = "PangDashTPMS"
         const val ACTION_USB_PERMISSION = "com.pangdash.launcher.USB_TPMS_PERMISSION"
         private const val MAX_RAW_HEX_LOG = 10
+        private const val POLL_QUERY_INTERVAL_MS = 2500L
+        private const val SILENCE_RECONNECT_MS = 18000L
 
         private const val VID_CH340 = 0x1A86
         private const val VID_CP210X = 0x10C4
@@ -77,6 +80,7 @@ internal class UsbTpmsManager(
     private val running = AtomicBoolean(false)
     private val sessionSeq = AtomicInteger(0)
     private val parser = TpmsProtocol.StreamParser()
+    private val outboundQueue = ConcurrentLinkedQueue<Pair<ByteArray, String>>()
 
     private val stateLock = Any()
     private val tires = linkedMapOf(
@@ -291,19 +295,38 @@ internal class UsbTpmsManager(
     }
 
     fun requestQueryAll() {
-        sendRawCommand(TpmsProtocol.buildQueryAllCommand(), "QUERY_ALL")
+        enqueueCommand(TpmsProtocol.buildQueryAllCommand(), "QUERY_ALL")
+    }
+
+    /** Dipanggil saat headunit bangun dari tidur (onResume) agar pembacaan ban langsung segar. */
+    fun onHostResume() {
+        if (running.get()) {
+            requestQueryAll()
+            return
+        }
+        if (!autoConnectEnabled) return
+        val mgr = usbManager ?: return
+        val candidate = try {
+            mgr.deviceList.values.maxByOrNull { scoreTpmsCandidate(it) }
+                ?.takeIf { isLikelyTpmsDevice(it) && mgr.hasPermission(it) }
+        } catch (_: Throwable) {
+            null
+        }
+        if (candidate != null) {
+            openAndStartDevice(candidate)
+        }
     }
 
     fun startPairing(posKey: String) {
         val pos = TpmsProtocol.TirePos.fromKey(posKey) ?: return
         synchronized(stateLock) { pairingPosition = pos }
-        sendRawCommand(TpmsProtocol.buildPairSensorCommand(pos), "PAIR_${pos.key.uppercase()}")
+        enqueueCommand(TpmsProtocol.buildPairSensorCommand(pos), "PAIR_${pos.key.uppercase()}")
         onUpdate(buildSnapshotJson())
     }
 
     fun stopPairing() {
         synchronized(stateLock) { pairingPosition = null }
-        sendRawCommand(TpmsProtocol.buildStopPairCommand(), "STOP_PAIR")
+        enqueueCommand(TpmsProtocol.buildStopPairCommand(), "STOP_PAIR")
         onUpdate(buildSnapshotJson())
     }
 
@@ -311,7 +334,7 @@ internal class UsbTpmsManager(
         val a = TpmsProtocol.TirePos.fromKey(posAKey) ?: return
         val b = TpmsProtocol.TirePos.fromKey(posBKey) ?: return
         if (a == b) return
-        sendRawCommand(TpmsProtocol.buildSwapTiresCommand(a, b), "SWAP_${a.key.uppercase()}_${b.key.uppercase()}")
+        enqueueCommand(TpmsProtocol.buildSwapTiresCommand(a, b), "SWAP_${a.key.uppercase()}_${b.key.uppercase()}")
         synchronized(stateLock) {
             val snapA = tires[a]
             val snapB = tires[b]
@@ -323,17 +346,10 @@ internal class UsbTpmsManager(
         onUpdate(buildSnapshotJson())
     }
 
-    private fun sendRawCommand(frame: ByteArray, label: String) {
-        val conn = activeConnection ?: return
-        val ep = activeOutEndpoint ?: return
-        Thread({
-            try {
-                val written = conn.bulkTransfer(ep, frame, frame.size, 500)
-                Log.d(TAG, "Kirim $label (${TpmsProtocol.toHex(frame)}) -> $written byte")
-            } catch (e: Throwable) {
-                Log.w(TAG, "Gagal kirim perintah TPMS $label", e)
-            }
-        }, "PangDash-TPMS-TX").start()
+    private fun enqueueCommand(frame: ByteArray, label: String) {
+        if (!running.get()) return
+        if (outboundQueue.size > 16) outboundQueue.poll()
+        outboundQueue.offer(frame to label)
     }
 
     private fun openAndStartDevice(device: UsbDevice) {
@@ -341,6 +357,7 @@ internal class UsbTpmsManager(
         stopSession(notify = false)
         val seq = sessionSeq.incrementAndGet()
         running.set(true)
+        outboundQueue.clear()
         val chip = detectChipType(device)
         val label = formatDeviceLabel(device)
         activeChipLabel = chip.label
@@ -348,105 +365,194 @@ internal class UsbTpmsManager(
         onStatus("CONNECTING", "Menghubungkan ${chip.label} (${configuredBaudRate} bps)...", label)
 
         val thread = Thread({
-            runUsbReadLoop(seq, mgr, device, chip, label)
+            runUsbSessionLoop(seq, mgr, device.deviceName, label)
         }, "PangDash-TPMS-RX")
         workerThread = thread
         thread.start()
     }
 
-    private fun runUsbReadLoop(
+    /**
+     * Loop USB tunggal dengan polling QUERY_ALL otomatis setiap 2,5 detik dan pemulihan
+     * otomatis jika koneksi CH340/USB macet atau baru bangun dari sleep headunit.
+     */
+    private fun runUsbSessionLoop(
         seq: Int,
         mgr: UsbManager,
-        device: UsbDevice,
-        chip: ChipType,
-        label: String
+        initialDeviceName: String,
+        initialLabel: String
     ) {
-        var conn: UsbDeviceConnection? = null
-        var iface: UsbInterface? = null
-        try {
-            conn = mgr.openDevice(device)
-            if (conn == null) {
-                if (seq == sessionSeq.get()) {
+        var preferredName = initialDeviceName
+        var lastLabel = initialLabel
+        var retryAttempt = 0
+
+        while (running.get() && seq == sessionSeq.get() && !Thread.currentThread().isInterrupted) {
+            val device = resolvePermittedDevice(mgr, preferredName)
+            if (device == null) {
+                if (seq == sessionSeq.get() && running.get()) {
                     running.set(false)
-                    onStatus("ERROR", "Gagal membuka koneksi USB ($label).", label)
+                    onStatus("DISCONNECTED", "Receiver USB TPMS tidak terdeteksi / dicabut.", "")
                 }
                 return
             }
-            val selected = findBestInterfaceAndEndpoints(device, chip)
-            if (selected == null) {
-                conn.close()
-                if (seq == sessionSeq.get()) {
-                    running.set(false)
-                    onStatus("ERROR", "Endpoint USB serial/HID tidak ditemukan pada $label.", label)
-                }
-                return
-            }
-            iface = selected.first
-            val inEp = selected.second
-            val outEp = selected.third
+            preferredName = device.deviceName
+            val chip = detectChipType(device)
+            val label = formatDeviceLabel(device)
+            lastLabel = label
+            activeChipLabel = chip.label
+            activeDeviceLabel = "${device.deviceName} • ${chip.label}"
 
-            if (!conn.claimInterface(iface, true)) {
-                conn.close()
-                if (seq == sessionSeq.get()) {
-                    running.set(false)
-                    onStatus("ERROR", "Interface USB sedang dipakai aplikasi lain (tutup app TPMS bawaan).", label)
-                }
-                return
-            }
+            var conn: UsbDeviceConnection? = null
+            var iface: UsbInterface? = null
+            var needReconnect = false
 
-            activeConnection = conn
-            activeInterface = iface
-            activeOutEndpoint = outEp
-            parser.reset()
-
-            configureSerialChip(conn, chip, iface.id, configuredBaudRate)
-
-            if (seq == sessionSeq.get()) {
-                onStatus("CONNECTED", "Terhubung: ${chip.label} • ${configuredBaudRate} bps", label)
-            }
-
-            // Kirim query awal agar receiver segera mengirim data terakhir 4 ban & ID sensor.
-            if (outEp != null) {
-                val query = TpmsProtocol.buildQueryAllCommand()
-                try { conn.bulkTransfer(outEp, query, query.size, 400) } catch (_: Throwable) {}
-            }
-
-            val buf = ByteArray(inEp.maxPacketSize.coerceIn(64, 512))
-            var lastHeartbeatMs = System.currentTimeMillis()
-
-            while (running.get() && seq == sessionSeq.get() && !Thread.currentThread().isInterrupted) {
-                val read = conn.bulkTransfer(inEp, buf, buf.size, 450)
-                if (read > 0) {
-                    val hexSample = TpmsProtocol.toHex(buf, 0, read.coerceAtMost(24))
-                    val packets = parser.feed(buf, read)
-                    if (packets.isEmpty()) {
-                        appendRawHex("RAW: $hexSample")
-                    } else {
-                        for (pkt in packets) {
-                            handleParsedPacket(pkt)
+            try {
+                conn = mgr.openDevice(device)
+                if (conn == null) {
+                    needReconnect = true
+                } else {
+                    val selected = findBestInterfaceAndEndpoints(device, chip)
+                    if (selected == null) {
+                        if (seq == sessionSeq.get()) {
+                            running.set(false)
+                            onStatus("ERROR", "Endpoint USB serial/HID tidak ditemukan pada $label.", label)
                         }
-                        onUpdate(buildSnapshotJson())
+                        return
                     }
-                } else if (outEp != null && System.currentTimeMillis() - lastHeartbeatMs >= 8000L) {
-                    lastHeartbeatMs = System.currentTimeMillis()
-                    val hb = TpmsProtocol.buildHeartbeatCommand()
-                    try { conn.bulkTransfer(outEp, hb, hb.size, 300) } catch (_: Throwable) {}
+                    iface = selected.first
+                    val inEp = selected.second
+                    val outEp = selected.third
+
+                    if (!conn.claimInterface(iface, true)) {
+                        if (seq == sessionSeq.get()) {
+                            running.set(false)
+                            onStatus("ERROR", "Interface USB sedang dipakai aplikasi lain (tutup app TPMS bawaan).", label)
+                        }
+                        return
+                    }
+
+                    activeConnection = conn
+                    activeInterface = iface
+                    activeOutEndpoint = outEp
+                    parser.reset()
+                    retryAttempt = 0
+
+                    configureSerialChip(conn, chip, iface.id, configuredBaudRate)
+
+                    if (seq == sessionSeq.get()) {
+                        onStatus("CONNECTED", "Terhubung: ${chip.label} • ${configuredBaudRate} bps (Auto-Sync)", label)
+                    }
+
+                    // Kirim QUERY_ALL awal agar receiver segera mengirim pembacaan terbaru 4 ban.
+                    val nowStart = System.currentTimeMillis()
+                    var lastPollMs = nowStart
+                    var lastAnyRxMs = nowStart
+                    var pollCount = 0
+                    var consecutiveTxFailures = 0
+
+                    if (outEp != null) {
+                        val query = TpmsProtocol.buildQueryAllCommand()
+                        val w = try { conn.bulkTransfer(outEp, query, query.size, 400) } catch (_: Throwable) { -1 }
+                        if (w < 0) consecutiveTxFailures++
+                    }
+
+                    val buf = ByteArray(inEp.maxPacketSize.coerceIn(64, 512))
+
+                    while (running.get() && seq == sessionSeq.get() && !Thread.currentThread().isInterrupted) {
+                        // 1. Kirim perintah tertunda dari UI (Segarkan / Tukar Ban / Pairing) di thread tunggal.
+                        if (outEp != null) {
+                            while (true) {
+                                val nextCmd = outboundQueue.poll() ?: break
+                                val written = try {
+                                    conn.bulkTransfer(outEp, nextCmd.first, nextCmd.first.size, 400)
+                                } catch (_: Throwable) {
+                                    -1
+                                }
+                                Log.d(TAG, "Kirim ${nextCmd.second} (${TpmsProtocol.toHex(nextCmd.first)}) -> $written byte")
+                                if (written < 0) consecutiveTxFailures++ else consecutiveTxFailures = 0
+                            }
+                        }
+
+                        // 2. Baca paket masuk dari USB receiver (timeout singkat 350ms agar polling selalu tepat waktu).
+                        val read = conn.bulkTransfer(inEp, buf, buf.size, 350)
+                        val now = System.currentTimeMillis()
+                        if (read > 0) {
+                            lastAnyRxMs = now
+                            consecutiveTxFailures = 0
+                            val hexSample = TpmsProtocol.toHex(buf, 0, read.coerceAtMost(24))
+                            val packets = parser.feed(buf, read)
+                            if (packets.isEmpty()) {
+                                appendRawHex("RAW: $hexSample")
+                            } else {
+                                for (pkt in packets) {
+                                    handleParsedPacket(pkt)
+                                }
+                                onUpdate(buildSnapshotJson())
+                            }
+                        }
+
+                        // 3. Polling berkala QUERY_ALL (55 AA 06 07 00) setiap 2,5 detik — terpisah dari read>0!
+                        // Ini memastikan perubahan tekanan (mis. habis isi angin 27 -> 35 PSI) langsung terbaca otomatis.
+                        if (outEp != null && now - lastPollMs >= POLL_QUERY_INTERVAL_MS) {
+                            lastPollMs = now
+                            pollCount++
+                            val frame = if (pollCount % 4 == 0) {
+                                TpmsProtocol.buildHeartbeatCommand()
+                            } else {
+                                TpmsProtocol.buildQueryAllCommand()
+                            }
+                            val written = try {
+                                conn.bulkTransfer(outEp, frame, frame.size, 350)
+                            } catch (_: Throwable) {
+                                -1
+                            }
+                            if (written < 0) consecutiveTxFailures++ else consecutiveTxFailures = 0
+                        }
+
+                        // 4. Deteksi pipa USB macet / habis sleep: sambungkan ulang otomatis!
+                        if (consecutiveTxFailures >= 2 || (outEp != null && now - lastAnyRxMs >= SILENCE_RECONNECT_MS)) {
+                            Log.w(TAG, "USB TPMS tidak merespons (txFail=$consecutiveTxFailures, silence=${now - lastAnyRxMs}ms), menyambung ulang...")
+                            needReconnect = true
+                            break
+                        }
+                    }
+                }
+            } catch (e: Throwable) {
+                Log.w(TAG, "Loop USB TPMS terganggu: ${e.message}")
+                needReconnect = true
+            } finally {
+                try { if (iface != null) conn?.releaseInterface(iface) } catch (_: Throwable) {}
+                try { conn?.close() } catch (_: Throwable) {}
+                if (seq == sessionSeq.get()) {
+                    activeConnection = null
+                    activeInterface = null
+                    activeOutEndpoint = null
                 }
             }
-        } catch (e: Throwable) {
-            Log.w(TAG, "Loop USB TPMS berhenti", e)
-            if (seq == sessionSeq.get() && running.get()) {
-                running.set(false)
-                onStatus("ERROR", "Koneksi USB TPMS terputus: ${e.message ?: "I/O error"}", label)
+
+            if (!running.get() || seq != sessionSeq.get() || Thread.currentThread().isInterrupted) {
+                break
             }
-        } finally {
-            try { if (iface != null) conn?.releaseInterface(iface) } catch (_: Throwable) {}
-            try { conn?.close() } catch (_: Throwable) {}
-            if (seq == sessionSeq.get()) {
-                activeConnection = null
-                activeInterface = null
-                activeOutEndpoint = null
+            if (needReconnect) {
+                retryAttempt++
+                onStatus("CONNECTING", "Menyambung ulang USB TPMS (percobaan #$retryAttempt)...", lastLabel)
+                try {
+                    Thread.sleep((retryAttempt.coerceAtMost(4) * 1200L))
+                } catch (_: InterruptedException) {
+                    break
+                }
             }
+        }
+    }
+
+    private fun resolvePermittedDevice(mgr: UsbManager, preferredName: String): UsbDevice? {
+        return try {
+            val all = mgr.deviceList.values
+            val exact = all.firstOrNull { it.deviceName == preferredName && mgr.hasPermission(it) }
+            if (exact != null) return exact
+            all.maxByOrNull { scoreTpmsCandidate(it) }
+                ?.takeIf { isLikelyTpmsDevice(it) && mgr.hasPermission(it) }
+        } catch (_: Throwable) {
+            null
         }
     }
 

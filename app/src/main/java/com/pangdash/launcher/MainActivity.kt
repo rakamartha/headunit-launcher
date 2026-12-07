@@ -1192,6 +1192,7 @@ class MainActivity : Activity() {
             val canUseFineLocation = checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
             if (canUseFineLocation) startGpsTrackingSafely()
         } catch (_: Throwable) {}
+        try { usbTpmsManager?.onHostResume() } catch (_: Throwable) {}
         val update = pendingOtaUpdate
         if (update != null) {
             pendingOtaUpdate = null
