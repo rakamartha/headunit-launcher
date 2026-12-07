@@ -191,8 +191,8 @@
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            padding: 12px;
-            gap: 10px;
+            padding: 10px 12px;
+            gap: 8px;
             transition: background 0.35s ease;
         }
         .glass-card {
@@ -261,8 +261,8 @@
             left: 10px;
             right: 10px;
             z-index: 24;
-            height: 58px;
-            padding: 0 12px;
+            height: 64px;
+            padding: 0 13px;
             border-radius: 15px;
             display: flex;
             align-items: center;
@@ -272,14 +272,14 @@
         .ev-source-chip {
             display: inline-flex;
             align-items: center;
-            gap: 3px;
-            padding: 1.5px 7px;
+            gap: 4px;
+            padding: 2px 8px;
             border-radius: 999px;
             background: rgba(56, 189, 248, 0.14);
             color: var(--accent-main) !important;
-            font-size: 9px;
+            font-size: 11px;
             font-weight: 900;
-            letter-spacing: 0.06em;
+            letter-spacing: 0.05em;
             cursor: pointer;
             flex-shrink: 0;
         }
@@ -290,8 +290,8 @@
         .ev-vol-capsule {
             display: flex;
             align-items: center;
-            gap: 5px;
-            padding: 4px 10px 4px 7px;
+            gap: 6px;
+            padding: 5px 11px 5px 8px;
             border-radius: 999px;
             background: var(--squircle-bg);
             border: 1px solid var(--card-border);
@@ -299,14 +299,14 @@
         }
         .ev-media-popover {
             position: absolute;
-            bottom: 74px;
+            bottom: 80px;
             left: 10px;
             z-index: 32;
-            padding: 6px;
+            padding: 7px;
             border-radius: 14px;
             display: flex;
             align-items: center;
-            gap: 5px;
+            gap: 6px;
         }
         .glass-active, #btn-play {
             box-shadow:
@@ -378,9 +378,9 @@
         .leaflet-control-attribution a { color: #d4d4d8 !important; }
 
         /* Fallback Layout Classes */
-        .hu-header { height: 40px; display: flex; align-items: center; justify-content: space-between; padding: 0 12px; border-radius: 14px; }
-        .hu-main { height: 580px; overflow: hidden; position: relative; }
-        .hu-dock { height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 12px; border-radius: 16px; }
+        .hu-header { height: 46px; display: flex; align-items: center; justify-content: space-between; padding: 0 12px; border-radius: 14px; }
+        .hu-main { height: 576px; overflow: hidden; position: relative; }
+        .hu-dock { height: 62px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 12px; border-radius: 16px; }
         .hu-home-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 12px; height: 100%; }
         .col-4 { grid-column: span 4 / span 4; }
         .col-5 { grid-column: span 5 / span 5; }
@@ -566,16 +566,16 @@
         .ev-gear-chip {
             display: inline-flex;
             align-items: center;
-            gap: 6px;
+            gap: 5px;
             padding: 2px 4px;
-            font-size: 11px;
+            font-size: 13px;
             font-weight: 900;
-            letter-spacing: 0.06em;
+            letter-spacing: 0.05em;
         }
         .ev-gear-chip span {
-            opacity: 0.32;
+            opacity: 0.34;
             color: var(--text-primary);
-            padding: 1px 5px;
+            padding: 2px 6px;
             border-radius: 6px;
             transition: opacity 0.18s ease, color 0.18s ease, background 0.18s ease;
         }
@@ -585,17 +585,17 @@
             color: var(--accent-main);
         }
         .ev-dock-shortcut {
-            height: 36px;
-            min-width: 82px;
-            max-width: 118px;
-            padding: 0 9px;
-            border-radius: 10px;
+            height: 42px;
+            min-width: 96px;
+            max-width: 142px;
+            padding: 0 11px;
+            border-radius: 11px;
             background: var(--squircle-bg);
             border: 1px solid var(--card-border);
             color: var(--text-primary);
             display: inline-flex;
             align-items: center;
-            gap: 6px;
+            gap: 8px;
             cursor: pointer;
             overflow: hidden;
             flex-shrink: 0;
@@ -605,9 +605,9 @@
             transform: scale(0.97);
         }
         .ev-style-btn {
-            padding: 6px 6px;
+            padding: 7px 6px;
             border-radius: 9px;
-            font-size: 10px;
+            font-size: 12px;
             font-weight: 800;
             border: 1px solid var(--border-faint);
             background: var(--squircle-bg);
@@ -648,9 +648,9 @@
         .slide-pill-btn {
             padding: 5px 11px;
             border-radius: 999px;
-            font-size: 10px;
+            font-size: 12px;
             font-weight: 800;
-            letter-spacing: 0.04em;
+            letter-spacing: 0.03em;
             border: 1px solid transparent;
             color: var(--text-muted);
             background: transparent;
@@ -658,18 +658,18 @@
             transition: all 0.2s ease;
             display: inline-flex;
             align-items: center;
-            gap: 5px;
+            gap: 6px;
             white-space: nowrap;
         }
         .tpms-chip {
             background: var(--panel-dark-bg);
             border: 1px solid var(--card-border);
-            border-radius: 9px;
-            padding: 4px 7px;
+            border-radius: 10px;
+            padding: 5px 9px;
             cursor: pointer;
             transition: all 0.2s ease;
             backdrop-filter: blur(8px);
-            min-width: 78px;
+            min-width: 92px;
         }
         .tpms-chip.alert {
             background: rgba(239, 68, 68, 0.28);
@@ -718,9 +718,9 @@
             box-shadow: 0 0 14px var(--accent-glow);
         }
         .fuel-chip {
-            padding: 3px 7px;
-            border-radius: 7px;
-            font-size: 9px;
+            padding: 4px 9px;
+            border-radius: 8px;
+            font-size: 11px;
             font-weight: 800;
             border: 1px solid var(--border-faint);
             background: rgba(0,0,0,0.28);
@@ -1293,8 +1293,8 @@
                         <h3 style="font-size:16px; font-weight:900; color:var(--text-primary); margin:2px 0 0 0;">Pengaturan Receiver &amp; Sensor Ban</h3>
                     </div>
                     <div style="display:flex; align-items:center; gap:8px;">
-                        <span id="tpms-modal-status-badge" style="font-size:10px; font-weight:900; padding:4px 10px; border-radius:999px; background:rgba(148,163,184,0.16); color:var(--text-muted);">Siaga</span>
-                        <button onclick="closeTpmsSetupModal()" style="width:30px; height:30px; border-radius:999px; background:var(--squircle-bg); border:1px solid var(--border-subtle); color:var(--text-primary); font-size:15px; font-weight:900; cursor:pointer;">&times;</button>
+                        <span id="tpms-modal-status-badge" style="font-size:12px; font-weight:900; padding:4px 11px; border-radius:999px; background:rgba(148,163,184,0.16); color:var(--text-muted);">Siaga</span>
+                        <button onclick="closeTpmsSetupModal()" style="width:32px; height:32px; border-radius:999px; background:var(--squircle-bg); border:1px solid var(--border-subtle); color:var(--text-primary); font-size:17px; font-weight:900; cursor:pointer;">&times;</button>
                     </div>
                 </div>
 
@@ -1302,17 +1302,17 @@
                 <div style="display:grid; grid-template-columns:1.15fr 1fr; gap:10px;">
                     <div style="padding:11px 12px; border-radius:13px; background:var(--squircle-bg); border:1px solid var(--border-faint); display:flex; flex-direction:column; gap:8px;">
                         <div style="display:flex; justify-content:space-between; align-items:center;">
-                            <span style="font-size:10.5px; font-weight:900; color:var(--accent-main);">1. RECEIVER USB TPMS</span>
+                            <span style="font-size:12px; font-weight:900; color:var(--accent-main);">1. RECEIVER USB TPMS</span>
                             <div style="display:flex; gap:5px;">
-                                <button onclick="refreshUsbTpmsDeviceList()" style="padding:4px 9px; border-radius:8px; background:var(--panel-bg); border:1px solid var(--border-subtle); color:var(--text-primary); font-size:10px; font-weight:800; cursor:pointer;">Pindai USB</button>
-                                <button id="btn-tpms-connect-auto" onclick="connectUsbTpmsAuto()" style="padding:4px 10px; border-radius:8px; background:var(--btn-primary); border:none; color:#fff; font-size:10px; font-weight:900; cursor:pointer;">Hubungkan</button>
-                                <button id="btn-tpms-disconnect" onclick="disconnectUsbTpms()" style="padding:4px 9px; border-radius:8px; background:rgba(239,68,68,0.18); border:1px solid rgba(248,113,113,0.4); color:#f87171; font-size:10px; font-weight:800; cursor:pointer;">Putus</button>
+                                <button onclick="refreshUsbTpmsDeviceList()" style="padding:5px 10px; border-radius:8px; background:var(--panel-bg); border:1px solid var(--border-subtle); color:var(--text-primary); font-size:11.5px; font-weight:800; cursor:pointer;">Pindai USB</button>
+                                <button id="btn-tpms-connect-auto" onclick="connectUsbTpmsAuto()" style="padding:5px 11px; border-radius:8px; background:var(--btn-primary); border:none; color:#fff; font-size:11.5px; font-weight:900; cursor:pointer;">Hubungkan</button>
+                                <button id="btn-tpms-disconnect" onclick="disconnectUsbTpms()" style="padding:5px 10px; border-radius:8px; background:rgba(239,68,68,0.18); border:1px solid rgba(248,113,113,0.4); color:#f87171; font-size:11.5px; font-weight:800; cursor:pointer;">Putus</button>
                             </div>
                         </div>
                         <div id="tpms-usb-device-list" style="display:flex; flex-direction:column; gap:5px; max-height:92px; overflow-y:auto;">
-                            <div style="font-size:10.5px; color:var(--text-muted);">Colokkan receiver USB TPMS ke port USB headunit lalu tekan Pindai USB.</div>
+                            <div style="font-size:12px; color:var(--text-muted);">Colokkan receiver USB TPMS ke port USB headunit lalu tekan Pindai USB.</div>
                         </div>
-                        <label style="display:flex; align-items:center; gap:7px; font-size:10.5px; font-weight:700; color:var(--text-muted); cursor:pointer;">
+                        <label style="display:flex; align-items:center; gap:7px; font-size:11.5px; font-weight:700; color:var(--text-muted); cursor:pointer;">
                             <input id="tpms-auto-connect-chk" type="checkbox" checked onchange="saveTpmsConfigFromModal()" />
                             <span>Hubungkan otomatis saat USB receiver dicolok / headunit menyala</span>
                         </label>
@@ -1320,33 +1320,33 @@
 
                     <!-- Batas Alarm & Satuan -->
                     <div style="padding:11px 12px; border-radius:13px; background:var(--squircle-bg); border:1px solid var(--border-faint); display:flex; flex-direction:column; gap:7px;">
-                        <span style="font-size:10.5px; font-weight:900; color:#f59e0b;">2. BATAS ALARM &amp; SATUAN</span>
+                        <span style="font-size:12px; font-weight:900; color:#f59e0b;">2. BATAS ALARM &amp; SATUAN</span>
                         <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:6px;">
                             <div>
-                                <div style="font-size:9px; font-weight:800; color:var(--text-muted); margin-bottom:2px;">MIN (PSI)</div>
-                                <input id="tpms-min-psi-input" type="number" min="15" max="45" value="28" onchange="saveTpmsConfigFromModal()" style="width:100%; padding:5px 7px; border-radius:8px; background:var(--input-bg); border:1px solid var(--border-subtle); color:var(--text-primary); font-size:12px; font-weight:900;" />
+                                <div style="font-size:11px; font-weight:800; color:var(--text-muted); margin-bottom:2px;">MIN (PSI)</div>
+                                <input id="tpms-min-psi-input" type="number" min="15" max="45" value="28" onchange="saveTpmsConfigFromModal()" style="width:100%; padding:6px 8px; border-radius:8px; background:var(--input-bg); border:1px solid var(--border-subtle); color:var(--text-primary); font-size:13.5px; font-weight:900;" />
                             </div>
                             <div>
-                                <div style="font-size:9px; font-weight:800; color:var(--text-muted); margin-bottom:2px;">MAKS (PSI)</div>
-                                <input id="tpms-max-psi-input" type="number" min="30" max="80" value="42" onchange="saveTpmsConfigFromModal()" style="width:100%; padding:5px 7px; border-radius:8px; background:var(--input-bg); border:1px solid var(--border-subtle); color:var(--text-primary); font-size:12px; font-weight:900;" />
+                                <div style="font-size:11px; font-weight:800; color:var(--text-muted); margin-bottom:2px;">MAKS (PSI)</div>
+                                <input id="tpms-max-psi-input" type="number" min="30" max="80" value="42" onchange="saveTpmsConfigFromModal()" style="width:100%; padding:6px 8px; border-radius:8px; background:var(--input-bg); border:1px solid var(--border-subtle); color:var(--text-primary); font-size:13.5px; font-weight:900;" />
                             </div>
                             <div>
-                                <div style="font-size:9px; font-weight:800; color:var(--text-muted); margin-bottom:2px;">SUHU (°C)</div>
-                                <input id="tpms-max-temp-input" type="number" min="45" max="90" value="65" onchange="saveTpmsConfigFromModal()" style="width:100%; padding:5px 7px; border-radius:8px; background:var(--input-bg); border:1px solid var(--border-subtle); color:var(--text-primary); font-size:12px; font-weight:900;" />
+                                <div style="font-size:11px; font-weight:800; color:var(--text-muted); margin-bottom:2px;">SUHU (°C)</div>
+                                <input id="tpms-max-temp-input" type="number" min="45" max="90" value="65" onchange="saveTpmsConfigFromModal()" style="width:100%; padding:6px 8px; border-radius:8px; background:var(--input-bg); border:1px solid var(--border-subtle); color:var(--text-primary); font-size:13.5px; font-weight:900;" />
                             </div>
                         </div>
                         <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
-                            <div style="display:flex; gap:4px;">
+                            <div style="display:flex; gap:5px;">
                                 <button id="tpms-unit-psi" onclick="setTpmsUnit('PSI')" class="fuel-chip active">PSI</button>
                                 <button id="tpms-unit-bar" onclick="setTpmsUnit('Bar')" class="fuel-chip">Bar</button>
                                 <button id="tpms-unit-kpa" onclick="setTpmsUnit('kPa')" class="fuel-chip">kPa</button>
                             </div>
-                            <label style="display:flex; align-items:center; gap:5px; font-size:10px; font-weight:800; color:var(--text-primary); cursor:pointer;">
+                            <label style="display:flex; align-items:center; gap:5px; font-size:12px; font-weight:800; color:var(--text-primary); cursor:pointer;">
                                 <input id="tpms-sound-chk" type="checkbox" checked onchange="saveTpmsConfigFromModal()" />
                                 <span>Alarm Suara</span>
                             </label>
                         </div>
-                        <label style="display:flex; align-items:center; gap:5px; font-size:10px; font-weight:700; color:var(--text-muted); cursor:pointer;">
+                        <label style="display:flex; align-items:center; gap:5px; font-size:11.5px; font-weight:700; color:var(--text-muted); cursor:pointer;">
                             <input id="tpms-cluster-overlay-chk" type="checkbox" checked onchange="saveTpmsConfigFromModal()" />
                             <span>Tampilkan 4 chip tekanan ban di sudut mobil 3D kiri</span>
                         </label>
@@ -1357,48 +1357,48 @@
                 <div style="display:grid; grid-template-columns:1fr 1.15fr; gap:10px;">
                     <div style="padding:11px 12px; border-radius:13px; background:var(--squircle-bg); border:1px solid var(--border-faint); display:flex; flex-direction:column; gap:7px;">
                         <div style="display:flex; justify-content:space-between; align-items:center;">
-                            <span style="font-size:10.5px; font-weight:900; color:#10b981;">3. PAIRING SENSOR BARU</span>
-                            <button onclick="stopTpmsSensorPairing()" style="padding:3px 8px; border-radius:7px; background:var(--panel-bg); border:1px solid var(--border-subtle); color:var(--text-muted); font-size:9.5px; font-weight:800; cursor:pointer;">Hentikan</button>
+                            <span style="font-size:12px; font-weight:900; color:#10b981;">3. PAIRING SENSOR BARU</span>
+                            <button onclick="stopTpmsSensorPairing()" style="padding:4px 9px; border-radius:7px; background:var(--panel-bg); border:1px solid var(--border-subtle); color:var(--text-muted); font-size:11px; font-weight:800; cursor:pointer;">Hentikan</button>
                         </div>
                         <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:5px;">
-                            <button id="btn-pair-fl" onclick="startTpmsSensorPairing('fl')" style="padding:6px 4px; border-radius:9px; background:var(--panel-bg); border:1px solid var(--border-subtle); color:var(--text-primary); font-size:10.5px; font-weight:900; cursor:pointer;">Pair FL</button>
-                            <button id="btn-pair-fr" onclick="startTpmsSensorPairing('fr')" style="padding:6px 4px; border-radius:9px; background:var(--panel-bg); border:1px solid var(--border-subtle); color:var(--text-primary); font-size:10.5px; font-weight:900; cursor:pointer;">Pair FR</button>
-                            <button id="btn-pair-rl" onclick="startTpmsSensorPairing('rl')" style="padding:6px 4px; border-radius:9px; background:var(--panel-bg); border:1px solid var(--border-subtle); color:var(--text-primary); font-size:10.5px; font-weight:900; cursor:pointer;">Pair RL</button>
-                            <button id="btn-pair-rr" onclick="startTpmsSensorPairing('rr')" style="padding:6px 4px; border-radius:9px; background:var(--panel-bg); border:1px solid var(--border-subtle); color:var(--text-primary); font-size:10.5px; font-weight:900; cursor:pointer;">Pair RR</button>
+                            <button id="btn-pair-fl" onclick="startTpmsSensorPairing('fl')" style="padding:7px 4px; border-radius:9px; background:var(--panel-bg); border:1px solid var(--border-subtle); color:var(--text-primary); font-size:12px; font-weight:900; cursor:pointer;">Pair FL</button>
+                            <button id="btn-pair-fr" onclick="startTpmsSensorPairing('fr')" style="padding:7px 4px; border-radius:9px; background:var(--panel-bg); border:1px solid var(--border-subtle); color:var(--text-primary); font-size:12px; font-weight:900; cursor:pointer;">Pair FR</button>
+                            <button id="btn-pair-rl" onclick="startTpmsSensorPairing('rl')" style="padding:7px 4px; border-radius:9px; background:var(--panel-bg); border:1px solid var(--border-subtle); color:var(--text-primary); font-size:12px; font-weight:900; cursor:pointer;">Pair RL</button>
+                            <button id="btn-pair-rr" onclick="startTpmsSensorPairing('rr')" style="padding:7px 4px; border-radius:9px; background:var(--panel-bg); border:1px solid var(--border-subtle); color:var(--text-primary); font-size:12px; font-weight:900; cursor:pointer;">Pair RR</button>
                         </div>
-                        <div id="tpms-pair-hint" style="font-size:10px; color:var(--text-muted); line-height:1.35;">
+                        <div id="tpms-pair-hint" style="font-size:11.5px; color:var(--text-muted); line-height:1.35;">
                             Pilih posisi ban, lalu pasang/lepaskan tutup sensor (atau kempiskan 3–5 detik) hingga ID sensor terbaca.
                         </div>
                     </div>
 
                     <div style="padding:11px 12px; border-radius:13px; background:var(--squircle-bg); border:1px solid var(--border-faint); display:flex; flex-direction:column; gap:7px;">
-                        <span style="font-size:10.5px; font-weight:900; color:var(--accent-main);">4. KALIBRASI SERIAL &amp; LOG HEX USB</span>
+                        <span style="font-size:12px; font-weight:900; color:var(--accent-main);">4. KALIBRASI SERIAL &amp; LOG HEX USB</span>
                         <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:5px;">
-                            <select id="tpms-baud-select" onchange="saveTpmsConfigFromModal()" style="padding:5px 6px; border-radius:8px; background:var(--input-bg); border:1px solid var(--border-subtle); color:var(--text-primary); font-size:10px; font-weight:800;">
+                            <select id="tpms-baud-select" onchange="saveTpmsConfigFromModal()" style="padding:6px 6px; border-radius:8px; background:var(--input-bg); border:1px solid var(--border-subtle); color:var(--text-primary); font-size:11.5px; font-weight:800;">
                                 <option value="19200">19200 bps</option>
                                 <option value="9600">9600 bps</option>
                                 <option value="38400">38400 bps</option>
                                 <option value="115200">115200 bps</option>
                             </select>
-                            <select id="tpms-pscale-select" onchange="saveTpmsConfigFromModal()" style="padding:5px 6px; border-radius:8px; background:var(--input-bg); border:1px solid var(--border-subtle); color:var(--text-primary); font-size:10px; font-weight:800;">
+                            <select id="tpms-pscale-select" onchange="saveTpmsConfigFromModal()" style="padding:6px 6px; border-radius:8px; background:var(--input-bg); border:1px solid var(--border-subtle); color:var(--text-primary); font-size:11.5px; font-weight:800;">
                                 <option value="kpa_344">3,44 kPa (Umum)</option>
                                 <option value="direct_psi">Langsung PSI</option>
                                 <option value="kpa_250">Skala 2,5 kPa</option>
                             </select>
-                            <select id="tpms-tscale-select" onchange="saveTpmsConfigFromModal()" style="padding:5px 6px; border-radius:8px; background:var(--input-bg); border:1px solid var(--border-subtle); color:var(--text-primary); font-size:10px; font-weight:800;">
+                            <select id="tpms-tscale-select" onchange="saveTpmsConfigFromModal()" style="padding:6px 6px; border-radius:8px; background:var(--input-bg); border:1px solid var(--border-subtle); color:var(--text-primary); font-size:11.5px; font-weight:800;">
                                 <option value="offset_50">raw - 50°C</option>
                                 <option value="direct_c">Langsung °C</option>
                                 <option value="fahrenheit">Fahrenheit</option>
                             </select>
                         </div>
-                        <div id="tpms-raw-hex-box" class="tnum" style="font-family:monospace; font-size:9.5px; color:var(--text-muted); background:var(--input-bg); border:1px solid var(--border-faint); border-radius:8px; padding:6px 8px; height:52px; overflow-y:auto; white-space:pre-line;">Menunggu paket USB 55 AA...</div>
+                        <div id="tpms-raw-hex-box" class="tnum" style="font-family:monospace; font-size:11px; color:var(--text-muted); background:var(--input-bg); border:1px solid var(--border-faint); border-radius:8px; padding:6px 8px; height:52px; overflow-y:auto; white-space:pre-line;">Menunggu paket USB 55 AA...</div>
                     </div>
                 </div>
 
                 <!-- Baris 3: Simulasi Uji Coba Alarm (Bisa Dicoba Sebelum Receiver Dicolok) -->
                 <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; padding-top:2px;">
                     <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
-                        <span style="font-size:10px; font-weight:900; color:var(--text-muted);">UJI DEMO:</span>
+                        <span style="font-size:11.5px; font-weight:900; color:var(--text-muted);">UJI DEMO:</span>
                         <button onclick="startTpmsDemoScenario('normal')" class="fuel-chip">Normal</button>
                         <button onclick="startTpmsDemoScenario('flat')" class="fuel-chip">Kempes RR</button>
                         <button onclick="startTpmsDemoScenario('leak')" class="fuel-chip">Bocor FL</button>
@@ -1406,94 +1406,94 @@
                         <button onclick="startTpmsDemoScenario('lowbat')" class="fuel-chip">Baterai RL</button>
                         <button onclick="stopTpmsDemoMode()" class="fuel-chip" style="color:#fca5a5;">Stop Demo</button>
                     </div>
-                    <button onclick="closeTpmsSetupModal()" style="padding:8px 20px; border-radius:10px; background:var(--btn-primary); border:none; color:#ffffff; font-size:11.5px; font-weight:900; cursor:pointer;">Selesai</button>
+                    <button onclick="closeTpmsSetupModal()" style="padding:9px 22px; border-radius:10px; background:var(--btn-primary); border:none; color:#ffffff; font-size:13px; font-weight:900; cursor:pointer;">Selesai</button>
                 </div>
             </div>
         </div>
 
-        <!-- 1. STATUS BAR ATAS EV COCKPIT FRAMELESS (40px ALA TESLA) -->
+        <!-- 1. STATUS BAR ATAS EV COCKPIT FRAMELESS (46px OTOMOTIF JELAS) -->
         <header class="hu-header glass-card shrink-0">
             <div style="display:flex; align-items:center; gap:7px; min-width:0;">
-                <img src="pangdash-logo.png" alt="PangDash" style="width:24px; height:24px; border-radius:7px; object-fit:cover; border:1px solid var(--border-subtle);" />
-                <span id="net-dot" style="width:7px; height:7px; border-radius:999px; background:#10b981; flex-shrink:0;"></span>
-                <span id="vehicle-brand" style="font-size:13px; font-weight:900; letter-spacing:0.14em; color:var(--text-primary); white-space:nowrap;">PANGDASH</span>
-                <span style="opacity:0.25; font-size:11px;">|</span>
+                <img src="pangdash-logo.png" alt="PangDash" style="width:28px; height:28px; border-radius:8px; object-fit:cover; border:1px solid var(--border-subtle);" />
+                <span id="net-dot" style="width:8px; height:8px; border-radius:999px; background:#10b981; flex-shrink:0;"></span>
+                <span id="vehicle-brand" style="font-size:15px; font-weight:900; letter-spacing:0.12em; color:var(--text-primary); white-space:nowrap;">PANGDASH</span>
+                <span style="opacity:0.25; font-size:12px;">|</span>
                 <div id="ev-gear-indicator" class="ev-gear-chip" title="Status berkendara otomatis dari kecepatan">
                     <span data-gear="P" class="active">P</span>
                     <span data-gear="R">R</span>
                     <span data-gear="N">N</span>
                     <span data-gear="D">D</span>
                 </div>
-                <span style="opacity:0.25; font-size:11px;">|</span>
-                <span style="font-size:11px; font-weight:700; color:var(--text-muted); white-space:nowrap;">29°C</span>
+                <span style="opacity:0.25; font-size:12px;">|</span>
+                <span style="font-size:13px; font-weight:800; color:var(--text-muted); white-space:nowrap;">29°C</span>
                 <span id="trip-badge" class="hidden">MODE: PRIBADI</span>
-                <button id="hdr-obd-pill" onclick="handleHeaderObdPillClick()" title="Status OBD-II — Ketuk untuk buka panel OBD-II & BBM" style="font-size:9.5px; font-weight:800; padding:3px 8px; border-radius:999px; background:rgba(148,163,184,0.12); border:1px solid rgba(148,163,184,0.28); color:var(--text-muted); display:inline-flex; align-items:center; gap:5px; cursor:pointer; white-space:nowrap;">
-                    <span id="hdr-obd-dot" style="width:6px; height:6px; border-radius:999px; background:#94a3b8;"></span>
+                <button id="hdr-obd-pill" onclick="handleHeaderObdPillClick()" title="Status OBD-II — Ketuk untuk buka panel OBD-II & BBM" style="font-size:11.5px; font-weight:800; padding:4px 9px; border-radius:999px; background:rgba(148,163,184,0.12); border:1px solid rgba(148,163,184,0.28); color:var(--text-muted); display:inline-flex; align-items:center; gap:5px; cursor:pointer; white-space:nowrap;">
+                    <span id="hdr-obd-dot" style="width:7px; height:7px; border-radius:999px; background:#94a3b8;"></span>
                     <span id="hdr-obd-text" class="tnum">OBD &bull; Siap</span>
                 </button>
-                <button id="hdr-tpms-pill" onclick="handleHeaderTpmsPillClick()" title="Status USB TPMS 4 Ban — Ketuk untuk buka panel Ban / TPMS" style="font-size:9.5px; font-weight:800; padding:3px 8px; border-radius:999px; background:rgba(148,163,184,0.12); border:1px solid rgba(148,163,184,0.28); color:var(--text-muted); display:inline-flex; align-items:center; gap:5px; cursor:pointer; white-space:nowrap;">
-                    <span id="hdr-tpms-dot" style="width:6px; height:6px; border-radius:999px; background:#94a3b8;"></span>
+                <button id="hdr-tpms-pill" onclick="handleHeaderTpmsPillClick()" title="Status USB TPMS 4 Ban — Ketuk untuk buka panel Ban / TPMS" style="font-size:11.5px; font-weight:800; padding:4px 9px; border-radius:999px; background:rgba(148,163,184,0.12); border:1px solid rgba(148,163,184,0.28); color:var(--text-muted); display:inline-flex; align-items:center; gap:5px; cursor:pointer; white-space:nowrap;">
+                    <span id="hdr-tpms-dot" style="width:7px; height:7px; border-radius:999px; background:#94a3b8;"></span>
                     <span id="hdr-tpms-text" class="tnum">TPMS &bull; Siaga</span>
                 </button>
             </div>
 
-            <div style="display:flex; align-items:baseline; gap:7px; flex-shrink:0;">
-                <span id="clock-text" style="font-size:18px; font-weight:900; color:var(--text-primary);">09:45</span>
-                <span id="date-text" style="font-size:11px; font-weight:600; color:var(--text-muted);">Sel, 10 Nov 2026</span>
+            <div style="display:flex; align-items:baseline; gap:8px; flex-shrink:0;">
+                <span id="clock-text" style="font-size:22px; font-weight:900; color:var(--text-primary);">09:45</span>
+                <span id="date-text" style="font-size:13px; font-weight:700; color:var(--text-muted);">Sel, 10 Nov 2026</span>
             </div>
 
             <!-- Pojok Kanan Atas: Mode Perjalanan Ringkas + Gaya EV + Bar Brightness -->
             <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
                 <div style="display:inline-flex; align-items:center; gap:2px; padding:2px; border-radius:999px; background:var(--card-bg); border:1px solid var(--card-border);">
-                    <button onclick="setTripCategory('PRIBADI')" id="cat-pribadi" class="glass-active" style="padding:3px 8px; border-radius:999px; font-size:9.5px; font-weight:900; background:var(--btn-primary); color:#fff; border:none; cursor:pointer;">PRIBADI</button>
-                    <button onclick="setTripCategory('KERJA')" id="cat-kerja" style="padding:3px 8px; border-radius:999px; font-size:9.5px; font-weight:900; background:transparent; color:var(--text-muted); border:none; cursor:pointer;">KERJA</button>
+                    <button onclick="setTripCategory('PRIBADI')" id="cat-pribadi" class="glass-active" style="padding:4px 9px; border-radius:999px; font-size:11.5px; font-weight:900; background:var(--btn-primary); color:#fff; border:none; cursor:pointer;">PRIBADI</button>
+                    <button onclick="setTripCategory('KERJA')" id="cat-kerja" style="padding:4px 9px; border-radius:999px; font-size:11.5px; font-weight:900; background:transparent; color:var(--text-muted); border:none; cursor:pointer;">KERJA</button>
                 </div>
-                <button id="btn-ev-style-quick" onclick="cycleEvThemeMode()" title="Ganti Gaya EV (Auto Siang/Malam, Tesla Gelap, SU7 Electric, BYD Siang)" style="padding:4px 9px; border-radius:999px; background:var(--card-bg); border:1px solid var(--card-border); color:var(--accent-main); font-size:9.5px; font-weight:900; letter-spacing:0.05em; cursor:pointer; white-space:nowrap;">EV: AUTO</button>
+                <button id="btn-ev-style-quick" onclick="cycleEvThemeMode()" title="Ganti Gaya EV (Auto Siang/Malam, Tesla Gelap, SU7 Electric, BYD Siang)" style="padding:5px 10px; border-radius:999px; background:var(--card-bg); border:1px solid var(--card-border); color:var(--accent-main); font-size:11.5px; font-weight:900; letter-spacing:0.04em; cursor:pointer; white-space:nowrap;">EV: AUTO</button>
                 <div style="display:flex; align-items:center; gap:5px; background:var(--card-bg); border:1px solid var(--card-border); padding:3px 8px; border-radius:999px;">
-                    <span style="display:inline-flex;align-items:center;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--accent-main)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></span>
-                    <button class="ev-btn-sub" onclick="adjustBrightness(-10)" style="width:19px; height:19px; border-radius:999px; background:var(--squircle-bg); color:var(--text-primary); border:none; font-size:11px; font-weight:800;">-</button>
-                    <input id="brightness-slider" type="range" min="20" max="100" value="90" title="Kecerahan minimum 20% agar layar tetap terlihat" ontouchstart="isUserDraggingBrightness=true" ontouchend="isUserDraggingBrightness=false" onmousedown="isUserDraggingBrightness=true" onmouseup="isUserDraggingBrightness=false" oninput="setBrightness(this.value)" onchange="isUserDraggingBrightness=false; setBrightness(this.value)" style="width:54px; height:5px;">
-                    <button class="ev-btn-sub" onclick="adjustBrightness(10)" style="width:19px; height:19px; border-radius:999px; background:var(--squircle-bg); color:var(--text-primary); border:none; font-size:11px; font-weight:800;">+</button>
-                    <span id="brightness-val" class="tnum" style="font-size:10px; font-weight:800; min-width:26px; text-align:right; color:var(--text-muted);">95%</span>
-                    <button id="btn-auto-brightness" onclick="toggleAutoBrightness()" title="Kecerahan otomatis: Siang (06:00-17:59) 100%, Malam (18:00-05:59) 20%" style="padding:2px 6px; border-radius:999px; background:var(--btn-primary); border:1px solid var(--accent-light); color:#fff; font-size:9px; font-weight:900; cursor:pointer; white-space:nowrap;">Auto</button>
+                    <span style="display:inline-flex;align-items:center;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--accent-main)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></span>
+                    <button class="ev-btn-sub" onclick="adjustBrightness(-10)" style="width:22px; height:22px; border-radius:999px; background:var(--squircle-bg); color:var(--text-primary); border:none; font-size:13px; font-weight:900;">-</button>
+                    <input id="brightness-slider" type="range" min="20" max="100" value="90" title="Kecerahan minimum 20% agar layar tetap terlihat" ontouchstart="isUserDraggingBrightness=true" ontouchend="isUserDraggingBrightness=false" onmousedown="isUserDraggingBrightness=true" onmouseup="isUserDraggingBrightness=false" oninput="setBrightness(this.value)" onchange="isUserDraggingBrightness=false; setBrightness(this.value)" style="width:50px; height:5px;">
+                    <button class="ev-btn-sub" onclick="adjustBrightness(10)" style="width:22px; height:22px; border-radius:999px; background:var(--squircle-bg); color:var(--text-primary); border:none; font-size:13px; font-weight:900;">+</button>
+                    <span id="brightness-val" class="tnum" style="font-size:12px; font-weight:800; min-width:30px; text-align:right; color:var(--text-muted);">95%</span>
+                    <button id="btn-auto-brightness" onclick="toggleAutoBrightness()" title="Kecerahan otomatis: Siang (06:00-17:59) 100%, Malam (18:00-05:59) 20%" style="padding:3px 7px; border-radius:999px; background:var(--btn-primary); border:1px solid var(--accent-light); color:#fff; font-size:11px; font-weight:900; cursor:pointer; white-space:nowrap;">Auto</button>
                 </div>
             </div>
         </header>
 
-        <!-- 2. AREA KONTEN UTAMA (580px) -->
+        <!-- 2. AREA KONTEN UTAMA (576px) -->
         <main class="hu-main shrink-0">
 
             <!-- TAB 1: BERANDA EV COCKPIT (1280x720 Presisi — Split 4 Kolom Driver Cluster + 8 Kolom Hero Workspace) -->
             <section id="view-home" class="hu-home-grid">
 
                 <!-- KOLOM KIRI (4 Kolom): EV DRIVER INSTRUMENT CLUSTER (Kecepatan Digital, EV Power Bar, Mobil EV 3D Lega, ODO & 3 Trip) -->
-                <div class="col-4 glass-card" style="border-radius:16px; padding:14px; display:flex; flex-direction:column; justify-content:space-between; gap:10px; height:100%;">
+                <div class="col-4 glass-card" style="border-radius:16px; padding:13px 14px; display:flex; flex-direction:column; justify-content:space-between; gap:9px; height:100%;">
 
                     <!-- 1. Baris Atas: Kecepatan Digital Raksasa + ECO + Sumber + EV Power Bar -->
                     <div style="display:flex; flex-direction:column; gap:7px;">
                         <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:6px;">
                             <div>
                                 <div style="display:flex; align-items:baseline; gap:7px;">
-                                    <div id="speed-value" style="font-size:66px; font-weight:900; line-height:0.88; color:var(--text-primary); letter-spacing:-0.03em;">0</div>
-                                    <div id="speed-unit" style="font-size:11px; font-weight:800; color:var(--text-muted); letter-spacing:0.14em;">KM/J</div>
+                                    <div id="speed-value" style="font-size:74px; font-weight:900; line-height:0.86; color:var(--text-primary); letter-spacing:-0.03em;">0</div>
+                                    <div id="speed-unit" style="font-size:14px; font-weight:900; color:var(--text-muted); letter-spacing:0.10em;">KM/J</div>
                                 </div>
-                                <div id="ev-cluster-sub" class="tnum" style="font-size:10.5px; font-weight:700; color:var(--text-muted); margin-top:5px;">Siap melaju &bull; Pantau OBD-II / GPS</div>
+                                <div id="ev-cluster-sub" class="tnum" style="font-size:12.5px; font-weight:700; color:var(--text-muted); margin-top:5px;">Siap melaju &bull; OBD-II / GPS</div>
                             </div>
                             <div style="display:flex; flex-direction:column; align-items:flex-end; gap:5px;">
-                                <span id="speed-eco-badge" onclick="goToCenterSlide(1)" title="Indikator gaya berkendara otomatis dari OBD-II" style="font-size:10px; font-weight:900; letter-spacing:0.10em; padding:3px 9px; border-radius:999px; background:rgba(148,163,184,0.14); color:#94a3b8; border:1px solid rgba(148,163,184,0.32); display:inline-flex; align-items:center; gap:5px; cursor:pointer; transition:all 0.25s ease;">
-                                    <span id="speed-eco-dot" style="width:6px; height:6px; border-radius:999px; background:#94a3b8;"></span>
+                                <span id="speed-eco-badge" onclick="goToCenterSlide(1)" title="Indikator gaya berkendara otomatis dari OBD-II" style="font-size:12px; font-weight:900; letter-spacing:0.08em; padding:4px 10px; border-radius:999px; background:rgba(148,163,184,0.14); color:#94a3b8; border:1px solid rgba(148,163,184,0.32); display:inline-flex; align-items:center; gap:5px; cursor:pointer; transition:all 0.25s ease;">
+                                    <span id="speed-eco-dot" style="width:7px; height:7px; border-radius:999px; background:#94a3b8;"></span>
                                     <span>ECO</span>
                                 </span>
-                                <span id="gps-badge" style="font-size:9px; font-weight:800; padding:2.5px 7px; border-radius:999px; background:rgba(16,185,129,0.14); color:#10b981; border:1px solid rgba(16,185,129,0.28);">GPS REAL-TIME</span>
+                                <span id="gps-badge" style="font-size:11px; font-weight:800; padding:3px 9px; border-radius:999px; background:rgba(16,185,129,0.14); color:#10b981; border:1px solid rgba(16,185,129,0.28);">GPS REAL-TIME</span>
                             </div>
                         </div>
 
                         <!-- Horizontal EV Power / Efficiency Bar (khas Tesla / BYD / Polestar) -->
                         <div>
-                            <div style="width:100%; height:6px; border-radius:999px; background:var(--squircle-bg); overflow:hidden;">
+                            <div style="width:100%; height:7px; border-radius:999px; background:var(--squircle-bg); overflow:hidden;">
                                 <div id="ev-power-bar" style="width:4%; height:100%; border-radius:999px; background:linear-gradient(90deg, #10b981 0%, #38bdf8 64%, #f59e0b 100%); transition:width 0.22s ease;"></div>
                             </div>
-                            <div style="display:flex; justify-content:space-between; font-size:8.5px; font-weight:800; letter-spacing:0.12em; color:var(--text-muted); margin-top:3px;">
+                            <div style="display:flex; justify-content:space-between; font-size:11px; font-weight:800; letter-spacing:0.10em; color:var(--text-muted); margin-top:3px;">
                                 <span>ECO</span>
                                 <span>CRUISE</span>
                                 <span>POWER</span>
@@ -1502,7 +1502,7 @@
                     </div>
 
                     <!-- 2. Panggung Mobil EV 3D Live Lega (Tampak 3D belakang 3/4 ala Tesla + Overlay 4 Chip TPMS) -->
-                    <div class="glass-inset" style="position:relative; flex:1; min-height:245px; border-radius:14px; overflow:hidden; background:var(--squircle-bg); border:1px solid var(--card-border);">
+                    <div class="glass-inset" style="position:relative; flex:1; min-height:230px; border-radius:14px; overflow:hidden; background:var(--squircle-bg); border:1px solid var(--card-border);">
                         <canvas id="ev-cluster-canvas" style="width:100%; height:100%; display:block;"></canvas>
                         <div class="hidden">
                             <span id="hero-clock-text">09:45</span>
@@ -1512,55 +1512,55 @@
                         </div>
                         <!-- Overlay 4 Sudut Tekanan Ban (Otomatis muncul saat USB TPMS / Demo aktif) -->
                         <div id="cluster-tpms-overlay" class="hidden" style="position:absolute; inset:0; z-index:12; pointer-events:none;">
-                            <div id="cluster-tpms-alert" class="hidden" onclick="handleHeaderTpmsPillClick()" style="position:absolute; top:7px; left:7px; right:7px; z-index:20; padding:5px 9px; border-radius:9px; background:rgba(220,38,38,0.94); color:#ffffff; font-size:10px; font-weight:900; display:flex; align-items:center; justify-content:space-between; gap:6px; box-shadow:0 6px 16px rgba(220,38,38,0.45); pointer-events:auto; cursor:pointer;">
+                            <div id="cluster-tpms-alert" class="hidden" onclick="handleHeaderTpmsPillClick()" style="position:absolute; top:7px; left:7px; right:7px; z-index:20; padding:6px 10px; border-radius:10px; background:rgba(220,38,38,0.94); color:#ffffff; font-size:12px; font-weight:900; display:flex; align-items:center; justify-content:space-between; gap:6px; box-shadow:0 6px 16px rgba(220,38,38,0.45); pointer-events:auto; cursor:pointer;">
                                 <span id="cluster-tpms-alert-text" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">PERINGATAN BAN!</span>
                                 <span id="cluster-tpms-alert-val" class="tnum" style="flex-shrink:0;">--</span>
                             </div>
-                            <button id="mini-tpms-fl" class="tpms-chip" onclick="handleHeaderTpmsPillClick()" style="position:absolute; top:38px; left:7px; text-align:left; pointer-events:auto;">
-                                <div style="display:flex; justify-content:space-between; gap:6px; font-size:8.5px; font-weight:800; color:var(--text-muted);"><span>FL</span><span id="mini-tpms-fl-temp" class="tnum">--°C</span></div>
-                                <div id="mini-tpms-fl-psi" class="tnum" style="font-size:12.5px; font-weight:900; color:var(--text-primary); line-height:1.15;">-- PSI</div>
+                            <button id="mini-tpms-fl" class="tpms-chip" onclick="handleHeaderTpmsPillClick()" style="position:absolute; top:40px; left:7px; text-align:left; pointer-events:auto;">
+                                <div style="display:flex; justify-content:space-between; gap:6px; font-size:11px; font-weight:800; color:var(--text-muted);"><span>FL</span><span id="mini-tpms-fl-temp" class="tnum">--°C</span></div>
+                                <div id="mini-tpms-fl-psi" class="tnum" style="font-size:15.5px; font-weight:900; color:var(--text-primary); line-height:1.15;">-- PSI</div>
                             </button>
-                            <button id="mini-tpms-fr" class="tpms-chip" onclick="handleHeaderTpmsPillClick()" style="position:absolute; top:38px; right:7px; text-align:right; pointer-events:auto;">
-                                <div style="display:flex; justify-content:space-between; gap:6px; font-size:8.5px; font-weight:800; color:var(--text-muted);"><span id="mini-tpms-fr-temp" class="tnum">--°C</span><span>FR</span></div>
-                                <div id="mini-tpms-fr-psi" class="tnum" style="font-size:12.5px; font-weight:900; color:var(--text-primary); line-height:1.15;">-- PSI</div>
+                            <button id="mini-tpms-fr" class="tpms-chip" onclick="handleHeaderTpmsPillClick()" style="position:absolute; top:40px; right:7px; text-align:right; pointer-events:auto;">
+                                <div style="display:flex; justify-content:space-between; gap:6px; font-size:11px; font-weight:800; color:var(--text-muted);"><span id="mini-tpms-fr-temp" class="tnum">--°C</span><span>FR</span></div>
+                                <div id="mini-tpms-fr-psi" class="tnum" style="font-size:15.5px; font-weight:900; color:var(--text-primary); line-height:1.15;">-- PSI</div>
                             </button>
-                            <button id="mini-tpms-rl" class="tpms-chip" onclick="handleHeaderTpmsPillClick()" style="position:absolute; bottom:30px; left:7px; text-align:left; pointer-events:auto;">
-                                <div style="display:flex; justify-content:space-between; gap:6px; font-size:8.5px; font-weight:800; color:var(--text-muted);"><span>RL</span><span id="mini-tpms-rl-temp" class="tnum">--°C</span></div>
-                                <div id="mini-tpms-rl-psi" class="tnum" style="font-size:12.5px; font-weight:900; color:var(--text-primary); line-height:1.15;">-- PSI</div>
+                            <button id="mini-tpms-rl" class="tpms-chip" onclick="handleHeaderTpmsPillClick()" style="position:absolute; bottom:34px; left:7px; text-align:left; pointer-events:auto;">
+                                <div style="display:flex; justify-content:space-between; gap:6px; font-size:11px; font-weight:800; color:var(--text-muted);"><span>RL</span><span id="mini-tpms-rl-temp" class="tnum">--°C</span></div>
+                                <div id="mini-tpms-rl-psi" class="tnum" style="font-size:15.5px; font-weight:900; color:var(--text-primary); line-height:1.15;">-- PSI</div>
                             </button>
-                            <button id="mini-tpms-rr" class="tpms-chip" onclick="handleHeaderTpmsPillClick()" style="position:absolute; bottom:30px; right:7px; text-align:right; pointer-events:auto;">
-                                <div style="display:flex; justify-content:space-between; gap:6px; font-size:8.5px; font-weight:800; color:var(--text-muted);"><span id="mini-tpms-rr-temp" class="tnum">--°C</span><span>RR</span></div>
-                                <div id="mini-tpms-rr-psi" class="tnum" style="font-size:12.5px; font-weight:900; color:var(--text-primary); line-height:1.15;">-- PSI</div>
+                            <button id="mini-tpms-rr" class="tpms-chip" onclick="handleHeaderTpmsPillClick()" style="position:absolute; bottom:34px; right:7px; text-align:right; pointer-events:auto;">
+                                <div style="display:flex; justify-content:space-between; gap:6px; font-size:11px; font-weight:800; color:var(--text-muted);"><span id="mini-tpms-rr-temp" class="tnum">--°C</span><span>RR</span></div>
+                                <div id="mini-tpms-rr-psi" class="tnum" style="font-size:15.5px; font-weight:900; color:var(--text-primary); line-height:1.15;">-- PSI</div>
                             </button>
                         </div>
-                        <div style="position:absolute; bottom:9px; left:11px; right:11px; display:flex; justify-content:space-between; align-items:center; pointer-events:none; font-size:10px; font-weight:800;">
-                            <div style="display:flex; align-items:baseline; gap:4px; color:var(--text-muted);">
+                        <div style="position:absolute; bottom:8px; left:11px; right:11px; display:flex; justify-content:space-between; align-items:center; pointer-events:none; font-size:12.5px; font-weight:800;">
+                            <div style="display:flex; align-items:baseline; gap:5px; color:var(--text-muted);">
                                 <span>ODO</span>
                                 <span id="home-odo-value" style="color:var(--text-primary); font-weight:900;">Belum diatur</span>
                             </div>
-                            <span id="ev-cluster-badge" style="font-size:9.5px; font-weight:900; letter-spacing:0.08em; color:var(--accent-main);">EV CLUSTER</span>
+                            <span id="ev-cluster-badge" style="font-size:11.5px; font-weight:900; letter-spacing:0.06em; color:var(--accent-main);">EV CLUSTER</span>
                         </div>
                     </div>
 
                     <!-- 3. 3 Kartu Statistik Trip Sekali Lirik (JARAK, WAKTU, KEC. MAKS) -->
                     <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px;">
                         <div class="glass-inset" style="border-radius:12px; padding:8px 6px; text-align:center;">
-                            <div style="font-size:9px; color:var(--text-muted); font-weight:800; letter-spacing:0.06em;">JARAK</div>
-                            <div id="session-dist" style="font-size:16px; font-weight:900; color:var(--text-primary); margin-top:2px; line-height:1.15;">0.0 km</div>
+                            <div style="font-size:11px; color:var(--text-muted); font-weight:800; letter-spacing:0.05em;">JARAK</div>
+                            <div id="session-dist" style="font-size:19px; font-weight:900; color:var(--text-primary); margin-top:2px; line-height:1.15;">0.0 km</div>
                         </div>
                         <div class="glass-inset" style="border-radius:12px; padding:8px 6px; text-align:center;">
-                            <div style="font-size:9px; color:var(--text-muted); font-weight:800; letter-spacing:0.06em;">WAKTU</div>
-                            <div id="session-time" style="font-size:16px; font-weight:900; color:var(--text-primary); margin-top:2px; line-height:1.15;">00:00</div>
+                            <div style="font-size:11px; color:var(--text-muted); font-weight:800; letter-spacing:0.05em;">WAKTU</div>
+                            <div id="session-time" style="font-size:19px; font-weight:900; color:var(--text-primary); margin-top:2px; line-height:1.15;">00:00</div>
                         </div>
                         <div class="glass-inset" style="border-radius:12px; padding:8px 6px; text-align:center;">
-                            <div style="font-size:9px; color:var(--text-muted); font-weight:800; letter-spacing:0.06em;">KEC. MAKS</div>
-                            <div id="session-max" style="font-size:16px; font-weight:900; color:var(--accent-main); margin-top:2px; line-height:1.15;">0 km/j</div>
+                            <div style="font-size:11px; color:var(--text-muted); font-weight:800; letter-spacing:0.05em;">KEC. MAKS</div>
+                            <div id="session-max" style="font-size:19px; font-weight:900; color:var(--accent-main); margin-top:2px; line-height:1.15;">0 km/j</div>
                         </div>
                     </div>
                 </div>
 
-                <!-- KOLOM KANAN LEGA (8 Kolom, Tinggi Penuh 580px): 3-SLIDE PETA GPS <-> OBD-II & BBM <-> BAN / TPMS + FLOATING EV MEDIA PLAYER -->
-                <div id="center-card" class="col-8 glass-card" style="height:580px; border-radius:16px; position:relative; overflow:hidden; display:flex; flex-direction:column;">
+                <!-- KOLOM KANAN LEGA (8 Kolom, Tinggi Penuh 576px): 3-SLIDE PETA GPS <-> OBD-II & BBM <-> BAN / TPMS + FLOATING EV MEDIA PLAYER -->
+                <div id="center-card" class="col-8 glass-card" style="height:576px; border-radius:16px; position:relative; overflow:hidden; display:flex; flex-direction:column;">
 
                     <!-- Bar Pengalih 3 Slide Minimalis (Kiri Atas — 1 Baris Bersih Ala Tesla) -->
                     <div id="center-switcher-bar" class="glass-map-bar" style="position:absolute; top:10px; left:10px; z-index:25; padding:4px; border-radius:999px; display:flex; align-items:center; gap:3px; touch-action:pan-y;">
@@ -1586,45 +1586,45 @@
                             <div id="live-map" class="map-dark-tiles" style="position:absolute; inset:0; width:100%; height:100%; z-index:1;"></div>
 
                             <!-- 1 Baris Pill Navigasi & Kontrol Peta di Kanan Atas (Tanpa Baris Kedua!) -->
-                            <div class="glass-map-bar" style="position:absolute; top:10px; right:10px; z-index:20; padding:4px 5px; border-radius:999px; display:flex; align-items:center; gap:4px;">
-                                <button onclick="launchHeadunitMaps('Rumah')" style="padding:4px 9px; border-radius:999px; background:var(--squircle-bg); border:1px solid var(--card-border); color:var(--text-primary); font-size:10px; font-weight:800; cursor:pointer;">Rumah</button>
-                                <button onclick="launchHeadunitMaps('Kantor')" style="padding:4px 9px; border-radius:999px; background:var(--squircle-bg); border:1px solid var(--card-border); color:var(--text-primary); font-size:10px; font-weight:800; cursor:pointer;">Kantor</button>
-                                <button onclick="launchHeadunitMaps('SPBU Terdekat')" style="padding:4px 9px; border-radius:999px; background:var(--squircle-bg); border:1px solid var(--card-border); color:var(--text-primary); font-size:10px; font-weight:800; cursor:pointer;">SPBU</button>
-                                <button onclick="launchHeadunitMaps('Bengkel Mobil Terdekat')" style="padding:4px 9px; border-radius:999px; background:var(--squircle-bg); border:1px solid var(--card-border); color:var(--text-primary); font-size:10px; font-weight:800; cursor:pointer;">Bengkel</button>
-                                <button onclick="toggleMapTheme()" id="btn-map-theme" title="Ganti Peta Gelap / Terang" style="width:26px; height:26px; border-radius:999px; background:var(--squircle-bg); border:1px solid var(--card-border); color:var(--text-primary); display:inline-flex; align-items:center; justify-content:center; cursor:pointer;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--accent-main)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
-                                <button onclick="centerMapOnCar()" title="Pusatkan Peta ke Posisi Mobil" style="width:26px; height:26px; border-radius:999px; background:var(--squircle-bg); border:1px solid var(--card-border); color:var(--text-primary); display:inline-flex; align-items:center; justify-content:center; cursor:pointer;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--accent-main)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/></svg></button>
-                                <button onclick="openOfflineMapModal()" id="btn-offline-map" title="Unduh Peta Offline (Tanpa Internet)" style="width:26px; height:26px; border-radius:999px; background:var(--squircle-bg); border:1px solid var(--card-border); color:var(--text-primary); display:inline-flex; align-items:center; justify-content:center; cursor:pointer;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--accent-main)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></button>
-                                <button onclick="launchHeadunitMaps('')" class="ev-primary-btn ev-maps-btn" style="padding:4px 11px; border-radius:999px; background:var(--accent-main); border:none; color:#ffffff; font-size:10px; font-weight:900; cursor:pointer;">Maps</button>
+                            <div class="glass-map-bar" style="position:absolute; top:10px; right:10px; z-index:20; padding:4px 6px; border-radius:999px; display:flex; align-items:center; gap:4px;">
+                                <button onclick="launchHeadunitMaps('Rumah')" style="padding:5px 9px; border-radius:999px; background:var(--squircle-bg); border:1px solid var(--card-border); color:var(--text-primary); font-size:11.5px; font-weight:800; cursor:pointer;">Rumah</button>
+                                <button onclick="launchHeadunitMaps('Kantor')" style="padding:5px 9px; border-radius:999px; background:var(--squircle-bg); border:1px solid var(--card-border); color:var(--text-primary); font-size:11.5px; font-weight:800; cursor:pointer;">Kantor</button>
+                                <button onclick="launchHeadunitMaps('SPBU Terdekat')" style="padding:5px 9px; border-radius:999px; background:var(--squircle-bg); border:1px solid var(--card-border); color:var(--text-primary); font-size:11.5px; font-weight:800; cursor:pointer;">SPBU</button>
+                                <button onclick="launchHeadunitMaps('Bengkel Mobil Terdekat')" style="padding:5px 9px; border-radius:999px; background:var(--squircle-bg); border:1px solid var(--card-border); color:var(--text-primary); font-size:11.5px; font-weight:800; cursor:pointer;">Bengkel</button>
+                                <button onclick="toggleMapTheme()" id="btn-map-theme" title="Ganti Peta Gelap / Terang" style="width:28px; height:28px; border-radius:999px; background:var(--squircle-bg); border:1px solid var(--card-border); color:var(--text-primary); display:inline-flex; align-items:center; justify-content:center; cursor:pointer;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--accent-main)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
+                                <button onclick="centerMapOnCar()" title="Pusatkan Peta ke Posisi Mobil" style="width:28px; height:28px; border-radius:999px; background:var(--squircle-bg); border:1px solid var(--card-border); color:var(--text-primary); display:inline-flex; align-items:center; justify-content:center; cursor:pointer;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--accent-main)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/></svg></button>
+                                <button onclick="openOfflineMapModal()" id="btn-offline-map" title="Unduh Peta Offline (Tanpa Internet)" style="width:28px; height:28px; border-radius:999px; background:var(--squircle-bg); border:1px solid var(--card-border); color:var(--text-primary); display:inline-flex; align-items:center; justify-content:center; cursor:pointer;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--accent-main)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></button>
+                                <button onclick="launchHeadunitMaps('')" class="ev-primary-btn ev-maps-btn" style="padding:5px 12px; border-radius:999px; background:var(--accent-main); border:none; color:#ffffff; font-size:11.5px; font-weight:900; cursor:pointer;">Maps</button>
                             </div>
 
                             <!-- Chip Mini OBD-II & Koordinat Ringkas di Sudut Bawah (Tidak Membentang Menutupi Peta) -->
-                            <div style="position:absolute; bottom:74px; left:10px; right:10px; z-index:10; display:flex; justify-content:space-between; align-items:center; gap:8px; pointer-events:none;">
-                                <div id="map-obd-strip" onclick="goToCenterSlide(1)" class="glass-map-bar" style="padding:4px 10px; border-radius:999px; display:inline-flex; align-items:center; gap:8px; cursor:pointer; pointer-events:auto; max-width:62%;">
-                                    <div id="map-obd-summary" class="tnum" style="display:flex; align-items:center; gap:8px; font-size:10px; font-weight:800; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                            <div style="position:absolute; bottom:80px; left:10px; right:10px; z-index:10; display:flex; justify-content:space-between; align-items:center; gap:8px; pointer-events:none;">
+                                <div id="map-obd-strip" onclick="goToCenterSlide(1)" class="glass-map-bar" style="padding:5px 12px; border-radius:999px; display:inline-flex; align-items:center; gap:8px; cursor:pointer; pointer-events:auto; max-width:62%;">
+                                    <div id="map-obd-summary" class="tnum" style="display:flex; align-items:center; gap:8px; font-size:12px; font-weight:800; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
                                         <span>OBD-II Siaga</span>
                                     </div>
-                                    <span style="font-size:9.5px; font-weight:900; color:var(--accent-main); flex-shrink:0;">OBD &rsaquo;</span>
+                                    <span style="font-size:11.5px; font-weight:900; color:var(--accent-main); flex-shrink:0;">OBD &rsaquo;</span>
                                 </div>
-                                <div class="glass-map-bar" style="padding:4px 9px; border-radius:999px; display:inline-flex; align-items:center; gap:5px; max-width:36%; pointer-events:auto;">
-                                    <span style="width:6px; height:6px; border-radius:999px; background:var(--accent-main); flex-shrink:0;"></span>
-                                    <div id="map-coord-text" style="font-size:9.5px; font-weight:800; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">GPS Siaga</div>
+                                <div class="glass-map-bar" style="padding:5px 11px; border-radius:999px; display:inline-flex; align-items:center; gap:6px; max-width:36%; pointer-events:auto;">
+                                    <span style="width:7px; height:7px; border-radius:999px; background:var(--accent-main); flex-shrink:0;"></span>
+                                    <div id="map-coord-text" style="font-size:12px; font-weight:800; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">GPS Siaga</div>
                                 </div>
                             </div>
                         </div>
 
                         <!-- ==================== SLIDE 1: OBD-II & ESTIMASI BBM (LAYOUT EV 4-KOLOM, 0 OVERLAP!) ==================== -->
-                        <div id="obd-slide-panel" class="center-slide" style="padding:52px 14px 76px 14px; display:flex; flex-direction:column; justify-content:space-between; gap:8px; touch-action:pan-y;">
+                        <div id="obd-slide-panel" class="center-slide" style="padding:56px 14px 82px 14px; display:flex; flex-direction:column; justify-content:space-between; gap:7px; touch-action:pan-y;">
 
                             <!-- 1. Subheader Koneksi ELM327 + Tombol Cepat Demo & Atur -->
                             <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; padding:0 2px;">
                                 <div style="display:flex; align-items:center; gap:7px; min-width:0;">
-                                    <span id="obd-conn-dot" style="width:8px; height:8px; border-radius:999px; background:#94a3b8; flex-shrink:0;"></span>
-                                    <span id="obd-conn-label" style="font-size:11px; font-weight:800; color:var(--text-primary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">OBD-II Belum Terhubung</span>
+                                    <span id="obd-conn-dot" style="width:9px; height:9px; border-radius:999px; background:#94a3b8; flex-shrink:0;"></span>
+                                    <span id="obd-conn-label" style="font-size:13px; font-weight:800; color:var(--text-primary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">OBD-II Belum Terhubung</span>
                                 </div>
-                                <div style="display:flex; align-items:center; gap:5px; flex-shrink:0;">
-                                    <span id="obd-latency-text" class="tnum" style="font-size:9.5px; font-weight:800; color:var(--text-muted); opacity:0.85;">Siaga</span>
-                                    <button id="btn-obd-demo-inline" onclick="toggleObdDemoMode()" style="padding:4px 9px; border-radius:999px; background:var(--squircle-bg); border:1px solid var(--card-border); color:var(--accent-main); font-size:9.5px; font-weight:800; cursor:pointer;">Demo</button>
-                                    <button onclick="openObdSetupModal()" style="padding:4px 10px; border-radius:999px; background:var(--btn-primary); border:none; color:#fff; font-size:9.5px; font-weight:900; cursor:pointer;">Atur OBD</button>
+                                <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+                                    <span id="obd-latency-text" class="tnum" style="font-size:11.5px; font-weight:800; color:var(--text-muted); opacity:0.9;">Siaga</span>
+                                    <button id="btn-obd-demo-inline" onclick="toggleObdDemoMode()" style="padding:5px 11px; border-radius:999px; background:var(--squircle-bg); border:1px solid var(--card-border); color:var(--accent-main); font-size:11.5px; font-weight:800; cursor:pointer;">Demo</button>
+                                    <button onclick="openObdSetupModal()" style="padding:5px 12px; border-radius:999px; background:var(--btn-primary); border:none; color:#fff; font-size:11.5px; font-weight:900; cursor:pointer;">Atur OBD</button>
                                 </div>
                             </div>
 
@@ -1632,20 +1632,20 @@
                             <div class="glass-inset" style="border-radius:14px; padding:9px 12px; display:flex; flex-direction:column; gap:5px;">
                                 <div style="display:flex; justify-content:space-between; align-items:baseline;">
                                     <div>
-                                        <div style="font-size:9px; font-weight:800; letter-spacing:0.08em; color:var(--text-muted);">PUTARAN MESIN (RPM)</div>
-                                        <div style="display:flex; align-items:baseline; gap:5px; margin-top:1px;">
-                                            <span id="obd-rpm-val" class="tnum" style="font-size:28px; font-weight:900; line-height:1; color:var(--text-primary);">0</span>
-                                            <span style="font-size:10.5px; font-weight:800; color:var(--text-muted);">RPM</span>
+                                        <div style="font-size:11px; font-weight:800; letter-spacing:0.06em; color:var(--text-muted);">PUTARAN MESIN (RPM)</div>
+                                        <div style="display:flex; align-items:baseline; gap:6px; margin-top:1px;">
+                                            <span id="obd-rpm-val" class="tnum" style="font-size:32px; font-weight:900; line-height:1; color:var(--text-primary);">0</span>
+                                            <span style="font-size:12.5px; font-weight:800; color:var(--text-muted);">RPM</span>
                                         </div>
                                     </div>
-                                    <div style="display:flex; gap:16px; text-align:right;">
+                                    <div style="display:flex; gap:18px; text-align:right;">
                                         <div>
-                                            <div style="font-size:8.5px; font-weight:800; color:var(--text-muted);">THROTTLE</div>
-                                            <div id="obd-throttle-val" class="tnum" style="font-size:15px; font-weight:900; color:#38bdf8;">0%</div>
+                                            <div style="font-size:11px; font-weight:800; color:var(--text-muted);">THROTTLE</div>
+                                            <div id="obd-throttle-val" class="tnum" style="font-size:18px; font-weight:900; color:#38bdf8;">0%</div>
                                         </div>
                                         <div>
-                                            <div style="font-size:8.5px; font-weight:800; color:var(--text-muted);">BEBAN MESIN</div>
-                                            <div id="obd-load-val" class="tnum" style="font-size:15px; font-weight:900; color:#facc15;">0%</div>
+                                            <div style="font-size:11px; font-weight:800; color:var(--text-muted);">BEBAN MESIN</div>
+                                            <div id="obd-load-val" class="tnum" style="font-size:18px; font-weight:900; color:#facc15;">0%</div>
                                         </div>
                                     </div>
                                 </div>
@@ -1654,7 +1654,7 @@
                                         <div id="obd-rpm-bar" style="width:0%; height:100%; border-radius:999px; background:linear-gradient(90deg, #22c55e 0%, #38bdf8 45%, #facc15 78%, #ef4444 100%); transition:width 0.25s ease;"></div>
                                         <div style="position:absolute; top:0; bottom:0; left:75%; width:2px; background:rgba(239,68,68,0.85);"></div>
                                     </div>
-                                    <div style="display:flex; justify-content:space-between; font-size:8px; font-weight:800; color:var(--text-muted); margin-top:2px; opacity:0.8;">
+                                    <div style="display:flex; justify-content:space-between; font-size:10.5px; font-weight:800; color:var(--text-muted); margin-top:2px; opacity:0.85;">
                                         <span>0</span><span>2k</span><span>4k</span><span style="color:#fca5a5;">6k RED</span><span style="color:#f87171;">8k</span>
                                     </div>
                                 </div>
@@ -1665,10 +1665,10 @@
                                 <!-- Suhu Radiator -->
                                 <div id="card-obd-coolant" class="glass-inset" style="border-radius:13px; padding:8px 10px; display:flex; flex-direction:column; justify-content:space-between; gap:4px;">
                                     <div style="display:flex; justify-content:space-between; align-items:center; gap:4px;">
-                                        <span style="font-size:8.5px; font-weight:800; color:var(--text-muted);">SUHU MESIN</span>
-                                        <span id="obd-coolant-badge" style="font-size:8px; font-weight:900; padding:1px 5px; border-radius:999px; background:rgba(148,163,184,0.2); color:#cbd5e1;">SIAGA</span>
+                                        <span style="font-size:11px; font-weight:800; color:var(--text-muted);">SUHU MESIN</span>
+                                        <span id="obd-coolant-badge" style="font-size:10px; font-weight:900; padding:1.5px 6px; border-radius:999px; background:rgba(148,163,184,0.2); color:#cbd5e1;">SIAGA</span>
                                     </div>
-                                    <div id="obd-coolant-val" class="tnum" style="font-size:21px; font-weight:900; color:var(--text-primary); line-height:1.05;">--°C</div>
+                                    <div id="obd-coolant-val" class="tnum" style="font-size:24px; font-weight:900; color:var(--text-primary); line-height:1.05;">--°C</div>
                                     <div style="width:100%; height:4px; border-radius:999px; background:rgba(148,163,184,0.2); overflow:hidden;">
                                         <div id="obd-coolant-bar" style="width:0%; height:100%; background:#22c55e; transition:all 0.25s;"></div>
                                     </div>
@@ -1677,48 +1677,48 @@
                                 <!-- Tegangan Aki -->
                                 <div id="card-obd-volt" class="glass-inset" style="border-radius:13px; padding:8px 10px; display:flex; flex-direction:column; justify-content:space-between; gap:4px;">
                                     <div style="display:flex; justify-content:space-between; align-items:center; gap:4px;">
-                                        <span style="font-size:8.5px; font-weight:800; color:var(--text-muted);">AKI</span>
-                                        <span id="obd-volt-badge" style="font-size:8px; font-weight:900; padding:1px 5px; border-radius:999px; background:rgba(148,163,184,0.2); color:#cbd5e1;">SIAGA</span>
+                                        <span style="font-size:11px; font-weight:800; color:var(--text-muted);">AKI</span>
+                                        <span id="obd-volt-badge" style="font-size:10px; font-weight:900; padding:1.5px 6px; border-radius:999px; background:rgba(148,163,184,0.2); color:#cbd5e1;">SIAGA</span>
                                     </div>
-                                    <div id="obd-volt-val" class="tnum" style="font-size:21px; font-weight:900; color:var(--text-primary); line-height:1.05;">-- V</div>
+                                    <div id="obd-volt-val" class="tnum" style="font-size:24px; font-weight:900; color:var(--text-primary); line-height:1.05;">-- V</div>
                                     <div style="display:flex; align-items:center; gap:5px;">
                                         <div style="flex:1; height:4px; border-radius:999px; background:rgba(148,163,184,0.2); overflow:hidden;">
                                             <div id="obd-volt-bar" style="width:0%; height:100%; background:#38bdf8; transition:all 0.25s;"></div>
                                         </div>
-                                        <span id="obd-volt-sub" style="font-size:8px; color:var(--text-muted); font-weight:700; white-space:nowrap;">ECU</span>
+                                        <span id="obd-volt-sub" style="font-size:10.5px; color:var(--text-muted); font-weight:700; white-space:nowrap;">ECU</span>
                                     </div>
                                 </div>
 
                                 <!-- Kecepatan ECU vs GPS -->
                                 <div class="glass-inset" style="border-radius:13px; padding:8px 10px; display:flex; flex-direction:column; justify-content:space-between; gap:4px;">
                                     <div style="display:flex; justify-content:space-between; align-items:center; gap:4px;">
-                                        <span style="font-size:8.5px; font-weight:800; color:var(--text-muted);">ECU VSS</span>
-                                        <span style="font-size:8px; font-weight:800; color:var(--accent-main);">010D</span>
+                                        <span style="font-size:11px; font-weight:800; color:var(--text-muted);">ECU VSS</span>
+                                        <span style="font-size:10px; font-weight:800; color:var(--accent-main);">010D</span>
                                     </div>
-                                    <div class="tnum" style="font-size:21px; font-weight:900; color:var(--text-primary); line-height:1.05;"><span id="obd-vss-val">--</span> <small style="font-size:9.5px; color:var(--text-muted);">km/j</small></div>
-                                    <div id="obd-vss-diff" class="tnum" style="font-size:8.5px; font-weight:800; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">GPS --</div>
+                                    <div class="tnum" style="font-size:24px; font-weight:900; color:var(--text-primary); line-height:1.05;"><span id="obd-vss-val">--</span> <small style="font-size:11.5px; color:var(--text-muted);">km/j</small></div>
+                                    <div id="obd-vss-diff" class="tnum" style="font-size:11px; font-weight:800; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">GPS --</div>
                                 </div>
 
                                 <!-- Intake & Fuel Trim -->
                                 <div class="glass-inset" style="border-radius:13px; padding:8px 10px; display:flex; flex-direction:column; justify-content:space-between; gap:4px;">
                                     <div style="display:flex; justify-content:space-between; align-items:center; gap:4px;">
-                                        <span style="font-size:8.5px; font-weight:800; color:var(--text-muted);">INTAKE</span>
-                                        <span style="font-size:8px; font-weight:800; color:var(--text-muted);"><span id="obd-air-label">MAF</span> <span id="obd-air-val" class="tnum">--</span></span>
+                                        <span style="font-size:11px; font-weight:800; color:var(--text-muted);">INTAKE</span>
+                                        <span style="font-size:10px; font-weight:800; color:var(--text-muted);"><span id="obd-air-label">MAF</span> <span id="obd-air-val" class="tnum">--</span></span>
                                     </div>
-                                    <div id="obd-iat-val" class="tnum" style="font-size:21px; font-weight:900; color:var(--text-primary); line-height:1.05;">--°C</div>
-                                    <div id="obd-stft-val" class="tnum" style="font-size:8.5px; font-weight:800; color:var(--text-muted);">STFT --</div>
+                                    <div id="obd-iat-val" class="tnum" style="font-size:24px; font-weight:900; color:var(--text-primary); line-height:1.05;">--°C</div>
+                                    <div id="obd-stft-val" class="tnum" style="font-size:11px; font-weight:800; color:var(--text-muted);">STFT --</div>
                                 </div>
                             </div>
 
                             <!-- 4. BLOK ESTIMASI BBM TERPADU (KM/L • RATA-RATA TRIP • EST. BIAYA TRIP) -->
                             <div class="glass-inset" style="border-radius:14px; padding:9px 11px; display:flex; flex-direction:column; gap:7px;">
                                 <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
-                                    <div style="display:flex; align-items:center; gap:5px; min-width:0;">
-                                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M3 22h12"/><path d="M4 9h10"/><path d="M14 22V4a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v18"/><path d="M14 13h2a2 2 0 0 1 2 2v2a2 2 0 0 0 4 0V9.8L18 5"/></svg>
-                                        <span style="font-size:10px; font-weight:900; letter-spacing:0.06em; color:#f59e0b;">ESTIMASI BBM</span>
-                                        <span id="fuel-monthly-summary" class="tnum" style="font-size:9px; font-weight:700; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">&bull; Bln: 0 L</span>
+                                    <div style="display:flex; align-items:center; gap:6px; min-width:0;">
+                                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M3 22h12"/><path d="M4 9h10"/><path d="M14 22V4a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v18"/><path d="M14 13h2a2 2 0 0 1 2 2v2a2 2 0 0 0 4 0V9.8L18 5"/></svg>
+                                        <span style="font-size:12.5px; font-weight:900; letter-spacing:0.05em; color:#f59e0b;">ESTIMASI BBM</span>
+                                        <span id="fuel-monthly-summary" class="tnum" style="font-size:11.5px; font-weight:700; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">&bull; Bln: 0 L</span>
                                     </div>
-                                    <div style="display:flex; gap:4px;">
+                                    <div style="display:flex; gap:5px;">
                                         <button data-fuel-price="10000" onclick="selectObdFuelPrice(10000)" class="fuel-chip">Pertalite</button>
                                         <button data-fuel-price="12400" onclick="selectObdFuelPrice(12400)" class="fuel-chip active">Pertamax</button>
                                         <button data-fuel-price="13500" onclick="selectObdFuelPrice(13500)" class="fuel-chip">Turbo</button>
@@ -1729,74 +1729,74 @@
                                 <!-- 3 Kartu BBM (KM/L, Rata-rata Trip, Est. Biaya Trip) -->
                                 <div style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:8px;">
                                     <div style="background:rgba(0,0,0,0.24); border:1px solid rgba(56,189,248,0.26); border-radius:11px; padding:7px 6px; text-align:center;">
-                                        <div style="font-size:8.5px; font-weight:800; color:var(--text-muted); letter-spacing:0.05em;">KM / L</div>
-                                        <div id="fuel-inst-val" class="tnum" style="font-size:21px; font-weight:900; color:#38bdf8; margin-top:2px; line-height:1.05;">--</div>
-                                        <div id="fuel-inst-unit" style="font-size:8.5px; font-weight:700; color:var(--text-muted); margin-top:2px;">km / liter</div>
+                                        <div style="font-size:11px; font-weight:800; color:var(--text-muted); letter-spacing:0.04em;">KM / L</div>
+                                        <div id="fuel-inst-val" class="tnum" style="font-size:24px; font-weight:900; color:#38bdf8; margin-top:2px; line-height:1.05;">--</div>
+                                        <div id="fuel-inst-unit" style="font-size:11px; font-weight:700; color:var(--text-muted); margin-top:2px;">km / liter</div>
                                     </div>
 
                                     <div style="background:rgba(0,0,0,0.24); border:1px solid rgba(16,185,129,0.26); border-radius:11px; padding:7px 6px; text-align:center;">
-                                        <div style="font-size:8.5px; font-weight:800; color:var(--text-muted); letter-spacing:0.05em;">RATA-RATA TRIP</div>
-                                        <div id="fuel-avg-val" class="tnum" style="font-size:21px; font-weight:900; color:#10b981; margin-top:2px; line-height:1.05;">--</div>
-                                        <div id="fuel-used-val" class="tnum" style="font-size:8.5px; font-weight:700; color:var(--text-muted); margin-top:2px;">0,00 L terpakai</div>
+                                        <div style="font-size:11px; font-weight:800; color:var(--text-muted); letter-spacing:0.04em;">RATA-RATA TRIP</div>
+                                        <div id="fuel-avg-val" class="tnum" style="font-size:24px; font-weight:900; color:#10b981; margin-top:2px; line-height:1.05;">--</div>
+                                        <div id="fuel-used-val" class="tnum" style="font-size:11px; font-weight:700; color:var(--text-muted); margin-top:2px;">0,00 L terpakai</div>
                                     </div>
 
                                     <div style="background:rgba(0,0,0,0.24); border:1px solid rgba(245,158,11,0.30); border-radius:11px; padding:7px 6px; text-align:center;">
-                                        <div style="font-size:8.5px; font-weight:800; color:var(--text-muted); letter-spacing:0.05em;">EST. BIAYA TRIP</div>
-                                        <div id="fuel-cost-val" class="tnum" style="font-size:18px; font-weight:900; color:#f59e0b; margin-top:3px; line-height:1.1;">Rp 0</div>
-                                        <div id="fuel-rpkm-val" class="tnum" style="font-size:8.5px; font-weight:700; color:var(--text-muted); margin-top:2px;">Rp 0 / km</div>
+                                        <div style="font-size:11px; font-weight:800; color:var(--text-muted); letter-spacing:0.04em;">EST. BIAYA TRIP</div>
+                                        <div id="fuel-cost-val" class="tnum" style="font-size:20px; font-weight:900; color:#f59e0b; margin-top:3px; line-height:1.1;">Rp 0</div>
+                                        <div id="fuel-rpkm-val" class="tnum" style="font-size:11px; font-weight:700; color:var(--text-muted); margin-top:2px;">Rp 0 / km</div>
                                     </div>
                                 </div>
                             </div>
 
                             <!-- 5. Bar Bawah: Status Check Engine / Scan DTC (100% Bebas di Atas Media Bar!) -->
                             <div id="obd-dtc-bar" class="glass-inset" style="border-radius:12px; padding:7px 11px; display:flex; align-items:center; justify-content:space-between; gap:8px;">
-                                <div style="display:flex; align-items:center; gap:8px; min-width:0;">
-                                    <span id="obd-dtc-icon" style="width:24px; height:24px; border-radius:8px; background:rgba(148,163,184,0.18); border:1px solid rgba(148,163,184,0.35); color:#cbd5e1; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:900; flex-shrink:0;">&bull;</span>
+                                <div style="display:flex; align-items:center; gap:9px; min-width:0;">
+                                    <span id="obd-dtc-icon" style="width:26px; height:26px; border-radius:8px; background:rgba(148,163,184,0.18); border:1px solid rgba(148,163,184,0.35); color:#cbd5e1; display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:900; flex-shrink:0;">&bull;</span>
                                     <div style="min-width:0;">
-                                        <div id="obd-dtc-title" style="font-size:11px; font-weight:900; color:var(--text-primary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Check Engine: Menunggu Koneksi</div>
-                                        <div id="obd-dtc-sub" style="font-size:9.5px; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Hubungkan ELM327 untuk memindai DTC (read-only)</div>
+                                        <div id="obd-dtc-title" style="font-size:13px; font-weight:900; color:var(--text-primary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Check Engine: Menunggu Koneksi</div>
+                                        <div id="obd-dtc-sub" style="font-size:11.5px; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Hubungkan ELM327 untuk memindai DTC (read-only)</div>
                                     </div>
                                 </div>
-                                <button onclick="openObdDtcModal()" style="padding:5px 11px; border-radius:999px; background:var(--btn-secondary); border:1px solid var(--border-subtle); color:#fff; font-size:10px; font-weight:800; cursor:pointer; flex-shrink:0;">Scan DTC</button>
+                                <button onclick="openObdDtcModal()" style="padding:6px 13px; border-radius:999px; background:var(--btn-secondary); border:1px solid var(--border-subtle); color:#fff; font-size:12px; font-weight:800; cursor:pointer; flex-shrink:0;">Scan DTC</button>
                             </div>
 
                         </div>
 
                         <!-- ==================== SLIDE 2: BAN / USB TPMS (TESLA / BYD SERVICE VIEW) ==================== -->
-                        <div id="tpms-slide-panel" class="center-slide" style="padding:52px 14px 76px 14px; display:flex; flex-direction:column; justify-content:space-between; gap:8px; touch-action:pan-y;">
+                        <div id="tpms-slide-panel" class="center-slide" style="padding:56px 14px 82px 14px; display:flex; flex-direction:column; justify-content:space-between; gap:8px; touch-action:pan-y;">
 
                             <!-- 1. Subheader USB TPMS Receiver & Kontrol Cepat -->
                             <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; padding:0 2px;">
                                 <div style="display:flex; align-items:center; gap:7px; min-width:0;">
-                                    <span id="tpms-conn-dot" style="width:8px; height:8px; border-radius:999px; background:#94a3b8; flex-shrink:0;"></span>
-                                    <span id="tpms-conn-label" style="font-size:11px; font-weight:800; color:var(--text-primary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">USB TPMS Belum Terhubung</span>
-                                    <span id="tpms-last-update" class="tnum" style="font-size:9.5px; font-weight:800; padding:2px 7px; border-radius:999px; background:var(--squircle-bg); color:var(--text-muted); flex-shrink:0;">Siaga</span>
+                                    <span id="tpms-conn-dot" style="width:9px; height:9px; border-radius:999px; background:#94a3b8; flex-shrink:0;"></span>
+                                    <span id="tpms-conn-label" style="font-size:13px; font-weight:800; color:var(--text-primary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">USB TPMS Belum Terhubung</span>
+                                    <span id="tpms-last-update" class="tnum" style="font-size:11px; font-weight:800; padding:3px 8px; border-radius:999px; background:var(--squircle-bg); color:var(--text-muted); flex-shrink:0;">Siaga</span>
                                 </div>
                                 <div style="display:flex; align-items:center; gap:5px; flex-shrink:0;">
-                                    <button id="btn-tpms-unit-quick" onclick="cycleTpmsUnit()" style="padding:4px 9px; border-radius:999px; background:var(--squircle-bg); border:1px solid var(--card-border); color:var(--text-primary); font-size:9.5px; font-weight:800; cursor:pointer;">PSI</button>
-                                    <button id="btn-tpms-swap-mode" onclick="toggleTpmsSwapMode()" style="padding:4px 9px; border-radius:999px; background:var(--squircle-bg); border:1px solid var(--card-border); color:var(--text-primary); font-size:9.5px; font-weight:800; cursor:pointer;">Tukar Ban</button>
-                                    <button id="btn-tpms-demo-inline" onclick="toggleTpmsDemoQuick()" style="padding:4px 9px; border-radius:999px; background:var(--squircle-bg); border:1px solid var(--card-border); color:var(--accent-main); font-size:9.5px; font-weight:800; cursor:pointer;">Demo</button>
-                                    <button onclick="openTpmsSetupModal()" style="padding:4px 10px; border-radius:999px; background:var(--btn-primary); border:none; color:#fff; font-size:9.5px; font-weight:900; cursor:pointer;">Atur TPMS</button>
+                                    <button id="btn-tpms-unit-quick" onclick="cycleTpmsUnit()" style="padding:5px 10px; border-radius:999px; background:var(--squircle-bg); border:1px solid var(--card-border); color:var(--text-primary); font-size:11.5px; font-weight:800; cursor:pointer;">PSI</button>
+                                    <button id="btn-tpms-swap-mode" onclick="toggleTpmsSwapMode()" style="padding:5px 10px; border-radius:999px; background:var(--squircle-bg); border:1px solid var(--card-border); color:var(--text-primary); font-size:11.5px; font-weight:800; cursor:pointer;">Tukar Ban</button>
+                                    <button id="btn-tpms-demo-inline" onclick="toggleTpmsDemoQuick()" style="padding:5px 10px; border-radius:999px; background:var(--squircle-bg); border:1px solid var(--card-border); color:var(--accent-main); font-size:11.5px; font-weight:800; cursor:pointer;">Demo</button>
+                                    <button onclick="openTpmsSetupModal()" style="padding:5px 12px; border-radius:999px; background:var(--btn-primary); border:none; color:#fff; font-size:11.5px; font-weight:900; cursor:pointer;">Atur TPMS</button>
                                 </div>
                             </div>
 
                             <!-- 2. Grid 3 Kolom: FL/RL | Sasis Mobil EV Top-Down | FR/RR -->
-                            <div style="display:grid; grid-template-columns:1fr 0.92fr 1fr; gap:10px; flex:1; align-items:center; min-height:0;">
+                            <div style="display:grid; grid-template-columns:1fr 0.88fr 1fr; gap:10px; flex:1; align-items:center; min-height:0;">
                                 <!-- Kiri: Depan Kiri (FL) & Belakang Kiri (RL) -->
                                 <div style="display:flex; flex-direction:column; gap:10px; height:100%; justify-content:center;">
                                     <div id="tpms-card-fl" class="tpms-card" onclick="handleTpmsTireClick('fl')">
                                         <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
-                                            <span style="font-size:9.5px; font-weight:800; letter-spacing:0.06em; color:var(--text-muted);">DEPAN KIRI (FL)</span>
-                                            <span id="tpms-badge-fl" style="font-size:8.5px; font-weight:900; padding:2px 7px; border-radius:999px; background:rgba(148,163,184,0.18); color:var(--text-muted);">SIAGA</span>
+                                            <span style="font-size:12px; font-weight:800; letter-spacing:0.04em; color:var(--text-muted);">DEPAN KIRI (FL)</span>
+                                            <span id="tpms-badge-fl" style="font-size:10.5px; font-weight:900; padding:2px 8px; border-radius:999px; background:rgba(148,163,184,0.18); color:var(--text-muted);">SIAGA</span>
                                         </div>
                                         <div style="display:flex; justify-content:space-between; align-items:baseline; gap:6px;">
-                                            <div style="display:flex; align-items:baseline; gap:4px;">
-                                                <span id="tpms-val-fl" class="tnum" style="font-size:32px; font-weight:900; line-height:1; color:var(--text-primary);">--</span>
-                                                <span class="tpms-unit-lbl" style="font-size:10px; font-weight:800; color:var(--text-muted);">PSI</span>
+                                            <div style="display:flex; align-items:baseline; gap:5px;">
+                                                <span id="tpms-val-fl" class="tnum" style="font-size:38px; font-weight:900; line-height:1; color:var(--text-primary);">--</span>
+                                                <span class="tpms-unit-lbl" style="font-size:12.5px; font-weight:800; color:var(--text-muted);">PSI</span>
                                             </div>
-                                            <span id="tpms-temp-fl" class="tnum" style="font-size:14px; font-weight:900; color:var(--accent-main);">--°C</span>
+                                            <span id="tpms-temp-fl" class="tnum" style="font-size:18px; font-weight:900; color:var(--accent-main);">--°C</span>
                                         </div>
-                                        <div style="display:flex; justify-content:space-between; align-items:center; font-size:9.5px; font-weight:700; color:var(--text-muted);">
+                                        <div style="display:flex; justify-content:space-between; align-items:center; font-size:11.5px; font-weight:700; color:var(--text-muted);">
                                             <span id="tpms-bat-fl">Baterai: --</span>
                                             <span id="tpms-id-fl" class="tnum">ID: --</span>
                                         </div>
@@ -1804,17 +1804,17 @@
 
                                     <div id="tpms-card-rl" class="tpms-card" onclick="handleTpmsTireClick('rl')">
                                         <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
-                                            <span style="font-size:9.5px; font-weight:800; letter-spacing:0.06em; color:var(--text-muted);">BELAKANG KIRI (RL)</span>
-                                            <span id="tpms-badge-rl" style="font-size:8.5px; font-weight:900; padding:2px 7px; border-radius:999px; background:rgba(148,163,184,0.18); color:var(--text-muted);">SIAGA</span>
+                                            <span style="font-size:12px; font-weight:800; letter-spacing:0.04em; color:var(--text-muted);">BELAKANG KIRI (RL)</span>
+                                            <span id="tpms-badge-rl" style="font-size:10.5px; font-weight:900; padding:2px 8px; border-radius:999px; background:rgba(148,163,184,0.18); color:var(--text-muted);">SIAGA</span>
                                         </div>
                                         <div style="display:flex; justify-content:space-between; align-items:baseline; gap:6px;">
-                                            <div style="display:flex; align-items:baseline; gap:4px;">
-                                                <span id="tpms-val-rl" class="tnum" style="font-size:32px; font-weight:900; line-height:1; color:var(--text-primary);">--</span>
-                                                <span class="tpms-unit-lbl" style="font-size:10px; font-weight:800; color:var(--text-muted);">PSI</span>
+                                            <div style="display:flex; align-items:baseline; gap:5px;">
+                                                <span id="tpms-val-rl" class="tnum" style="font-size:38px; font-weight:900; line-height:1; color:var(--text-primary);">--</span>
+                                                <span class="tpms-unit-lbl" style="font-size:12.5px; font-weight:800; color:var(--text-muted);">PSI</span>
                                             </div>
-                                            <span id="tpms-temp-rl" class="tnum" style="font-size:14px; font-weight:900; color:var(--accent-main);">--°C</span>
+                                            <span id="tpms-temp-rl" class="tnum" style="font-size:18px; font-weight:900; color:var(--accent-main);">--°C</span>
                                         </div>
-                                        <div style="display:flex; justify-content:space-between; align-items:center; font-size:9.5px; font-weight:700; color:var(--text-muted);">
+                                        <div style="display:flex; justify-content:space-between; align-items:center; font-size:11.5px; font-weight:700; color:var(--text-muted);">
                                             <span id="tpms-bat-rl">Baterai: --</span>
                                             <span id="tpms-id-rl" class="tnum">ID: --</span>
                                         </div>
@@ -1823,7 +1823,7 @@
 
                                 <!-- Tengah: Sasis Mobil EV Top-Down + 4 Roda Status Live -->
                                 <div style="height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; position:relative;">
-                                    <svg id="tpms-chassis-svg" viewBox="0 0 220 310" style="width:100%; height:100%; max-height:310px;">
+                                    <svg id="tpms-chassis-svg" viewBox="0 0 220 310" style="width:100%; height:100%; max-height:305px;">
                                         <rect id="wheel-tpms-fl" onclick="handleTpmsTireClick('fl')" x="24" y="54" width="25" height="58" rx="8" fill="#64748b" style="cursor:pointer; transition:fill 0.25s;"/>
                                         <rect id="wheel-tpms-fr" onclick="handleTpmsTireClick('fr')" x="171" y="54" width="25" height="58" rx="8" fill="#64748b" style="cursor:pointer; transition:fill 0.25s;"/>
                                         <rect id="wheel-tpms-rl" onclick="handleTpmsTireClick('rl')" x="24" y="196" width="25" height="58" rx="8" fill="#64748b" style="cursor:pointer; transition:fill 0.25s;"/>
@@ -1835,26 +1835,26 @@
                                         <path d="M 76 84 Q 110 72 144 84 L 138 130 Q 110 124 82 130 Z" fill="rgba(56,189,248,0.18)" stroke="rgba(56,189,248,0.45)" stroke-width="1.5"/>
                                         <rect x="82" y="134" width="56" height="84" rx="14" fill="rgba(15,23,42,0.45)" stroke="rgba(148,163,184,0.34)" stroke-width="1.5"/>
                                         <rect x="74" y="271" width="72" height="5" rx="2.5" fill="#ef4444"/>
-                                        <text x="110" y="180" text-anchor="middle" fill="var(--text-muted)" font-size="12" font-weight="900" letter-spacing="2">TPMS</text>
+                                        <text x="110" y="180" text-anchor="middle" fill="var(--text-muted)" font-size="13" font-weight="900" letter-spacing="2">TPMS</text>
                                     </svg>
-                                    <div id="tpms-mode-hint" class="hidden" style="position:absolute; bottom:4px; left:4px; right:4px; text-align:center; padding:3px 7px; border-radius:999px; background:rgba(56,189,248,0.18); border:1px solid rgba(56,189,248,0.42); color:var(--accent-main); font-size:9px; font-weight:900;">Pilih 2 ban untuk ditukar</div>
+                                    <div id="tpms-mode-hint" class="hidden" style="position:absolute; bottom:4px; left:4px; right:4px; text-align:center; padding:4px 8px; border-radius:999px; background:rgba(56,189,248,0.18); border:1px solid rgba(56,189,248,0.42); color:var(--accent-main); font-size:11px; font-weight:900;">Pilih 2 ban untuk ditukar</div>
                                 </div>
 
                                 <!-- Kanan: Depan Kanan (FR) & Belakang Kanan (RR) -->
                                 <div style="display:flex; flex-direction:column; gap:10px; height:100%; justify-content:center;">
                                     <div id="tpms-card-fr" class="tpms-card" onclick="handleTpmsTireClick('fr')">
                                         <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
-                                            <span style="font-size:9.5px; font-weight:800; letter-spacing:0.06em; color:var(--text-muted);">DEPAN KANAN (FR)</span>
-                                            <span id="tpms-badge-fr" style="font-size:8.5px; font-weight:900; padding:2px 7px; border-radius:999px; background:rgba(148,163,184,0.18); color:var(--text-muted);">SIAGA</span>
+                                            <span style="font-size:12px; font-weight:800; letter-spacing:0.04em; color:var(--text-muted);">DEPAN KANAN (FR)</span>
+                                            <span id="tpms-badge-fr" style="font-size:10.5px; font-weight:900; padding:2px 8px; border-radius:999px; background:rgba(148,163,184,0.18); color:var(--text-muted);">SIAGA</span>
                                         </div>
                                         <div style="display:flex; justify-content:space-between; align-items:baseline; gap:6px;">
-                                            <div style="display:flex; align-items:baseline; gap:4px;">
-                                                <span id="tpms-val-fr" class="tnum" style="font-size:32px; font-weight:900; line-height:1; color:var(--text-primary);">--</span>
-                                                <span class="tpms-unit-lbl" style="font-size:10px; font-weight:800; color:var(--text-muted);">PSI</span>
+                                            <div style="display:flex; align-items:baseline; gap:5px;">
+                                                <span id="tpms-val-fr" class="tnum" style="font-size:38px; font-weight:900; line-height:1; color:var(--text-primary);">--</span>
+                                                <span class="tpms-unit-lbl" style="font-size:12.5px; font-weight:800; color:var(--text-muted);">PSI</span>
                                             </div>
-                                            <span id="tpms-temp-fr" class="tnum" style="font-size:14px; font-weight:900; color:var(--accent-main);">--°C</span>
+                                            <span id="tpms-temp-fr" class="tnum" style="font-size:18px; font-weight:900; color:var(--accent-main);">--°C</span>
                                         </div>
-                                        <div style="display:flex; justify-content:space-between; align-items:center; font-size:9.5px; font-weight:700; color:var(--text-muted);">
+                                        <div style="display:flex; justify-content:space-between; align-items:center; font-size:11.5px; font-weight:700; color:var(--text-muted);">
                                             <span id="tpms-bat-fr">Baterai: --</span>
                                             <span id="tpms-id-fr" class="tnum">ID: --</span>
                                         </div>
@@ -1862,17 +1862,17 @@
 
                                     <div id="tpms-card-rr" class="tpms-card" onclick="handleTpmsTireClick('rr')">
                                         <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
-                                            <span style="font-size:9.5px; font-weight:800; letter-spacing:0.06em; color:var(--text-muted);">BELAKANG KANAN (RR)</span>
-                                            <span id="tpms-badge-rr" style="font-size:8.5px; font-weight:900; padding:2px 7px; border-radius:999px; background:rgba(148,163,184,0.18); color:var(--text-muted);">SIAGA</span>
+                                            <span style="font-size:12px; font-weight:800; letter-spacing:0.04em; color:var(--text-muted);">BELAKANG KANAN (RR)</span>
+                                            <span id="tpms-badge-rr" style="font-size:10.5px; font-weight:900; padding:2px 8px; border-radius:999px; background:rgba(148,163,184,0.18); color:var(--text-muted);">SIAGA</span>
                                         </div>
                                         <div style="display:flex; justify-content:space-between; align-items:baseline; gap:6px;">
-                                            <div style="display:flex; align-items:baseline; gap:4px;">
-                                                <span id="tpms-val-rr" class="tnum" style="font-size:32px; font-weight:900; line-height:1; color:var(--text-primary);">--</span>
-                                                <span class="tpms-unit-lbl" style="font-size:10px; font-weight:800; color:var(--text-muted);">PSI</span>
+                                            <div style="display:flex; align-items:baseline; gap:5px;">
+                                                <span id="tpms-val-rr" class="tnum" style="font-size:38px; font-weight:900; line-height:1; color:var(--text-primary);">--</span>
+                                                <span class="tpms-unit-lbl" style="font-size:12.5px; font-weight:800; color:var(--text-muted);">PSI</span>
                                             </div>
-                                            <span id="tpms-temp-rr" class="tnum" style="font-size:14px; font-weight:900; color:var(--accent-main);">--°C</span>
+                                            <span id="tpms-temp-rr" class="tnum" style="font-size:18px; font-weight:900; color:var(--accent-main);">--°C</span>
                                         </div>
-                                        <div style="display:flex; justify-content:space-between; align-items:center; font-size:9.5px; font-weight:700; color:var(--text-muted);">
+                                        <div style="display:flex; justify-content:space-between; align-items:center; font-size:11.5px; font-weight:700; color:var(--text-muted);">
                                             <span id="tpms-bat-rr">Baterai: --</span>
                                             <span id="tpms-id-rr" class="tnum">ID: --</span>
                                         </div>
@@ -1882,10 +1882,10 @@
 
                             <!-- 3. Strip Batas Alarm & Status Keamanan Ban (100% Bebas di Atas Media Bar!) -->
                             <div class="glass-inset" style="border-radius:12px; padding:7px 12px; display:flex; align-items:center; justify-content:space-between; gap:8px;">
-                                <span id="tpms-threshold-summary" class="tnum" style="font-size:10px; font-weight:800; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Alarm: Min 28 PSI &bull; Maks 42 PSI &bull; Suhu &gt; 65°C</span>
+                                <span id="tpms-threshold-summary" class="tnum" style="font-size:11.5px; font-weight:800; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Alarm: Min 28 PSI &bull; Maks 42 PSI &bull; Suhu &gt; 65°C</span>
                                 <div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">
-                                    <span id="tpms-footer-status" style="font-size:10.5px; font-weight:900; color:var(--text-muted);">Colokkan USB TPMS atau tekan Demo</span>
-                                    <button id="btn-tpms-sound-inline" onclick="toggleTpmsSoundQuick()" style="padding:3px 9px; border-radius:999px; background:var(--squircle-bg); border:1px solid var(--card-border); color:var(--accent-main); font-size:9.5px; font-weight:900; cursor:pointer;">Beep: ON</button>
+                                    <span id="tpms-footer-status" style="font-size:12px; font-weight:900; color:var(--text-muted);">Colokkan USB TPMS atau tekan Demo</span>
+                                    <button id="btn-tpms-sound-inline" onclick="toggleTpmsSoundQuick()" style="padding:4px 10px; border-radius:999px; background:var(--squircle-bg); border:1px solid var(--card-border); color:var(--accent-main); font-size:11.5px; font-weight:900; cursor:pointer;">Beep: ON</button>
                                 </div>
                             </div>
 
@@ -1894,62 +1894,62 @@
 
                     <!-- POPOVER PEMILIH SUMBER AUDIO (Muncul 1-ketuk dari chip sumber di bar media) -->
                     <div id="ev-media-source-popover" class="hidden glass-map-bar ev-media-popover">
-                        <button onclick="activateMusicSourceTab('SPOTIFY')" id="src-btn-SPOTIFY" class="glass-active" style="font-size:10px; font-weight:900; padding:6px 11px; border-radius:9px; background:var(--btn-primary); color:#fff; border:1px solid var(--border-faint); cursor:pointer;">SPOTIFY</button>
-                        <button onclick="activateMusicSourceTab('MUSIK')" id="src-btn-MUSIK" style="font-size:10px; font-weight:900; padding:6px 11px; border-radius:9px; background:var(--squircle-bg); color:var(--text-muted); border:1px solid var(--border-faint); cursor:pointer;">MUSIK</button>
-                        <button onclick="activateMusicSourceTab('FM')" id="src-btn-FM" style="font-size:10px; font-weight:900; padding:6px 11px; border-radius:9px; background:var(--squircle-bg); color:var(--text-muted); border:1px solid var(--border-faint); cursor:pointer;">FM</button>
-                        <button onclick="activateMusicSourceTab('BT')" id="src-btn-BT" style="font-size:10px; font-weight:900; padding:6px 11px; border-radius:9px; background:var(--squircle-bg); color:var(--text-muted); border:1px solid var(--border-faint); cursor:pointer;">BT</button>
-                        <button onclick="closeEvMediaSourcePopover(); openMusicSourcePickerModal();" title="Pilih Aplikasi Musik Manual" style="font-size:10px; font-weight:800; padding:6px 10px; border-radius:9px; background:rgba(245,158,11,0.16); color:#f59e0b; border:1px solid rgba(245,158,11,0.34); display:inline-flex; align-items:center; gap:4px; cursor:pointer;"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> <span>Atur</span></button>
+                        <button onclick="activateMusicSourceTab('SPOTIFY')" id="src-btn-SPOTIFY" class="glass-active" style="font-size:12px; font-weight:900; padding:7px 13px; border-radius:9px; background:var(--btn-primary); color:#fff; border:1px solid var(--border-faint); cursor:pointer;">SPOTIFY</button>
+                        <button onclick="activateMusicSourceTab('MUSIK')" id="src-btn-MUSIK" style="font-size:12px; font-weight:900; padding:7px 13px; border-radius:9px; background:var(--squircle-bg); color:var(--text-muted); border:1px solid var(--border-faint); cursor:pointer;">MUSIK</button>
+                        <button onclick="activateMusicSourceTab('FM')" id="src-btn-FM" style="font-size:12px; font-weight:900; padding:7px 13px; border-radius:9px; background:var(--squircle-bg); color:var(--text-muted); border:1px solid var(--border-faint); cursor:pointer;">FM</button>
+                        <button onclick="activateMusicSourceTab('BT')" id="src-btn-BT" style="font-size:12px; font-weight:900; padding:7px 13px; border-radius:9px; background:var(--squircle-bg); color:var(--text-muted); border:1px solid var(--border-faint); cursor:pointer;">BT</button>
+                        <button onclick="closeEvMediaSourcePopover(); openMusicSourcePickerModal();" title="Pilih Aplikasi Musik Manual" style="font-size:12px; font-weight:800; padding:7px 12px; border-radius:9px; background:rgba(245,158,11,0.16); color:#f59e0b; border:1px solid rgba(245,158,11,0.34); display:inline-flex; align-items:center; gap:5px; cursor:pointer;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> <span>Atur</span></button>
                     </div>
 
-                    <!-- FLOATING EV MEDIA & VOLUME BAR RAPI 3-ZONA (58px — ALA TESLA / SU7 MINI PLAYER) -->
+                    <!-- FLOATING EV MEDIA & VOLUME BAR RAPI 3-ZONA (64px — ALA TESLA / SU7 MINI PLAYER) -->
                     <div class="glass-map-bar ev-media-bar">
                         <!-- Zona 1 (Kiri Lega): Ikon + Judul Lagu + Chip Sumber Aktif & Artis -->
-                        <div style="display:flex; align-items:center; gap:11px; min-width:0; flex:1;">
-                            <div onclick="openCurrentMusicSourceApp()" title="Buka Aplikasi Musik Aktif" style="width:38px; height:38px; border-radius:11px; background:linear-gradient(135deg, var(--accent-main), #10b981); display:flex; align-items:center; justify-content:center; flex-shrink:0; cursor:pointer;">
-                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+                        <div style="display:flex; align-items:center; gap:12px; min-width:0; flex:1;">
+                            <div onclick="openCurrentMusicSourceApp()" title="Buka Aplikasi Musik Aktif" style="width:42px; height:42px; border-radius:12px; background:linear-gradient(135deg, var(--accent-main), #10b981); display:flex; align-items:center; justify-content:center; flex-shrink:0; cursor:pointer;">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
                             </div>
                             <div style="min-width:0; flex:1;">
-                                <div onclick="openCurrentMusicSourceApp()" style="display:flex; align-items:center; gap:7px; cursor:pointer;">
-                                    <div id="song-title" style="font-size:13.5px; font-weight:900; color:var(--text-primary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; line-height:1.15;">Memuat Audio...</div>
-                                    <div id="eq-bars" style="display:flex; align-items:flex-end; gap:2px; height:14px; flex-shrink:0;">
-                                        <span style="width:2.5px; background:var(--accent-main); border-radius:2px;"></span>
-                                        <span style="width:2.5px; background:#10b981; border-radius:2px;"></span>
-                                        <span style="width:2.5px; background:var(--accent-main); border-radius:2px;"></span>
-                                        <span style="width:2.5px; background:#f59e0b; border-radius:2px;"></span>
+                                <div onclick="openCurrentMusicSourceApp()" style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+                                    <div id="song-title" style="font-size:16px; font-weight:900; color:var(--text-primary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; line-height:1.15;">Memuat Audio...</div>
+                                    <div id="eq-bars" style="display:flex; align-items:flex-end; gap:2px; height:15px; flex-shrink:0;">
+                                        <span style="width:3px; background:var(--accent-main); border-radius:2px;"></span>
+                                        <span style="width:3px; background:#10b981; border-radius:2px;"></span>
+                                        <span style="width:3px; background:var(--accent-main); border-radius:2px;"></span>
+                                        <span style="width:3px; background:#f59e0b; border-radius:2px;"></span>
                                     </div>
                                 </div>
-                                <div style="display:flex; align-items:center; gap:6px; margin-top:3px; min-width:0;">
+                                <div style="display:flex; align-items:center; gap:7px; margin-top:3px; min-width:0;">
                                     <button id="ev-active-source-pill" class="ev-clean-btn ev-source-chip" onclick="toggleEvMediaSourcePopover(event)" title="Ganti Sumber Audio (Spotify / Musik / FM / BT)">
                                         <span id="ev-active-source-label">SPOTIFY</span>
-                                        <span style="font-size:8px; opacity:0.85;">&#9662;</span>
+                                        <span style="font-size:10px; opacity:0.85;">&#9662;</span>
                                     </button>
-                                    <div id="song-artist" onclick="openCurrentMusicSourceApp()" style="font-size:10.5px; font-weight:600; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; cursor:pointer;">Putar musik di headunit</div>
-                                    <span id="playback-status-text" style="font-size:9.5px; font-weight:700; color:var(--text-muted); flex-shrink:0;">&bull; Audio Dijeda</span>
+                                    <div id="song-artist" onclick="openCurrentMusicSourceApp()" style="font-size:12.5px; font-weight:700; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; cursor:pointer;">Putar musik di headunit</div>
+                                    <span id="playback-status-text" style="font-size:11.5px; font-weight:700; color:var(--text-muted); flex-shrink:0;">&bull; Audio Dijeda</span>
                                 </div>
                             </div>
                         </div>
 
                         <!-- Zona 2 (Tengah Simetris): Kontrol Prev / Play-Pause / Next -->
-                        <div style="display:flex; align-items:center; gap:7px; flex-shrink:0;">
-                            <button class="ev-clean-btn" onclick="sendNativeMediaKey('prev')" aria-label="Lagu Sebelumnya" style="width:34px; height:34px; border-radius:999px; background:var(--squircle-bg); color:var(--text-primary); display:flex; align-items:center; justify-content:center; cursor:pointer;">
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+                        <div style="display:flex; align-items:center; gap:8px; flex-shrink:0;">
+                            <button class="ev-clean-btn" onclick="sendNativeMediaKey('prev')" aria-label="Lagu Sebelumnya" style="width:38px; height:38px; border-radius:999px; background:var(--squircle-bg); color:var(--text-primary); display:flex; align-items:center; justify-content:center; cursor:pointer;">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
                             </button>
-                            <button class="ev-clean-btn" onclick="sendNativeMediaKey('play_pause')" id="btn-play" aria-label="Putar atau Jeda" style="width:40px; height:40px; border-radius:999px; background:linear-gradient(135deg, var(--accent-main), var(--btn-primary)); color:#fff; display:flex; align-items:center; justify-content:center; cursor:pointer;">
-                                <svg id="svg-play-icon" width="17" height="17" viewBox="0 0 24 24" fill="currentColor" style="margin-left:2px;"><path d="M8 5v14l11-7z"/></svg>
-                                <svg id="svg-pause-icon" class="hidden" width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+                            <button class="ev-clean-btn" onclick="sendNativeMediaKey('play_pause')" id="btn-play" aria-label="Putar atau Jeda" style="width:44px; height:44px; border-radius:999px; background:linear-gradient(135deg, var(--accent-main), var(--btn-primary)); color:#fff; display:flex; align-items:center; justify-content:center; cursor:pointer;">
+                                <svg id="svg-play-icon" width="19" height="19" viewBox="0 0 24 24" fill="currentColor" style="margin-left:2px;"><path d="M8 5v14l11-7z"/></svg>
+                                <svg id="svg-pause-icon" class="hidden" width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
                             </button>
-                            <button class="ev-clean-btn" onclick="sendNativeMediaKey('next')" aria-label="Lagu Berikutnya" style="width:34px; height:34px; border-radius:999px; background:var(--squircle-bg); color:var(--text-primary); display:flex; align-items:center; justify-content:center; cursor:pointer;">
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+                            <button class="ev-clean-btn" onclick="sendNativeMediaKey('next')" aria-label="Lagu Berikutnya" style="width:38px; height:38px; border-radius:999px; background:var(--squircle-bg); color:var(--text-primary); display:flex; align-items:center; justify-content:center; cursor:pointer;">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
                             </button>
                         </div>
 
                         <!-- Zona 3 (Kanan Terpadu): 1 Kapsul Volume Rapi -->
                         <div class="ev-vol-capsule">
-                            <button class="ev-clean-btn" onclick="toggleMute()" id="btn-mute" title="Bisukan / Nyalakan Suara" style="width:24px; height:24px; border-radius:999px; background:transparent; color:var(--accent-main); display:inline-flex; align-items:center; justify-content:center; cursor:pointer;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--accent-main)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg></button>
-                            <button class="ev-clean-btn" onclick="adjustVolume(-10)" aria-label="Kecilkan Volume" style="width:22px; height:22px; border-radius:999px; background:rgba(148,163,184,0.16); color:var(--text-primary); font-size:12px; font-weight:900; display:inline-flex; align-items:center; justify-content:center; cursor:pointer;">-</button>
-                            <input id="volume-slider" type="range" min="0" max="100" value="75" ontouchstart="isUserDraggingVolume=true" ontouchend="isUserDraggingVolume=false" onmousedown="isUserDraggingVolume=true" onmouseup="isUserDraggingVolume=false" oninput="setVolume(this.value)" onchange="isUserDraggingVolume=false; setVolume(this.value)" style="width:82px; height:5px;">
-                            <button class="ev-clean-btn" onclick="adjustVolume(10)" aria-label="Besarkan Volume" style="width:22px; height:22px; border-radius:999px; background:rgba(148,163,184,0.16); color:var(--text-primary); font-size:12px; font-weight:900; display:inline-flex; align-items:center; justify-content:center; cursor:pointer;">+</button>
-                            <span id="volume-val" class="tnum" style="font-size:10.5px; font-weight:900; color:var(--text-primary); min-width:28px; text-align:right;">75%</span>
+                            <button class="ev-clean-btn" onclick="toggleMute()" id="btn-mute" title="Bisukan / Nyalakan Suara" style="width:26px; height:26px; border-radius:999px; background:transparent; color:var(--accent-main); display:inline-flex; align-items:center; justify-content:center; cursor:pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent-main)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg></button>
+                            <button class="ev-clean-btn" onclick="adjustVolume(-10)" aria-label="Kecilkan Volume" style="width:26px; height:26px; border-radius:999px; background:rgba(148,163,184,0.16); color:var(--text-primary); font-size:14px; font-weight:900; display:inline-flex; align-items:center; justify-content:center; cursor:pointer;">-</button>
+                            <input id="volume-slider" type="range" min="0" max="100" value="75" ontouchstart="isUserDraggingVolume=true" ontouchend="isUserDraggingVolume=false" onmousedown="isUserDraggingVolume=true" onmouseup="isUserDraggingVolume=false" oninput="setVolume(this.value)" onchange="isUserDraggingVolume=false; setVolume(this.value)" style="width:84px; height:5px;">
+                            <button class="ev-clean-btn" onclick="adjustVolume(10)" aria-label="Besarkan Volume" style="width:26px; height:26px; border-radius:999px; background:rgba(148,163,184,0.16); color:var(--text-primary); font-size:14px; font-weight:900; display:inline-flex; align-items:center; justify-content:center; cursor:pointer;">+</button>
+                            <span id="volume-val" class="tnum" style="font-size:12.5px; font-weight:900; color:var(--text-primary); min-width:34px; text-align:right;">75%</span>
                         </div>
                     </div>
                 </div>
@@ -1959,9 +1959,9 @@
             <section id="view-apps" class="hidden glass-card" style="border-radius:16px; padding:18px 20px; height:100%; display:flex; flex-direction:column; justify-content:space-between;">
                 <div style="display:flex; align-items:center; gap:10px;">
                     <div id="category-bar" style="flex:1; display:flex; align-items:center; background:var(--panel-dark-bg); border:1px solid var(--border-faint); border-radius:999px; padding:5px; gap:4px;"></div>
-                    <button onclick="loadRealInstalledApps(true)" style="padding:10px 14px; border-radius:999px; background:var(--btn-secondary); border:1px solid var(--border-faint); color:#fff; font-size:12px; font-weight:800; display:inline-flex;align-items:center;gap:6px;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--accent-light)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg> <span>Segarkan (</span><span id="app-count-badge">0</span>)</span></button>
+                    <button onclick="loadRealInstalledApps(true)" style="padding:10px 16px; border-radius:999px; background:var(--btn-secondary); border:1px solid var(--border-faint); color:#fff; font-size:13.5px; font-weight:800; display:inline-flex;align-items:center;gap:6px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--accent-light)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg> <span>Segarkan (</span><span id="app-count-badge">0</span>)</span></button>
                 </div>
-                <div id="apps-grid" style="display:grid; grid-template-columns:repeat(6,1fr); grid-auto-rows:110px; gap:14px; flex:1; margin-top:14px; overflow-y:auto; padding:6px 4px; align-items:center; justify-items:center;"></div>
+                <div id="apps-grid" style="display:grid; grid-template-columns:repeat(6,1fr); grid-auto-rows:118px; gap:14px; flex:1; margin-top:14px; overflow-y:auto; padding:6px 4px; align-items:center; justify-items:center;"></div>
             </section>
 
                         <!-- TAB 3: PENGINGAT SERVIS 17 KATEGORI + DETAIL & SESUAIKAN UMUR (SESUAI GAMBAR REFERENSI) -->
@@ -1972,18 +1972,18 @@
                     <!-- Header Atas Dashboard Servis -->
                     <div style="display:flex; justify-content:space-between; align-items:center; padding-bottom:10px; border-bottom:1px solid var(--border-faint); flex-shrink:0;">
                         <div>
-                            <div style="font-size:10px; font-weight:800; color:var(--accent-light); letter-spacing:0.08em;">PEMANTAU KONDISI 17 KOMPONEN KENDARAAN</div>
-                            <h2 style="font-size:18px; font-weight:900; color:#fff; margin:2px 0 0 0;">PENGINGAT SERVIS & UMUR KOMPONEN</h2>
+                            <div style="font-size:12px; font-weight:800; color:var(--accent-light); letter-spacing:0.06em;">PEMANTAU KONDISI 17 KOMPONEN KENDARAAN</div>
+                            <h2 style="font-size:20px; font-weight:900; color:#fff; margin:2px 0 0 0;">PENGINGAT SERVIS & UMUR KOMPONEN</h2>
                         </div>
                         <div style="display:flex; align-items:center; gap:8px;">
-                            <div style="text-align:right; line-height:1.2;">
-                                <span style="font-size:11px; color:var(--text-muted); font-weight:700;">Odometer Aktual (KM)</span><br>
-                                <span style="font-size:9px; color:var(--accent-light); font-weight:700;">Otomatis dari GPS</span>
+                            <div style="text-align:right; line-height:1.25;">
+                                <span style="font-size:12.5px; color:var(--text-muted); font-weight:700;">Odometer Aktual (KM)</span><br>
+                                <span style="font-size:11px; color:var(--accent-light); font-weight:700;">Otomatis dari GPS</span>
                             </div>
-                            <input id="odo-input" type="number" value="0" style="width:110px; padding:6px 10px; border-radius:10px; background:var(--input-bg); border:1px solid var(--accent-main); color:#fff; font-weight:800; font-size:13px;">
-                            <button onclick="updateOdometer()" style="padding:7px 12px; border-radius:10px; background:var(--btn-primary); color:#fff; font-weight:800; font-size:11px; border:none; cursor:pointer;">Simpan Odo</button>
-                            <button onclick="checkAndShowStartupServiceAlert(true)" style="padding:7px 12px; border-radius:10px; background:rgba(239,68,68,0.22); border:1px solid #ef4444; color:#fca5a5; font-weight:800; font-size:11px; cursor:pointer;">Popup Peringatan</button>
-                            <button onclick="openAddServiceCompModal()" style="padding:7px 12px; border-radius:10px; background:rgba(59,130,246,0.25); border:1px solid #3b82f6; color:#93c5fd; font-weight:800; font-size:11px; cursor:pointer;">+ Tambah Komponen</button>
+                            <input id="odo-input" type="number" value="0" style="width:112px; padding:7px 10px; border-radius:10px; background:var(--input-bg); border:1px solid var(--accent-main); color:#fff; font-weight:800; font-size:14px;">
+                            <button onclick="updateOdometer()" style="padding:8px 13px; border-radius:10px; background:var(--btn-primary); color:#fff; font-weight:800; font-size:12.5px; border:none; cursor:pointer;">Simpan Odo</button>
+                            <button onclick="checkAndShowStartupServiceAlert(true)" style="padding:8px 13px; border-radius:10px; background:rgba(239,68,68,0.22); border:1px solid #ef4444; color:#fca5a5; font-weight:800; font-size:12.5px; cursor:pointer;">Popup Peringatan</button>
+                            <button onclick="openAddServiceCompModal()" style="padding:8px 13px; border-radius:10px; background:rgba(59,130,246,0.25); border:1px solid #3b82f6; color:#93c5fd; font-weight:800; font-size:12.5px; cursor:pointer;">+ Tambah Komponen</button>
                         </div>
                     </div>
 
@@ -2187,164 +2187,164 @@
             </section>
 
             <!-- TAB 4: SETELAN LAUNCHER -->
-            <section id="view-settings" class="hidden glass-card" style="border-radius:16px; padding:20px; height:100%; display:flex; flex-direction:column; justify-content:space-between;">
+            <section id="view-settings" class="hidden glass-card" style="border-radius:16px; padding:18px 20px; height:100%; display:flex; flex-direction:column; justify-content:space-between;">
                 <div style="display:flex; justify-content:space-between; align-items:center;">
                     <div>
-                        <div style="font-size:12px; font-weight:700; color:var(--accent-light);">KONFIGURASI INTERNAL LAUNCHER</div>
-                        <h2 style="font-size:20px; font-weight:900; color:#fff; margin:2px 0 0 0;">SETELAN PANGDASH LAUNCHER</h2>
+                        <div style="font-size:13px; font-weight:700; color:var(--accent-light);">KONFIGURASI INTERNAL LAUNCHER</div>
+                        <h2 style="font-size:22px; font-weight:900; color:#fff; margin:2px 0 0 0;">SETELAN PANGDASH LAUNCHER</h2>
                     </div>
                     <div style="display:flex; align-items:center; gap:8px;">
-                        <button onclick="openHomeDiagnostics()" style="padding:10px 14px; border-radius:12px; background:var(--btn-secondary); border:1px solid var(--border-faint); color:var(--text-muted); font-size:12px; font-weight:800; cursor:pointer;">Diagnostik</button>
-                        <button onclick="triggerSetDefaultLauncher()" style="padding:10px 16px; border-radius:12px; background:linear-gradient(90deg, var(--btn-primary), var(--accent-main)); color:#fff; font-size:12px; font-weight:800; border:1px solid var(--accent-light); display:inline-flex; align-items:center; gap:6px; cursor:pointer;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--accent-light)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg> <span>Atur Sebagai Layar Utama (Default Home)</span></button>
+                        <button onclick="openHomeDiagnostics()" style="padding:10px 16px; border-radius:12px; background:var(--btn-secondary); border:1px solid var(--border-faint); color:var(--text-muted); font-size:13px; font-weight:800; cursor:pointer;">Diagnostik</button>
+                        <button onclick="triggerSetDefaultLauncher()" style="padding:10px 18px; border-radius:12px; background:linear-gradient(90deg, var(--btn-primary), var(--accent-main)); color:#fff; font-size:13.5px; font-weight:800; border:1px solid var(--accent-light); display:inline-flex; align-items:center; gap:7px; cursor:pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent-light)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg> <span>Atur Sebagai Layar Utama (Default Home)</span></button>
                     </div>
                 </div>
 
                 <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin:auto 0;">
-                    <div style="background:var(--panel-bg); border:1px solid var(--border-faint); border-radius:16px; padding:16px; display:flex; flex-direction:column; justify-content:space-between;">
+                    <div style="background:var(--panel-bg); border:1px solid var(--border-faint); border-radius:16px; padding:15px; display:flex; flex-direction:column; justify-content:space-between;">
                         <div>
-                            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-                                <span style="font-size:12px; font-weight:800; color:#facc15;">1. PAIRING & ID MOBIL</span>
-                                <span id="pairing-code-badge" style="font-size:9px; font-weight:900; padding:2px 6px; border-radius:6px; background:rgba(250,204,21,0.2); color:#facc15; border:1px solid rgba(250,204,21,0.45);">ID: PD-0000-0000-0000</span>
+                            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:8px;">
+                                <span style="font-size:13px; font-weight:800; color:#facc15;">1. PAIRING &amp; ID MOBIL</span>
+                                <span id="pairing-code-badge" style="font-size:10.5px; font-weight:900; padding:2px 6px; border-radius:6px; background:rgba(250,204,21,0.2); color:#facc15; border:1px solid rgba(250,204,21,0.45);">ID: PD-0000-0000-0000</span>
                             </div>
-                            <label style="font-size:10px; color:var(--text-muted); display:block; margin-bottom:3px;">Akun Gmail (opsional, hanya untuk label akun):</label>
-                            <input id="setting-gmail-input" type="email" placeholder="nama.anda@gmail.com" onchange="saveGmailAccount(this.value)" style="width:100%; padding:7px 10px; border-radius:8px; background:var(--input-bg); border:1px solid var(--accent-main); color:#fff; font-weight:700; font-size:12px; margin-bottom:7px;">
-                            <label style="font-size:10px; color:var(--text-muted); display:block; margin-bottom:3px;">Nama Mobil (Contoh: Mobil A / Mobil B):</label>
-                            <input id="setting-vehicle-name" type="text" value="PangDash" oninput="updateVehicleName(this.value)" style="width:100%; padding:7px 10px; border-radius:8px; background:var(--input-bg); border:1px solid var(--border-faint); color:#fff; font-weight:800; font-size:12px; margin-bottom:8px;">
+                            <label style="font-size:12px; color:var(--text-muted); display:block; margin-bottom:3px;">Akun Gmail (opsional, hanya untuk label akun):</label>
+                            <input id="setting-gmail-input" type="email" placeholder="nama.anda@gmail.com" onchange="saveGmailAccount(this.value)" style="width:100%; padding:8px 10px; border-radius:8px; background:var(--input-bg); border:1px solid var(--accent-main); color:#fff; font-weight:700; font-size:13px; margin-bottom:8px;">
+                            <label style="font-size:12px; color:var(--text-muted); display:block; margin-bottom:3px;">Nama Mobil (Contoh: Mobil A / Mobil B):</label>
+                            <input id="setting-vehicle-name" type="text" value="PangDash" oninput="updateVehicleName(this.value)" style="width:100%; padding:8px 10px; border-radius:8px; background:var(--input-bg); border:1px solid var(--border-faint); color:#fff; font-weight:800; font-size:13px; margin-bottom:8px;">
                             <!-- Bar Status Auto-Sync HP & Total Jarak (Dipindahkan dari Bawah Speedometer) -->
-                            <div style="background:rgba(16,185,129,0.1); border:1px solid rgba(16,185,129,0.28); border-radius:10px; padding:7px 10px; display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
-                                <div style="display:flex; align-items:center; gap:7px;">
-                                    <span id="autosync-dot" style="width:8px; height:8px; border-radius:999px; background:#10b981;"></span>
-                                    <span id="autosync-text" style="font-size:10px; font-weight:700; color:#a7f3d0;">Auto-Sync HP Aktif</span>
+                            <div style="background:rgba(16,185,129,0.1); border:1px solid rgba(16,185,129,0.28); border-radius:10px; padding:8px 10px; display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
+                                <div style="display:flex; align-items:center; gap:7px; min-width:0;">
+                                    <span id="autosync-dot" style="width:8px; height:8px; border-radius:999px; background:#10b981; flex-shrink:0;"></span>
+                                    <span id="autosync-text" style="font-size:11.5px; font-weight:700; color:#a7f3d0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Auto-Sync HP Aktif</span>
                                 </div>
-                                <span id="total-odo-mini" style="font-size:11px; font-weight:900; color:#facc15;">0,0 KM</span>
+                                <span id="total-odo-mini" style="font-size:12.5px; font-weight:900; color:#facc15; flex-shrink:0;">0,0 KM</span>
                             </div>
                         </div>
-                        <button onclick="forcePushCloudNow()" style="width:100%; padding:8px; border-radius:10px; background:linear-gradient(90deg,#10b981,#059669); color:#fff; font-size:11px; font-weight:900; border:none; display:inline-flex;align-items:center;justify-content:center;gap:6px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--accent-light)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg> <span>Simpan & Sinkronkan ke HP Sekarang</span></button>
+                        <button onclick="forcePushCloudNow()" style="width:100%; padding:9px; border-radius:10px; background:linear-gradient(90deg,#10b981,#059669); color:#fff; font-size:12.5px; font-weight:900; border:none; display:inline-flex;align-items:center;justify-content:center;gap:6px;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--accent-light)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg> <span>Simpan &amp; Sinkronkan ke HP</span></button>
                     </div>
 
-                    <div style="background:var(--panel-bg); border:1px solid var(--border-faint); border-radius:16px; padding:16px; display:flex; flex-direction:column; justify-content:space-between;">
+                    <div style="background:var(--panel-bg); border:1px solid var(--border-faint); border-radius:16px; padding:15px; display:flex; flex-direction:column; justify-content:space-between;">
                         <div>
-                            <div style="font-size:12px; font-weight:800; color:#facc15; margin-bottom:7px;">2. GAYA EV &amp; TEMA WARNA</div>
+                            <div style="font-size:13px; font-weight:800; color:#facc15; margin-bottom:7px;">2. GAYA EV &amp; TEMA WARNA</div>
                             <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:5px; margin-bottom:8px;">
                                 <button id="ev-mode-btn-auto" class="ev-style-btn active" onclick="setEvThemeMode('auto')">Auto</button>
                                 <button id="ev-mode-btn-tesla" class="ev-style-btn" onclick="setEvThemeMode('tesla')">Tesla</button>
                                 <button id="ev-mode-btn-su7" class="ev-style-btn" onclick="setEvThemeMode('su7')">SU7</button>
                                 <button id="ev-mode-btn-day" class="ev-style-btn" onclick="setEvThemeMode('day')">Siang</button>
                             </div>
-                            <div id="theme-buttons-grid" style="display:grid; grid-template-columns:repeat(2,1fr); gap:6px; margin-bottom:8px; max-height:165px; overflow-y:auto; padding:2px;">
-                                <button id="theme-btn-0" onclick="applyThemeByIndex(0)" style="padding:8px 8px; border-radius:11px; background:linear-gradient(135deg, #2e1065 0%, #170d2b 100%); color:#ffffff; font-size:11px; font-weight:800; border:2px solid #facc15; box-shadow:0 0 14px rgba(196,155,255,0.55); display:flex; align-items:center; justify-content:flex-start; gap:6px; cursor:pointer; transition:all 0.2s;">
+                            <div id="theme-buttons-grid" style="display:grid; grid-template-columns:repeat(2,1fr); gap:6px; margin-bottom:8px; max-height:175px; overflow-y:auto; padding:2px;">
+                                <button id="theme-btn-0" onclick="applyThemeByIndex(0)" style="padding:8px 8px; border-radius:11px; background:linear-gradient(135deg, #2e1065 0%, #170d2b 100%); color:#ffffff; font-size:12px; font-weight:800; border:2px solid #facc15; box-shadow:0 0 14px rgba(196,155,255,0.55); display:flex; align-items:center; justify-content:flex-start; gap:6px; cursor:pointer; transition:all 0.2s;">
                                     <span class="theme-swatch" style="width:12px; height:12px; border-radius:999px; background:#a855f7; border:1.5px solid #e9d5ff; flex-shrink:0;"></span>
                                     <span style="flex:1; text-align:left; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Cyber Purple</span>
                                     <span class="theme-check-icon" style="width:15px; height:15px; border-radius:999px; background:#facc15; color:#09090b; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0;"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#09090b" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
                                 </button>
-                                <button id="theme-btn-1" onclick="applyThemeByIndex(1)" style="padding:8px 8px; border-radius:11px; background:linear-gradient(135deg, #4c0519 0%, #26050d 100%); color:#fecdd3; font-size:11px; font-weight:800; border:1px solid rgba(244,63,94,0.35); display:flex; align-items:center; justify-content:flex-start; gap:6px; cursor:pointer; transition:all 0.2s;">
+                                <button id="theme-btn-1" onclick="applyThemeByIndex(1)" style="padding:8px 8px; border-radius:11px; background:linear-gradient(135deg, #4c0519 0%, #26050d 100%); color:#fecdd3; font-size:12px; font-weight:800; border:1px solid rgba(244,63,94,0.35); display:flex; align-items:center; justify-content:flex-start; gap:6px; cursor:pointer; transition:all 0.2s;">
                                     <span class="theme-swatch" style="width:12px; height:12px; border-radius:999px; background:#e11d48; border:1.5px solid #fda4af; flex-shrink:0;"></span>
                                     <span style="flex:1; text-align:left; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Royal Burgundy</span>
                                     <span class="theme-check-icon hidden" style="width:15px; height:15px; border-radius:999px; background:#facc15; color:#09090b; display:none; align-items:center; justify-content:center; flex-shrink:0;"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#09090b" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
                                 </button>
-                                <button id="theme-btn-2" onclick="applyThemeByIndex(2)" style="padding:8px 8px; border-radius:11px; background:linear-gradient(135deg, #0f2952 0%, #061226 100%); color:#bfdbfe; font-size:11px; font-weight:800; border:1px solid rgba(59,130,246,0.35); display:flex; align-items:center; justify-content:flex-start; gap:6px; cursor:pointer; transition:all 0.2s;">
+                                <button id="theme-btn-2" onclick="applyThemeByIndex(2)" style="padding:8px 8px; border-radius:11px; background:linear-gradient(135deg, #0f2952 0%, #061226 100%); color:#bfdbfe; font-size:12px; font-weight:800; border:1px solid rgba(59,130,246,0.35); display:flex; align-items:center; justify-content:flex-start; gap:6px; cursor:pointer; transition:all 0.2s;">
                                     <span class="theme-swatch" style="width:12px; height:12px; border-radius:999px; background:#2563eb; border:1.5px solid #93c5fd; flex-shrink:0;"></span>
                                     <span style="flex:1; text-align:left; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Midnight Navy</span>
                                     <span class="theme-check-icon hidden" style="width:15px; height:15px; border-radius:999px; background:#facc15; color:#09090b; display:none; align-items:center; justify-content:center; flex-shrink:0;"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#09090b" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
                                 </button>
-                                <button id="theme-btn-3" onclick="applyThemeByIndex(3)" style="padding:8px 8px; border-radius:11px; background:linear-gradient(135deg, #27272a 0%, #09090b 100%); color:#e4e4e7; font-size:11px; font-weight:800; border:1px solid rgba(161,161,170,0.35); display:flex; align-items:center; justify-content:flex-start; gap:6px; cursor:pointer; transition:all 0.2s;">
+                                <button id="theme-btn-3" onclick="applyThemeByIndex(3)" style="padding:8px 8px; border-radius:11px; background:linear-gradient(135deg, #27272a 0%, #09090b 100%); color:#e4e4e7; font-size:12px; font-weight:800; border:1px solid rgba(161,161,170,0.35); display:flex; align-items:center; justify-content:flex-start; gap:6px; cursor:pointer; transition:all 0.2s;">
                                     <span class="theme-swatch" style="width:12px; height:12px; border-radius:999px; background:#52525b; border:1.5px solid #d4d4d8; flex-shrink:0;"></span>
                                     <span style="flex:1; text-align:left; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Stealth Dark</span>
                                     <span class="theme-check-icon hidden" style="width:15px; height:15px; border-radius:999px; background:#facc15; color:#09090b; display:none; align-items:center; justify-content:center; flex-shrink:0;"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#09090b" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
                                 </button>
-                                <button id="theme-btn-4" onclick="applyThemeByIndex(4)" style="padding:8px 8px; border-radius:11px; background:linear-gradient(135deg, #1c1917 0%, #050505 100%); color:#fde68a; font-size:11px; font-weight:800; border:1px solid rgba(245,158,11,0.35); display:flex; align-items:center; justify-content:flex-start; gap:6px; cursor:pointer; transition:all 0.2s;">
+                                <button id="theme-btn-4" onclick="applyThemeByIndex(4)" style="padding:8px 8px; border-radius:11px; background:linear-gradient(135deg, #1c1917 0%, #050505 100%); color:#fde68a; font-size:12px; font-weight:800; border:1px solid rgba(245,158,11,0.35); display:flex; align-items:center; justify-content:flex-start; gap:6px; cursor:pointer; transition:all 0.2s;">
                                     <span class="theme-swatch" style="width:12px; height:12px; border-radius:999px; background:#d97706; border:1.5px solid #fde68a; flex-shrink:0;"></span>
                                     <span style="flex:1; text-align:left; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Pitch Black</span>
                                     <span class="theme-check-icon hidden" style="width:15px; height:15px; border-radius:999px; background:#facc15; color:#09090b; display:none; align-items:center; justify-content:center; flex-shrink:0;"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#09090b" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
                                 </button>
-                                <button id="theme-btn-5" onclick="applyThemeByIndex(5)" style="padding:8px 8px; border-radius:11px; background:linear-gradient(135deg, #064e3b 0%, #022c22 100%); color:#a7f3d0; font-size:11px; font-weight:800; border:1px solid rgba(16,185,129,0.35); display:flex; align-items:center; justify-content:flex-start; gap:6px; cursor:pointer; transition:all 0.2s;">
+                                <button id="theme-btn-5" onclick="applyThemeByIndex(5)" style="padding:8px 8px; border-radius:11px; background:linear-gradient(135deg, #064e3b 0%, #022c22 100%); color:#a7f3d0; font-size:12px; font-weight:800; border:1px solid rgba(16,185,129,0.35); display:flex; align-items:center; justify-content:flex-start; gap:6px; cursor:pointer; transition:all 0.2s;">
                                     <span class="theme-swatch" style="width:12px; height:12px; border-radius:999px; background:#059669; border:1.5px solid #6ee7b7; flex-shrink:0;"></span>
                                     <span style="flex:1; text-align:left; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Racing Green</span>
                                     <span class="theme-check-icon hidden" style="width:15px; height:15px; border-radius:999px; background:#facc15; color:#09090b; display:none; align-items:center; justify-content:center; flex-shrink:0;"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#09090b" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
                                 </button>
-                                <button id="theme-btn-6" onclick="applyThemeByIndex(6)" style="padding:8px; border-radius:11px; background:linear-gradient(135deg,#304e65,#222437); color:#e2e8f0; font-size:11px; font-weight:800; border:1px solid rgba(200,218,231,0.35); display:flex; align-items:center; gap:6px; cursor:pointer; transition:all 0.2s;">
+                                <button id="theme-btn-6" onclick="applyThemeByIndex(6)" style="padding:8px; border-radius:11px; background:linear-gradient(135deg,#304e65,#222437); color:#e2e8f0; font-size:12px; font-weight:800; border:1px solid rgba(200,218,231,0.35); display:flex; align-items:center; gap:6px; cursor:pointer; transition:all 0.2s;">
                                     <span class="theme-swatch" style="width:12px; height:12px; border-radius:999px; background:#a6b8c8; border:1.5px solid #dfebf4; flex-shrink:0;"></span>
                                     <span style="flex:1; text-align:left;">Arctic Glass</span>
                                     <span class="theme-check-icon hidden" style="width:15px; height:15px; border-radius:999px; background:#facc15; color:#09090b; display:none; align-items:center; justify-content:center; flex-shrink:0;">✓</span>
                                 </button>
-                                <button id="theme-btn-7" onclick="applyThemeByIndex(7)" style="padding:8px; border-radius:11px; background:linear-gradient(135deg,#424057,#493832); color:#eee7ec; font-size:11px; font-weight:800; border:1px solid rgba(217,204,220,0.35); display:flex; align-items:center; gap:6px; cursor:pointer; transition:all 0.2s;">
+                                <button id="theme-btn-7" onclick="applyThemeByIndex(7)" style="padding:8px; border-radius:11px; background:linear-gradient(135deg,#424057,#493832); color:#eee7ec; font-size:12px; font-weight:800; border:1px solid rgba(217,204,220,0.35); display:flex; align-items:center; gap:6px; cursor:pointer; transition:all 0.2s;">
                                     <span class="theme-swatch" style="width:12px; height:12px; border-radius:999px; background:#b7abbc; border:1.5px solid #e9dfe9; flex-shrink:0;"></span>
                                     <span style="flex:1; text-align:left;">Twilight Glass</span>
                                     <span class="theme-check-icon hidden" style="width:15px; height:15px; border-radius:999px; background:#facc15; color:#09090b; display:none; align-items:center; justify-content:center; flex-shrink:0;">✓</span>
                                 </button>
                             </div>
                         </div>
-                        <button onclick="openMusicSourcePickerModal()" style="width:100%; padding:8px; border-radius:10px; background:var(--dock-active-bg); border:1px solid var(--accent-main); color:#fff; font-size:11px; font-weight:800; display:inline-flex; align-items:center; justify-content:center; gap:6px; cursor:pointer;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--accent-light)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg> <span>Atur Aplikasi Tab Musik & Spotify</span></button>
+                        <button onclick="openMusicSourcePickerModal()" style="width:100%; padding:9px; border-radius:10px; background:var(--dock-active-bg); border:1px solid var(--accent-main); color:#fff; font-size:12.5px; font-weight:800; display:inline-flex; align-items:center; justify-content:center; gap:6px; cursor:pointer;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--accent-light)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg> <span>Atur Aplikasi Musik &amp; Spotify</span></button>
                     </div>
 
-                    <div style="background:var(--panel-bg); border:1px solid var(--border-faint); border-radius:16px; padding:16px; display:flex; flex-direction:column; justify-content:space-between;">
+                    <div style="background:var(--panel-bg); border:1px solid var(--border-faint); border-radius:16px; padding:15px; display:flex; flex-direction:column; justify-content:space-between;">
                         <div>
-                            <div style="font-size:12px; font-weight:800; color:#facc15; margin-bottom:10px;">3. KALIBRASI GPS & RESET JARAK</div>
-                            <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px; color:var(--text-muted); margin-bottom:8px;">
-                                <span>Kompensasi Kecepatan GPS:</span>
-                                <strong id="gps-offset-label" style="color:#facc15; font-size:14px; font-weight:900;">+0 km/j</strong>
+                            <div style="font-size:13px; font-weight:800; color:#facc15; margin-bottom:8px;">3. KALIBRASI GPS &amp; PERANGKAT</div>
+                            <div style="display:flex; justify-content:space-between; align-items:center; font-size:12.5px; color:var(--text-muted); margin-bottom:6px;">
+                                <span>Kompensasi GPS:</span>
+                                <strong id="gps-offset-label" style="color:#facc15; font-size:14.5px; font-weight:900;">+0 km/j</strong>
                             </div>
-                            <div style="display:flex; align-items:center; gap:8px; margin-bottom:12px; background:var(--input-bg); padding:6px 8px; border-radius:12px; border:1px solid var(--border-subtle);">
-                                <button onclick="adjustGpsOffset(-1)" style="width:34px; height:34px; border-radius:9px; background:var(--squircle-bg); border:1px solid var(--border-subtle); color:var(--accent-light); font-size:16px; font-weight:900; display:flex; align-items:center; justify-content:center; cursor:pointer;">-</button>
+                            <div style="display:flex; align-items:center; gap:8px; margin-bottom:9px; background:var(--input-bg); padding:5px 8px; border-radius:12px; border:1px solid var(--border-subtle);">
+                                <button onclick="adjustGpsOffset(-1)" style="width:32px; height:32px; border-radius:9px; background:var(--squircle-bg); border:1px solid var(--border-subtle); color:var(--accent-light); font-size:16px; font-weight:900; display:flex; align-items:center; justify-content:center; cursor:pointer;">-</button>
                                 <input id="gps-offset-slider" type="range" min="0" max="10" value="0" oninput="setGpsOffsetValue(this.value)" style="flex:1; height:6px;">
-                                <button onclick="adjustGpsOffset(1)" style="width:34px; height:34px; border-radius:9px; background:var(--squircle-bg); border:1px solid var(--border-subtle); color:var(--accent-light); font-size:16px; font-weight:900; display:flex; align-items:center; justify-content:center; cursor:pointer;">+</button>
+                                <button onclick="adjustGpsOffset(1)" style="width:32px; height:32px; border-radius:9px; background:var(--squircle-bg); border:1px solid var(--border-subtle); color:var(--accent-light); font-size:16px; font-weight:900; display:flex; align-items:center; justify-content:center; cursor:pointer;">+</button>
                             </div>
-                            <button onclick="openNotificationAccessGuide()" style="width:100%; padding:6px 10px; border-radius:10px; background:var(--squircle-bg); border:1px solid var(--border-subtle); color:#fff; font-size:11px; font-weight:800; display:flex; align-items:center; justify-content:space-between; gap:8px; cursor:pointer; margin-bottom:6px;">
-                                <span>Akses Notifikasi Media</span>
-                                <span id="notif-listener-status" style="font-size:10px; font-weight:900; color:#fca5a5;">Memeriksa...</span>
+                            <button onclick="openNotificationAccessGuide()" style="width:100%; padding:6px 10px; border-radius:10px; background:var(--squircle-bg); border:1px solid var(--border-subtle); color:#fff; font-size:12px; font-weight:800; display:flex; align-items:center; justify-content:space-between; gap:6px; cursor:pointer; margin-bottom:5px;">
+                                <span>Notifikasi Media</span>
+                                <span id="notif-listener-status" style="font-size:11.5px; font-weight:900; color:#fca5a5;">Memeriksa...</span>
                             </button>
-                            <button onclick="enableGpsBootRecording()" style="width:100%; padding:6px 10px; border-radius:10px; background:var(--squircle-bg); border:1px solid var(--border-subtle); color:#fff; font-size:11px; font-weight:800; cursor:pointer; text-align:left; margin-bottom:6px;">
-                                GPS setelah boot · <span id="gps-boot-status" style="color:var(--text-muted);">Periksa izin</span>
+                            <button onclick="enableGpsBootRecording()" style="width:100%; padding:6px 10px; border-radius:10px; background:var(--squircle-bg); border:1px solid var(--border-subtle); color:#fff; font-size:12px; font-weight:800; cursor:pointer; text-align:left; margin-bottom:5px;">
+                                GPS Boot · <span id="gps-boot-status" style="color:var(--text-muted);">Periksa izin</span>
                             </button>
-                            <button onclick="openObdSetupModal()" style="width:100%; padding:6px 10px; border-radius:10px; background:var(--squircle-bg); border:1px solid var(--border-subtle); color:#fff; font-size:11px; font-weight:800; display:flex; align-items:center; justify-content:space-between; gap:8px; cursor:pointer; margin-bottom:6px;">
-                                <span>Adapter OBD-II &amp; BBM</span>
-                                <span id="settings-obd-status" style="font-size:10px; font-weight:900; color:#7dd3fc;">Atur</span>
+                            <button onclick="openObdSetupModal()" style="width:100%; padding:6px 10px; border-radius:10px; background:var(--squircle-bg); border:1px solid var(--border-subtle); color:#fff; font-size:12px; font-weight:800; display:flex; align-items:center; justify-content:space-between; gap:6px; cursor:pointer; margin-bottom:5px;">
+                                <span>OBD-II &amp; BBM</span>
+                                <span id="settings-obd-status" style="font-size:11.5px; font-weight:900; color:#7dd3fc;">Atur</span>
                             </button>
-                            <button onclick="toggleAutoBrightness()" style="width:100%; padding:6px 10px; border-radius:10px; background:var(--squircle-bg); border:1px solid var(--border-subtle); color:#fff; font-size:11px; font-weight:800; display:flex; align-items:center; justify-content:space-between; gap:8px; cursor:pointer; margin-bottom:6px;">
-                                <span>Layar Auto (Malam 20% / Siang 100%)</span>
-                                <span id="settings-autobrightness-status" style="font-size:10px; font-weight:900; color:#6ee7b7;">ON</span>
+                            <button onclick="toggleAutoBrightness()" style="width:100%; padding:6px 10px; border-radius:10px; background:var(--squircle-bg); border:1px solid var(--border-subtle); color:#fff; font-size:12px; font-weight:800; display:flex; align-items:center; justify-content:space-between; gap:6px; cursor:pointer; margin-bottom:5px;">
+                                <span>Layar Auto (20%/100%)</span>
+                                <span id="settings-autobrightness-status" style="font-size:11.5px; font-weight:900; color:#6ee7b7;">ON</span>
                             </button>
-                            <button onclick="openOfflineMapModal()" style="width:100%; padding:6px 10px; border-radius:10px; background:var(--squircle-bg); border:1px solid var(--border-subtle); color:#fff; font-size:11px; font-weight:800; display:flex; align-items:center; justify-content:space-between; gap:8px; cursor:pointer; margin-bottom:6px;">
-                                <span>Peta Offline (Tanpa Internet)</span>
-                                <span id="settings-offline-map-status" class="tnum" style="font-size:10px; font-weight:900; color:#7dd3fc;">Unduh</span>
+                            <button onclick="openOfflineMapModal()" style="width:100%; padding:6px 10px; border-radius:10px; background:var(--squircle-bg); border:1px solid var(--border-subtle); color:#fff; font-size:12px; font-weight:800; display:flex; align-items:center; justify-content:space-between; gap:6px; cursor:pointer; margin-bottom:5px;">
+                                <span>Peta Offline</span>
+                                <span id="settings-offline-map-status" class="tnum" style="font-size:11.5px; font-weight:900; color:#7dd3fc;">Unduh</span>
                             </button>
-                            <button onclick="openTpmsSetupModal()" style="width:100%; padding:6px 10px; border-radius:10px; background:var(--squircle-bg); border:1px solid var(--border-subtle); color:#fff; font-size:11px; font-weight:800; display:flex; align-items:center; justify-content:space-between; gap:8px; cursor:pointer;">
-                                <span>USB TPMS (Tekanan 4 Ban)</span>
-                                <span id="settings-tpms-status" class="tnum" style="font-size:10px; font-weight:900; color:#7dd3fc;">Siaga</span>
+                            <button onclick="openTpmsSetupModal()" style="width:100%; padding:6px 10px; border-radius:10px; background:var(--squircle-bg); border:1px solid var(--border-subtle); color:#fff; font-size:12px; font-weight:800; display:flex; align-items:center; justify-content:space-between; gap:6px; cursor:pointer;">
+                                <span>USB TPMS (4 Ban)</span>
+                                <span id="settings-tpms-status" class="tnum" style="font-size:11.5px; font-weight:900; color:#7dd3fc;">Siaga</span>
                             </button>
                         </div>
-                        <div style="display:flex; gap:6px;">
-                            <button onclick="resetTripDistance()" style="flex:1; padding:8px; border-radius:10px; background:rgba(220,38,38,0.3); border:1px solid rgba(248,113,113,0.4); color:#fca5a5; font-size:11px; font-weight:800; cursor:pointer;">Reset 0,0 KM</button>
-                            <button onclick="openAndroidSettings()" style="flex:1; padding:8px; border-radius:10px; background:#4f46e5; color:#fff; font-size:11px; font-weight:800; border:none; cursor:pointer;">Setelan Android</button>
+                        <div style="display:flex; gap:6px; margin-top:6px;">
+                            <button onclick="resetTripDistance()" style="flex:1; padding:8px; border-radius:10px; background:rgba(220,38,38,0.3); border:1px solid rgba(248,113,113,0.4); color:#fca5a5; font-size:12px; font-weight:800; cursor:pointer;">Reset 0 KM</button>
+                            <button onclick="openAndroidSettings()" style="flex:1; padding:8px; border-radius:10px; background:#4f46e5; color:#fff; font-size:12px; font-weight:800; border:none; cursor:pointer;">Setelan Android</button>
                         </div>
                     </div>
 
-                    <div style="background:var(--panel-bg); border:1px solid var(--border-faint); border-radius:16px; padding:16px; display:flex; flex-direction:column; justify-content:space-between;">
+                    <div style="background:var(--panel-bg); border:1px solid var(--border-faint); border-radius:16px; padding:15px; display:flex; flex-direction:column; justify-content:space-between;">
                         <div>
-                            <div style="font-size:12px; font-weight:800; color:#facc15; margin-bottom:10px;">4. PEMBARUAN SISTEM (OTA)</div>
+                            <div style="font-size:13px; font-weight:800; color:#facc15; margin-bottom:10px;">4. PEMBARUAN SISTEM (OTA)</div>
                             <div style="background:var(--squircle-bg); border:1px solid var(--border-subtle); border-radius:12px; padding:12px; margin-bottom:10px;">
                                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-                                    <span style="font-size:11px; font-weight:700; color:var(--text-muted);">Versi PangDash:</span>
-                                    <strong id="current-app-version-label" style="font-size:14px; font-weight:900; color:#ffffff;">v1.0</strong>
+                                    <span style="font-size:12.5px; font-weight:700; color:var(--text-muted);">Versi PangDash:</span>
+                                    <strong id="current-app-version-label" style="font-size:16px; font-weight:900; color:#ffffff;">v1.0</strong>
                                 </div>
                                 <div style="display:flex; justify-content:space-between; align-items:center;">
-                                    <span style="font-size:10px; font-weight:700; color:var(--text-muted);">Status Sistem:</span>
-                                    <span id="ota-card-status-badge" style="font-size:10px; font-weight:800; color:#6ee7b7;">Siap Periksa Otomatis</span>
+                                    <span style="font-size:12px; font-weight:700; color:var(--text-muted);">Status Sistem:</span>
+                                    <span id="ota-card-status-badge" style="font-size:11.5px; font-weight:800; color:#6ee7b7;">Siap Otomatis</span>
                                 </div>
                             </div>
-                            <div style="font-size:11px; color:var(--text-muted); line-height:1.45;">
+                            <div style="font-size:12.5px; color:var(--text-muted); line-height:1.45;">
                                 Tekan tombol di bawah untuk memeriksa pembaruan otomatis tanpa perlu mengisi alamat server secara manual.
                             </div>
                         </div>
-                        <button id="btn-check-ota" onclick="checkForOtaUpdates()" style="width:100%; padding:10px; border-radius:11px; background:linear-gradient(90deg, #2563eb, #3b82f6); color:#fff; font-size:12px; font-weight:900; border:1px solid #93c5fd; box-shadow:0 4px 14px rgba(37,99,235,0.4); display:inline-flex; align-items:center; justify-content:center; gap:7px; cursor:pointer;">
-                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> 
+                        <button id="btn-check-ota" onclick="checkForOtaUpdates()" style="width:100%; padding:11px; border-radius:11px; background:linear-gradient(90deg, #2563eb, #3b82f6); color:#fff; font-size:13.5px; font-weight:900; border:1px solid #93c5fd; box-shadow:0 4px 14px rgba(37,99,235,0.4); display:inline-flex; align-items:center; justify-content:center; gap:7px; cursor:pointer;">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> 
                             <span>Periksa Pembaruan</span>
                         </button>
                     </div>
                 </div>
 
-                <div style="display:flex; align-items:center; gap:8px; font-size:12px; color:var(--text-muted);">
-                    <img src="pangdash-logo.png" alt="PangDash" style="width:20px; height:20px; border-radius:6px; object-fit:cover;" />
+                <div style="display:flex; align-items:center; gap:8px; font-size:13px; color:var(--text-muted);">
+                    <img src="pangdash-logo.png" alt="PangDash" style="width:22px; height:22px; border-radius:6px; object-fit:cover;" />
                     <span id="settings-footer-version-text">PangDash Headunit Launcher v1.0 • Resolusi Native 1280×720 HD</span>
                 </div>
             </section>
@@ -2352,11 +2352,11 @@
 
         <!-- 3. DOCK NAVIGASI BAWAH EV COCKPIT (62px: Navigasi Kiri + Pintasan Cepat Kanan) -->
         <nav class="hu-dock glass-card shrink-0">
-            <div style="display:flex; align-items:center; gap:6px;">
-                <button onclick="switchTab('home')" id="dock-home" class="glass-active" style="background:var(--dock-active-bg); border:1px solid var(--accent-main); color:#fff; padding:8px 16px; border-radius:12px; font-size:11.5px; font-weight:800; display:inline-flex; align-items:center; gap:7px; cursor:pointer;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg> <span>BERANDA</span></button>
-                <button onclick="switchTab('apps')" id="dock-apps" style="background:transparent; border:1px solid transparent; color:var(--text-muted); padding:8px 16px; border-radius:12px; font-size:11.5px; font-weight:800; display:inline-flex; align-items:center; gap:7px; cursor:pointer;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg> <span>APLIKASI</span></button>
-                <button onclick="switchTab('service')" id="dock-service" style="background:transparent; border:1px solid transparent; color:var(--text-muted); padding:8px 16px; border-radius:12px; font-size:11.5px; font-weight:800; display:inline-flex; align-items:center; gap:7px; cursor:pointer;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg> <span>SERVIS</span></button>
-                <button onclick="switchTab('settings')" id="dock-settings" style="background:transparent; border:1px solid transparent; color:var(--text-muted); padding:8px 16px; border-radius:12px; font-size:11.5px; font-weight:800; display:inline-flex; align-items:center; gap:7px; cursor:pointer;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> <span>SETELAN</span></button>
+            <div style="display:flex; align-items:center; gap:7px;">
+                <button onclick="switchTab('home')" id="dock-home" class="glass-active" style="background:var(--dock-active-bg); border:1px solid var(--accent-main); color:#fff; padding:9px 18px; border-radius:12px; font-size:14px; font-weight:800; display:inline-flex; align-items:center; gap:8px; cursor:pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg> <span>BERANDA</span></button>
+                <button onclick="switchTab('apps')" id="dock-apps" style="background:transparent; border:1px solid transparent; color:var(--text-muted); padding:9px 18px; border-radius:12px; font-size:14px; font-weight:800; display:inline-flex; align-items:center; gap:8px; cursor:pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg> <span>APLIKASI</span></button>
+                <button onclick="switchTab('service')" id="dock-service" style="background:transparent; border:1px solid transparent; color:var(--text-muted); padding:9px 18px; border-radius:12px; font-size:14px; font-weight:800; display:inline-flex; align-items:center; gap:8px; cursor:pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg> <span>SERVIS</span></button>
+                <button onclick="switchTab('settings')" id="dock-settings" style="background:transparent; border:1px solid transparent; color:var(--text-muted); padding:9px 18px; border-radius:12px; font-size:14px; font-weight:800; display:inline-flex; align-items:center; gap:8px; cursor:pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> <span>SETELAN</span></button>
             </div>
 
             <!-- Pintasan Cepat Aplikasi Sejajar di Kanan Dock (Tekan lama untuk ubah aplikasi) -->
@@ -4732,11 +4732,11 @@
             const label = (liveApp && liveApp.name) ? liveApp.name : (item.name || 'Pilih App');
             const safeLabel = escapeHtml(label);
             const iconSource = (liveApp && liveApp.icon) ? liveApp.icon : (item.icon || '');
-            const iconHtml = `<div style="width:24px; height:24px; border-radius:7px; background:var(--panel-bg); border:1px solid var(--border-faint); display:flex; align-items:center; justify-content:center; padding:2px; flex-shrink:0;">${appIconInnerHtml({ name: label, pkg: item.pkg, icon: iconSource }, 'width:100%; height:100%; border-radius:5px; object-fit:contain;', 'width:100%; height:100%; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:900; color:var(--accent-light);')}</div>`;
+            const iconHtml = `<div style="width:28px; height:28px; border-radius:8px; background:var(--panel-bg); border:1px solid var(--border-faint); display:flex; align-items:center; justify-content:center; padding:2px; flex-shrink:0;">${appIconInnerHtml({ name: label, pkg: item.pkg, icon: iconSource }, 'width:100%; height:100%; border-radius:6px; object-fit:contain;', 'width:100%; height:100%; display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:900; color:var(--accent-light);')}</div>`;
             return `
                 <button class="ev-dock-shortcut" data-slot-idx="${idx}" onclick="handleShortcutClick(${idx})" title="${safeLabel} (Tekan lama untuk ubah)">
                     ${iconHtml}
-                    <span style="font-size:10.5px; font-weight:800; color:var(--text-primary); max-width:78px; text-align:left; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${safeLabel}</span>
+                    <span style="font-size:13px; font-weight:800; color:var(--text-primary); max-width:94px; text-align:left; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${safeLabel}</span>
                 </button>
             `;
         }).join('');
@@ -5044,7 +5044,7 @@
                 ? 'background:linear-gradient(90deg, var(--btn-primary), var(--accent-main)); color:#fff; box-shadow:0 4px 14px rgba(124,58,237,0.5);'
                 : 'background:transparent; color:rgba(233,213,255,0.75);';
             const divider = idx < CATEGORIES.length - 1 ? '<span style="width:1px; height:18px; background:var(--border-faint);"></span>' : '';
-            return `<button onclick="filterApps('${c.id}')" style="${style} flex:1; padding:8px 12px; border-radius:999px; border:none; font-size:12px; font-weight:800; display:flex; align-items:center; justify-content:center; gap:6px;"><span>${c.icon}</span><span>${c.id}</span></button>${divider}`;
+            return `<button onclick="filterApps('${c.id}')" style="${style} flex:1; padding:9px 12px; border-radius:999px; border:none; font-size:14px; font-weight:800; display:flex; align-items:center; justify-content:center; gap:7px;"><span>${c.icon}</span><span>${c.id}</span></button>${divider}`;
         }).join('');
     }
 
@@ -5064,9 +5064,9 @@
             const displayName = escapeHtml(a.name);
             const iconHtml = appIconInnerHtml(a, 'width:64px; height:64px; border-radius:16px; object-fit:contain; filter:drop-shadow(0 6px 14px rgba(0,0,0,0.5));', 'width:64px; height:64px; border-radius:16px; background:linear-gradient(135deg, var(--btn-primary), var(--accent-main)); display:flex; align-items:center; justify-content:center; font-size:24px; font-weight:900; color:#fff;');
             return `
-                <button data-app-pkg="${escapeHtml(a.pkg)}" data-app-label="${displayName}" title="Tekan lama untuk Uninstall / Info aplikasi" style="background:none; border:none; display:flex; flex-direction:column; align-items:center; gap:6px; color:#fff; width:100%; overflow:hidden; -webkit-touch-callout:none;">
+                <button data-app-pkg="${escapeHtml(a.pkg)}" data-app-label="${displayName}" title="Tekan lama untuk Uninstall / Info aplikasi" style="background:none; border:none; display:flex; flex-direction:column; align-items:center; gap:7px; color:#fff; width:100%; overflow:hidden; -webkit-touch-callout:none;">
                     ${iconHtml}
-                    <span style="font-size:11px; font-weight:700; color:var(--text-muted); max-width:110px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${displayName}</span>
+                    <span style="font-size:13.5px; font-weight:700; color:var(--text-muted); max-width:128px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${displayName}</span>
                 </button>
             `;
         }).join('');
@@ -6089,10 +6089,10 @@
                                 ${getServiceComponentSvg(comp.iconKey, m.color, 26)}
                             </div>
                             <div style="flex:1; min-width:0; overflow:hidden;">
-                                <div style="font-size:12px; font-weight:800; color:#ffffff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(comp.name)}</div>
-                                <div style="font-size:10px; font-weight:700; color:${m.color}; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:2px;">${subRemainingText}</div>
+                                <div style="font-size:14px; font-weight:800; color:#ffffff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(comp.name)}</div>
+                                <div style="font-size:12px; font-weight:700; color:${m.color}; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:2px;">${subRemainingText}</div>
                             </div>
-                            <button data-comp-id="${safeCompId}" data-comp-action="reset" title="Reset Servis Komponen" style="padding:5px 9px; border-radius:8px; background:var(--border-subtle); border:1px solid var(--border-subtle); color:var(--accent-light); font-size:10px; font-weight:800; flex-shrink:0; cursor:pointer;">
+                            <button data-comp-id="${safeCompId}" data-comp-action="reset" title="Reset Servis Komponen" style="padding:6px 11px; border-radius:8px; background:var(--border-subtle); border:1px solid var(--border-subtle); color:var(--accent-light); font-size:12px; font-weight:800; flex-shrink:0; cursor:pointer;">
                                 Reset
                             </button>
                         </div>
@@ -6108,9 +6108,9 @@
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; padding:0 2px;">
                         <div style="display:flex; align-items:center; gap:8px;">
                             ${g.iconHtml}
-                            <span style="font-size:13px; font-weight:800; color:#fff;">${g.title}</span>
+                            <span style="font-size:15px; font-weight:800; color:#fff;">${g.title}</span>
                         </div>
-                        <span style="padding:2px 10px; border-radius:999px; background:${g.badgeBg}; color:${g.badgeColor}; font-size:11px; font-weight:800;">${g.items.length}</span>
+                        <span style="padding:3px 11px; border-radius:999px; background:${g.badgeBg}; color:${g.badgeColor}; font-size:12.5px; font-weight:800;">${g.items.length}</span>
                     </div>
                     <div style="display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:10px;">
                         ${cardsHtml}
