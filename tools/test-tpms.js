@@ -105,6 +105,7 @@ const ctx = vm.createContext({
         }
     },
     showToast: msg => toasts.push(msg),
+    queueAutoSyncPayload: force => bridgeCalls.push(['queueAutoSyncPayload', !!force]),
     setInterval: () => 1,
     setTimeout: () => 1
 });
@@ -196,4 +197,16 @@ assert.equal(getEl('hdr-tpms-text').innerText, 'TPMS \u2022 Terputus', 'cached d
 vm.runInContext('refreshTpmsNow();', ctx);
 assert(bridgeCalls.some(c => c[0] === 'connectUsbTpms' && c[1] === ''), 'refreshTpmsNow reconnects automatically when disconnected');
 
-console.log('USB TPMS OK: auto-hide standby, live 4-tire telemetry, PSI/Bar/kPa conversion, flat/hot/lowbat alerts, swap/pair native bridge, honest disconnected status, XSS-safe USB list.');
+// 9. Payload sinkronisasi TPMS ke PangLink (ringkas < 220 byte, memicu auto-sync, blokir data Demo)
+const syncSummary = vm.runInContext('buildTpmsSyncSummary()', ctx);
+assert(syncSummary && syncSummary.t && syncSummary.t.fl && syncSummary.t.rr, 'real TPMS data must produce compact sync summary');
+assert(JSON.stringify(syncSummary).length < 220, 'tpmsHealth payload must stay compact for encrypted ntfy/Ably envelope');
+assert(bridgeCalls.some(c => c[0] === 'queueAutoSyncPayload'), 'onNativeTpmsUpdate must queue auto-sync to HP');
+const sigBefore = vm.runInContext('tpmsSyncSignature(buildTpmsSyncSummary())', ctx);
+vm.runInContext('tpmsState.tires.rr.psi = 35.0;', ctx);
+const sigAfter = vm.runInContext('tpmsSyncSignature(buildTpmsSyncSummary())', ctx);
+assert.notEqual(sigBefore, sigAfter, 'pressure change must change stateSignature so HP sync fires');
+vm.runInContext("startTpmsDemoScenario('flat');", ctx);
+assert.equal(vm.runInContext('buildTpmsSyncSummary()', ctx), null, 'demo TPMS data must NEVER be synced to HP');
+
+console.log('USB TPMS OK: auto-hide standby, live 4-tire telemetry, PSI/Bar/kPa conversion, flat/hot/lowbat alerts, swap/pair native bridge, honest disconnected status, compact HP sync, XSS-safe USB list.');

@@ -4394,6 +4394,7 @@
             obdHealth: (typeof obdState === 'object' && obdState && (obdState.connected || obdState.coolantC !== null || obdState.voltage !== null))
                 ? { coolantC: obdState.coolantC, voltage: obdState.voltage, dtcCount: obdState.dtcCount || 0 }
                 : null,
+            tpmsHealth: (typeof buildTpmsSyncSummary === 'function') ? buildTpmsSyncSummary() : null,
             lastLat: currentLat,
             lastLng: currentLng,
             // Dibatasi 12 trip terbaru agar amplop terenkripsi tetap < 4 KB (batas pesan ntfy).
@@ -4435,7 +4436,8 @@
             payload.maxSpeedKmh || 0,
             payload.avgSpeedKmh || 0,
             payload.odometerKm || 0,
-            Array.isArray(payload.tripHistory) ? payload.tripHistory.length : 0
+            Array.isArray(payload.tripHistory) ? payload.tripHistory.length : 0,
+            (typeof tpmsSyncSignature === 'function') ? tpmsSyncSignature(payload.tpmsHealth) : ''
         ].join('|');
     }
 
@@ -10045,6 +10047,51 @@
         }
     };
 
+    function buildTpmsSyncSummary() {
+        // Jangan pernah kirim data simulasi Demo ke HP pengguna!
+        if (!tpmsState || tpmsState.demoActive || !tpmsState.tires) return null;
+        const tOut = {};
+        let hasAny = false;
+        let latestTs = Number(tpmsState.lastPacketAtMs || 0);
+        TPMS_KEYS.forEach(function(k) {
+            const s = tpmsState.tires[k];
+            if (!s || !s.hasData || s.psi === null || s.psi === undefined || !Number.isFinite(Number(s.psi))) return;
+            hasAny = true;
+            const flags = (s.lowBattery ? 1 : 0)
+                | (s.noSignal ? 2 : 0)
+                | (s.airLeak ? 4 : 0)
+                | (s.highPressureFlag ? 8 : 0)
+                | (s.lowPressureFlag ? 16 : 0);
+            const entry = {
+                p: Math.round(Number(s.psi) * 10) / 10,
+                c: Number.isFinite(Number(s.tempC)) ? Math.round(Number(s.tempC)) : null,
+                f: flags
+            };
+            tOut[k] = entry;
+            if (Number(s.updatedAtMs || 0) > latestTs) latestTs = Number(s.updatedAtMs || 0);
+        });
+        if (!hasAny) return null;
+        return {
+            u: tpmsConfig.unit || 'PSI',
+            min: Math.round(Number(tpmsConfig.minPsi || 28)),
+            max: Math.round(Number(tpmsConfig.maxPsi || 42)),
+            tMax: Math.round(Number(tpmsConfig.maxTempC || 65)),
+            ts: latestTs || Date.now(),
+            t: tOut
+        };
+    }
+
+    function tpmsSyncSignature(summary) {
+        if (!summary || !summary.t) return '';
+        const tMax = Number(summary.tMax || 65);
+        return TPMS_KEYS.map(function(k) {
+            const s = summary.t[k];
+            if (!s || !Number.isFinite(Number(s.p))) return '-';
+            const hot = (Number.isFinite(Number(s.c)) && Number(s.c) >= tMax) ? 1 : 0;
+            return Math.round(Number(s.p)) + ':' + (Number(s.f) || 0) + ':' + hot;
+        }).join(',');
+    }
+
     window.onNativeTpmsUpdate = function(payload) {
         let data = payload;
         if (typeof payload === 'string') {
@@ -10080,6 +10127,9 @@
             try {
                 localStorage.setItem(TPMS_CACHE_KEY, JSON.stringify({ savedAt: Date.now(), tires: tpmsState.tires }));
             } catch (_e) {}
+            if (typeof queueAutoSyncPayload === 'function') {
+                queueAutoSyncPayload(false);
+            }
         }
         renderTpmsUi();
     };
