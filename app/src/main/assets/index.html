@@ -308,6 +308,36 @@
             align-items: center;
             gap: 6px;
         }
+        .ev-weather-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 8px;
+            border-radius: 999px;
+            background: rgba(148, 163, 184, 0.12);
+            border: 1px solid rgba(148, 163, 184, 0.24);
+            color: var(--text-primary);
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: background 0.18s ease, border-color 0.18s ease;
+        }
+        .ev-weather-btn:active {
+            transform: scale(0.97);
+        }
+        .ev-weather-popover {
+            position: absolute;
+            top: 56px;
+            left: 185px;
+            z-index: 90;
+            width: 336px;
+            border-radius: 18px;
+            padding: 15px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 11px;
+        }
         .glass-active, #btn-play {
             box-shadow:
                 inset 0 1px 0 rgba(255,255,255,0.30),
@@ -1411,6 +1441,45 @@
             </div>
         </div>
 
+        <!-- POPOVER DETAIL CUACA GPS REAL-TIME (OPEN-METEO) -->
+        <div id="ev-weather-popover" class="hidden glass-map-bar ev-weather-popover">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
+                <div style="display:flex; align-items:center; gap:11px; min-width:0;">
+                    <div id="weather-pop-icon" style="width:44px; height:44px; border-radius:13px; background:var(--squircle-bg); border:1px solid var(--card-border); display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
+                    </div>
+                    <div style="min-width:0;">
+                        <div style="display:flex; align-items:baseline; gap:7px;">
+                            <span id="weather-pop-temp" class="tnum" style="font-size:28px; font-weight:900; line-height:1; color:var(--text-primary);">--°C</span>
+                            <span id="weather-pop-feels" class="tnum" style="font-size:12px; font-weight:700; color:var(--text-muted);">Terasa --°C</span>
+                        </div>
+                        <div id="weather-pop-cond" style="font-size:13px; font-weight:800; color:var(--accent-main); margin-top:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Memuat cuaca GPS...</div>
+                    </div>
+                </div>
+                <button onclick="closeWeatherPopover()" aria-label="Tutup" style="width:28px; height:28px; border-radius:999px; background:var(--squircle-bg); border:1px solid var(--card-border); color:var(--text-muted); font-size:16px; font-weight:900; cursor:pointer; flex-shrink:0;">&times;</button>
+            </div>
+
+            <div style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:8px;">
+                <div class="glass-inset" style="border-radius:11px; padding:8px 6px; text-align:center;">
+                    <div style="font-size:10.5px; font-weight:800; color:var(--text-muted);">LEMBAP</div>
+                    <div id="weather-pop-hum" class="tnum" style="font-size:16px; font-weight:900; color:var(--text-primary); margin-top:2px;">--%</div>
+                </div>
+                <div class="glass-inset" style="border-radius:11px; padding:8px 6px; text-align:center;">
+                    <div style="font-size:10.5px; font-weight:800; color:var(--text-muted);">ANGIN</div>
+                    <div id="weather-pop-wind" class="tnum" style="font-size:16px; font-weight:900; color:var(--text-primary); margin-top:2px;">-- km/j</div>
+                </div>
+                <div class="glass-inset" style="border-radius:11px; padding:8px 6px; text-align:center;">
+                    <div style="font-size:10.5px; font-weight:800; color:var(--text-muted);">HUJAN 3J</div>
+                    <div id="weather-pop-rain" class="tnum" style="font-size:16px; font-weight:900; color:#38bdf8; margin-top:2px;">--%</div>
+                </div>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                <span id="weather-pop-meta" class="tnum" style="font-size:11px; font-weight:700; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">GPS • Open-Meteo</span>
+                <button id="btn-weather-refresh" onclick="refreshLiveWeather(true)" style="padding:5px 12px; border-radius:999px; background:var(--btn-primary); border:none; color:#ffffff; font-size:11.5px; font-weight:900; cursor:pointer; flex-shrink:0;">Segarkan</button>
+            </div>
+        </div>
+
         <!-- 1. STATUS BAR ATAS EV COCKPIT FRAMELESS (46px OTOMOTIF JELAS) -->
         <header class="hu-header glass-card shrink-0">
             <div style="display:flex; align-items:center; gap:7px; min-width:0;">
@@ -1425,7 +1494,10 @@
                     <span data-gear="D">D</span>
                 </div>
                 <span style="opacity:0.25; font-size:12px;">|</span>
-                <span style="font-size:13px; font-weight:800; color:var(--text-muted); white-space:nowrap;">29°C</span>
+                <button id="hdr-weather-btn" class="ev-weather-btn" onclick="toggleWeatherPopover(event)" title="Cuaca & Suhu GPS Real-Time — Ketuk untuk detail">
+                    <span id="hdr-weather-icon" style="display:inline-flex; align-items:center; justify-content:center; width:16px; height:16px; flex-shrink:0;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg></span>
+                    <span id="hdr-weather-temp" class="tnum">--°C</span>
+                </button>
                 <span id="trip-badge" class="hidden">MODE: PRIBADI</span>
                 <button id="hdr-obd-pill" onclick="handleHeaderObdPillClick()" title="Status OBD-II — Ketuk untuk buka panel OBD-II & BBM" style="font-size:11.5px; font-weight:800; padding:4px 9px; border-radius:999px; background:rgba(148,163,184,0.12); border:1px solid rgba(148,163,184,0.28); color:var(--text-muted); display:inline-flex; align-items:center; gap:5px; cursor:pointer; white-space:nowrap;">
                     <span id="hdr-obd-dot" style="width:7px; height:7px; border-radius:999px; background:#94a3b8;"></span>
@@ -4145,6 +4217,9 @@
         if (typeof updateEvClusterHeading === 'function' && fix && Number.isFinite(fix.bearing)) {
             updateEvClusterHeading(fix.bearing);
         }
+        if (typeof notifyWeatherGpsFix === 'function' && fix && Number.isFinite(fix.lat) && Number.isFinite(fix.lng)) {
+            notifyWeatherGpsFix(fix.lat, fix.lng);
+        }
         if (typeof isLiveMapVisible === 'function' && !isLiveMapVisible()) {
             mapFixDirty = true;
             return;
@@ -4446,6 +4521,7 @@
             }
             // Tetap hormati batas kuota; jangan kirim beruntun saat jaringan naik-turun.
             queueAutoSyncPayload(true);
+            if (typeof refreshLiveWeather === 'function') refreshLiveWeather(false);
         } else {
             if (dot) dot.style.background = '#f59e0b';
             if (syncDot) syncDot.style.background = '#f59e0b';
@@ -10044,6 +10120,352 @@
     }
     // Akhir Modul USB TPMS
 
+    // =========================================================================
+    // 14. MODUL CUACA & SUHU GPS REAL-TIME (OPEN-METEO, 100% GRATIS & OFFLINE CACHE)
+    // =========================================================================
+    const WEATHER_CACHE_KEY = 'gc_weather_cache_v1';
+    const WEATHER_REFRESH_MS = 20 * 60 * 1000;   // 20 menit
+    const WEATHER_MIN_RETRY_MS = 3 * 60 * 1000;  // jeda minimum 3 menit jika pindah lokasi
+    const WEATHER_MOVE_KM = 8.0;                 // perbarui otomatis jika berpindah > 8 km
+    const WEATHER_MAX_CACHE_MS = 12 * 60 * 60 * 1000; // tampilkan cache offline s/d 12 jam
+
+    const weatherState = {
+        tempC: null,
+        apparentC: null,
+        humidity: null,
+        windKmh: null,
+        weatherCode: null,
+        isDay: 1,
+        rainChancePct: null,
+        lat: null,
+        lng: null,
+        updatedAtMs: 0,
+        lastAttemptMs: 0,
+        fetching: false,
+        fromCache: false,
+        lastError: ''
+    };
+
+    const WEATHER_SVGS = {
+        sun: '<svg width="__SZ__" height="__SZ__" viewBox="0 0 24 24" fill="none" stroke="#facc15" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>',
+        moon: '<svg width="__SZ__" height="__SZ__" viewBox="0 0 24 24" fill="none" stroke="#a5b4fc" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>',
+        partlyDay: '<svg width="__SZ__" height="__SZ__" viewBox="0 0 24 24" fill="none" stroke="#facc15" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v2M4.93 4.93l1.41 1.41M20 12h2M19.07 4.93l-1.41 1.41M15.95 11.65A4 4 0 0 0 9.1 8.4"/><path d="M13 21H7a5 5 0 0 1-.5-9.98A5.5 5.5 0 0 1 17.3 13H18a4 4 0 0 1 0 8h-5z" stroke="#94a3b8"/></svg>',
+        partlyNight: '<svg width="__SZ__" height="__SZ__" viewBox="0 0 24 24" fill="none" stroke="#a5b4fc" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 7.9 7.9"/><path d="M13 21H7a5 5 0 0 1-.5-9.98A5.5 5.5 0 0 1 17.3 13H18a4 4 0 0 1 0 8h-5z" stroke="#94a3b8"/></svg>',
+        cloud: '<svg width="__SZ__" height="__SZ__" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>',
+        fog: '<svg width="__SZ__" height="__SZ__" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14h16M4 18h12M6 10h12a4 4 0 0 0 0-8 5.5 5.5 0 0 0-10.6 1.6"/></svg>',
+        drizzle: '<svg width="__SZ__" height="__SZ__" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 15H9a6 6 0 1 1 5.7-7.8h2.8a3.8 3.8 0 0 1 0 7.8Z" stroke="#94a3b8"/><path d="M8 19v2M12 19v2M16 19v2"/></svg>',
+        rain: '<svg width="__SZ__" height="__SZ__" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 14.5H9a6 6 0 1 1 5.7-7.8h2.8a3.8 3.8 0 0 1 0 7.8Z" stroke="#94a3b8"/><path d="M8 17l-1.5 4M12.5 17L11 21M17 17l-1.5 4"/></svg>',
+        storm: '<svg width="__SZ__" height="__SZ__" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 14H9a6 6 0 1 1 5.7-7.8h2.8a3.8 3.8 0 0 1 0 7.8Z" stroke="#94a3b8"/><polyline points="13 14 10 19 13.5 19 11.5 23"/></svg>'
+    };
+
+    function describeWmoWeather(code, isDay) {
+        const c = Number(code);
+        const day = isDay === undefined ? true : Boolean(isDay);
+        if (c === 0) {
+            return { label: day ? 'Cerah' : 'Cerah Malam', iconKey: day ? 'sun' : 'moon', color: day ? '#facc15' : '#a5b4fc' };
+        }
+        if (c === 1 || c === 2) {
+            return { label: 'Cerah Berawan', iconKey: day ? 'partlyDay' : 'partlyNight', color: day ? '#facc15' : '#a5b4fc' };
+        }
+        if (c === 3) {
+            return { label: 'Berawan', iconKey: 'cloud', color: '#94a3b8' };
+        }
+        if (c === 45 || c === 48) {
+            return { label: 'Berkabut', iconKey: 'fog', color: '#94a3b8' };
+        }
+        if (c === 51 || c === 53 || c === 55 || c === 56 || c === 57) {
+            return { label: 'Gerimis', iconKey: 'drizzle', color: '#38bdf8' };
+        }
+        if (c === 61 || c === 63 || c === 80 || c === 81) {
+            return { label: c === 61 || c === 80 ? 'Hujan Ringan' : 'Hujan Sedang', iconKey: 'rain', color: '#38bdf8' };
+        }
+        if (c === 65 || c === 66 || c === 67 || c === 82) {
+            return { label: 'Hujan Deras', iconKey: 'rain', color: '#0ea5e9' };
+        }
+        if (c === 95 || c === 96 || c === 99) {
+            return { label: 'Hujan Petir', iconKey: 'storm', color: '#f59e0b' };
+        }
+        return { label: 'Berawan', iconKey: 'cloud', color: '#94a3b8' };
+    }
+
+    function weatherSvgMarkup(iconKey, sizePx) {
+        const tpl = WEATHER_SVGS[iconKey] || WEATHER_SVGS.cloud;
+        return tpl.replace(/__SZ__/g, String(sizePx || 15));
+    }
+
+    function haversineKmWeather(lat1, lng1, lat2, lng2) {
+        if (![lat1, lng1, lat2, lng2].every(Number.isFinite)) return Infinity;
+        const R = 6371;
+        const dLat = (lat2 - lat1) * Math.PI / 180;
+        const dLng = (lng2 - lng1) * Math.PI / 180;
+        const a = Math.sin(dLat / 2) * Math.sin(dLat / 2)
+            + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180)
+            * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+        return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function getWeatherTargetCoords() {
+        if (typeof gpsLatestDisplayFix !== 'undefined' && gpsLatestDisplayFix &&
+            Number.isFinite(gpsLatestDisplayFix.lat) && Number.isFinite(gpsLatestDisplayFix.lng)) {
+            return { lat: gpsLatestDisplayFix.lat, lng: gpsLatestDisplayFix.lng, realGps: true };
+        }
+        if (typeof currentLat !== 'undefined' && typeof currentLng !== 'undefined' &&
+            Number.isFinite(currentLat) && Number.isFinite(currentLng)) {
+            return { lat: currentLat, lng: currentLng, realGps: !!(typeof hasFirstGpsFix !== 'undefined' && hasFirstGpsFix) };
+        }
+        return { lat: -6.2297, lng: 106.8096, realGps: false };
+    }
+
+    function renderWeatherUi() {
+        const hasTemp = Number.isFinite(weatherState.tempC);
+        const info = hasTemp
+            ? describeWmoWeather(weatherState.weatherCode, weatherState.isDay)
+            : { label: weatherState.fetching ? 'Memuat cuaca GPS...' : 'Cuaca offline', iconKey: 'cloud', color: '#94a3b8' };
+
+        const hdrTemp = document.getElementById('hdr-weather-temp');
+        const hdrIcon = document.getElementById('hdr-weather-icon');
+        const hdrBtn = document.getElementById('hdr-weather-btn');
+        if (hdrTemp) hdrTemp.innerText = hasTemp ? (Math.round(weatherState.tempC) + '°C') : '--°C';
+        if (hdrIcon) hdrIcon.innerHTML = weatherSvgMarkup(info.iconKey, 15);
+        if (hdrBtn) {
+            hdrBtn.title = hasTemp
+                ? (info.label + ' • ' + Math.round(weatherState.tempC) + '°C (Ketuk untuk detail)')
+                : 'Cuaca GPS Real-Time — Ketuk untuk segarkan';
+        }
+
+        const popIcon = document.getElementById('weather-pop-icon');
+        const popTemp = document.getElementById('weather-pop-temp');
+        const popFeels = document.getElementById('weather-pop-feels');
+        const popCond = document.getElementById('weather-pop-cond');
+        const popHum = document.getElementById('weather-pop-hum');
+        const popWind = document.getElementById('weather-pop-wind');
+        const popRain = document.getElementById('weather-pop-rain');
+        const popMeta = document.getElementById('weather-pop-meta');
+        const refBtn = document.getElementById('btn-weather-refresh');
+
+        if (popIcon) popIcon.innerHTML = weatherSvgMarkup(info.iconKey, 24);
+        if (popTemp) popTemp.innerText = hasTemp ? (Math.round(weatherState.tempC) + '°C') : '--°C';
+        if (popFeels) {
+            popFeels.innerText = Number.isFinite(weatherState.apparentC)
+                ? ('Terasa ' + Math.round(weatherState.apparentC) + '°C')
+                : 'Terasa --°C';
+        }
+        if (popCond) {
+            popCond.innerText = info.label + (weatherState.fromCache && hasTemp ? ' (Cache Offline)' : '');
+            popCond.style.color = info.color;
+        }
+        if (popHum) popHum.innerText = Number.isFinite(weatherState.humidity) ? (Math.round(weatherState.humidity) + '%') : '--%';
+        if (popWind) popWind.innerText = Number.isFinite(weatherState.windKmh) ? (Math.round(weatherState.windKmh) + ' km/j') : '-- km/j';
+        if (popRain) {
+            const r = Number.isFinite(weatherState.rainChancePct) ? Math.round(weatherState.rainChancePct) : null;
+            popRain.innerText = r !== null ? (r + '%') : '--%';
+            popRain.style.color = r !== null && r >= 60 ? '#f59e0b' : '#38bdf8';
+        }
+        if (popMeta) {
+            if (weatherState.updatedAtMs > 0) {
+                const mins = Math.max(0, Math.floor((Date.now() - weatherState.updatedAtMs) / 60000));
+                const age = mins < 1 ? 'Baru saja' : (mins < 60 ? (mins + ' mnt lalu') : (Math.floor(mins / 60) + ' jam lalu'));
+                const coordStr = Number.isFinite(weatherState.lat) && Number.isFinite(weatherState.lng)
+                    ? (weatherState.lat.toFixed(2) + ', ' + weatherState.lng.toFixed(2))
+                    : 'GPS';
+                popMeta.innerText = 'Update ' + age + ' \u2022 ' + coordStr;
+            } else {
+                popMeta.innerText = weatherState.lastError ? ('Gagal: ' + weatherState.lastError) : 'GPS \u2022 Open-Meteo';
+            }
+        }
+        if (refBtn) refBtn.innerText = weatherState.fetching ? 'Memuat...' : 'Segarkan';
+    }
+
+    function applyOpenMeteoPayload(data, lat, lng, nowMs) {
+        if (!data || typeof data !== 'object' || !data.current) return false;
+        const cur = data.current;
+        const tempC = Number(cur.temperature_2m);
+        if (!Number.isFinite(tempC) || tempC < -40 || tempC > 65) return false;
+
+        const apparentC = Number(cur.apparent_temperature);
+        const humidity = Number(cur.relative_humidity_2m);
+        const windKmh = Number(cur.wind_speed_10m);
+        const weatherCode = Number(cur.weather_code);
+        const isDay = cur.is_day === 0 ? 0 : 1;
+
+        let rainChancePct = null;
+        if (data.hourly && Array.isArray(data.hourly.precipitation_probability)) {
+            const validProbs = data.hourly.precipitation_probability
+                .slice(0, 4)
+                .map(Number)
+                .filter(v => Number.isFinite(v) && v >= 0 && v <= 100);
+            if (validProbs.length) {
+                rainChancePct = Math.max.apply(null, validProbs);
+            }
+        }
+
+        const ts = Number.isFinite(nowMs) ? nowMs : Date.now();
+        weatherState.tempC = tempC;
+        weatherState.apparentC = Number.isFinite(apparentC) ? apparentC : tempC;
+        weatherState.humidity = Number.isFinite(humidity) ? humidity : null;
+        weatherState.windKmh = Number.isFinite(windKmh) ? windKmh : null;
+        weatherState.weatherCode = Number.isFinite(weatherCode) ? weatherCode : 3;
+        weatherState.isDay = isDay;
+        weatherState.rainChancePct = rainChancePct;
+        weatherState.lat = Number(lat);
+        weatherState.lng = Number(lng);
+        weatherState.updatedAtMs = ts;
+        weatherState.fromCache = false;
+        weatherState.lastError = '';
+
+        try {
+            localStorage.setItem(WEATHER_CACHE_KEY, JSON.stringify({
+                tempC: weatherState.tempC,
+                apparentC: weatherState.apparentC,
+                humidity: weatherState.humidity,
+                windKmh: weatherState.windKmh,
+                weatherCode: weatherState.weatherCode,
+                isDay: weatherState.isDay,
+                rainChancePct: weatherState.rainChancePct,
+                lat: weatherState.lat,
+                lng: weatherState.lng,
+                updatedAtMs: weatherState.updatedAtMs
+            }));
+        } catch (_e) {}
+
+        renderWeatherUi();
+        return true;
+    }
+
+    function loadWeatherCache() {
+        try {
+            const raw = localStorage.getItem(WEATHER_CACHE_KEY);
+            if (!raw) return false;
+            const c = JSON.parse(raw);
+            if (!c || !Number.isFinite(c.tempC) || !Number.isFinite(c.updatedAtMs)) return false;
+            if ((Date.now() - c.updatedAtMs) > WEATHER_MAX_CACHE_MS) return false;
+            weatherState.tempC = Number(c.tempC);
+            weatherState.apparentC = Number.isFinite(c.apparentC) ? Number(c.apparentC) : null;
+            weatherState.humidity = Number.isFinite(c.humidity) ? Number(c.humidity) : null;
+            weatherState.windKmh = Number.isFinite(c.windKmh) ? Number(c.windKmh) : null;
+            weatherState.weatherCode = Number.isFinite(c.weatherCode) ? Number(c.weatherCode) : 3;
+            weatherState.isDay = c.isDay === 0 ? 0 : 1;
+            weatherState.rainChancePct = Number.isFinite(c.rainChancePct) ? Number(c.rainChancePct) : null;
+            weatherState.lat = Number.isFinite(c.lat) ? Number(c.lat) : null;
+            weatherState.lng = Number.isFinite(c.lng) ? Number(c.lng) : null;
+            weatherState.updatedAtMs = Number(c.updatedAtMs);
+            weatherState.fromCache = true;
+            return true;
+        } catch (_e) {
+            return false;
+        }
+    }
+
+    function shouldFetchWeather(force, lat, lng) {
+        if (weatherState.fetching) return false;
+        if (force) return true;
+        const now = Date.now();
+        if (weatherState.updatedAtMs <= 0) {
+            return (now - weatherState.lastAttemptMs) >= 30000;
+        }
+        const ageMs = now - weatherState.updatedAtMs;
+        if (ageMs >= WEATHER_REFRESH_MS) {
+            return (now - weatherState.lastAttemptMs) >= WEATHER_MIN_RETRY_MS;
+        }
+        if (Number.isFinite(weatherState.lat) && Number.isFinite(weatherState.lng)) {
+            const movedKm = haversineKmWeather(weatherState.lat, weatherState.lng, lat, lng);
+            if (movedKm >= WEATHER_MOVE_KM && (now - weatherState.lastAttemptMs) >= WEATHER_MIN_RETRY_MS) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    async function refreshLiveWeather(force, latOverride, lngOverride) {
+        if (typeof fetch !== 'function') return false;
+        const target = (Number.isFinite(latOverride) && Number.isFinite(lngOverride))
+            ? { lat: Number(latOverride), lng: Number(lngOverride) }
+            : getWeatherTargetCoords();
+        if (!shouldFetchWeather(!!force, target.lat, target.lng)) return false;
+
+        weatherState.fetching = true;
+        weatherState.lastAttemptMs = Date.now();
+        renderWeatherUi();
+
+        const url = 'https://api.open-meteo.com/v1/forecast'
+            + '?latitude=' + encodeURIComponent(target.lat.toFixed(4))
+            + '&longitude=' + encodeURIComponent(target.lng.toFixed(4))
+            + '&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,is_day'
+            + '&hourly=precipitation_probability&forecast_hours=4&timezone=auto';
+
+        let timer = null;
+        let controller = null;
+        try {
+            if (typeof AbortController !== 'undefined') {
+                controller = new AbortController();
+                timer = setTimeout(function() { try { controller.abort(); } catch (_e) {} }, 7000);
+            }
+            const res = await fetch(url, controller ? { signal: controller.signal, cache: 'no-store' } : { cache: 'no-store' });
+            if (!res || !res.ok) throw new Error('HTTP ' + (res ? res.status : 0));
+            const json = await res.json();
+            const ok = applyOpenMeteoPayload(json, target.lat, target.lng, Date.now());
+            if (!ok) throw new Error('Data cuaca tidak valid');
+            return true;
+        } catch (err) {
+            weatherState.lastError = (err && err.name === 'AbortError') ? 'Timeout' : 'Offline';
+            if (Number.isFinite(weatherState.tempC)) weatherState.fromCache = true;
+            return false;
+        } finally {
+            if (timer) clearTimeout(timer);
+            weatherState.fetching = false;
+            renderWeatherUi();
+        }
+    }
+
+    function notifyWeatherGpsFix(lat, lng) {
+        if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
+        const distKm = (Number.isFinite(weatherState.lat) && Number.isFinite(weatherState.lng))
+            ? haversineKmWeather(weatherState.lat, weatherState.lng, lat, lng)
+            : Infinity;
+        // Jika baru dapat titik GPS nyata dan lokasi berbeda > 3 km dari cache/default, langsung perbarui.
+        if (weatherState.updatedAtMs <= 0 || distKm >= 3.0) {
+            refreshLiveWeather(false, lat, lng);
+        }
+    }
+
+    function toggleWeatherPopover(ev) {
+        if (ev && ev.stopPropagation) ev.stopPropagation();
+        const pop = document.getElementById('ev-weather-popover');
+        if (!pop || !pop.classList) return;
+        const willOpen = pop.classList.contains('hidden');
+        pop.classList.toggle('hidden', !willOpen);
+        if (willOpen) {
+            renderWeatherUi();
+            refreshLiveWeather(false);
+        }
+    }
+
+    function closeWeatherPopover() {
+        const pop = document.getElementById('ev-weather-popover');
+        if (pop && pop.classList) pop.classList.add('hidden');
+    }
+
+    function initWeatherModule() {
+        loadWeatherCache();
+        renderWeatherUi();
+        setTimeout(function() { refreshLiveWeather(false); }, 900);
+        setInterval(function() { refreshLiveWeather(false); }, 15 * 60 * 1000);
+        if (typeof window !== 'undefined' && window.addEventListener) {
+            window.addEventListener('online', function() { refreshLiveWeather(false); });
+        }
+        if (typeof document !== 'undefined' && document.addEventListener) {
+            document.addEventListener('click', function(ev) {
+                const pop = document.getElementById('ev-weather-popover');
+                const btn = document.getElementById('hdr-weather-btn');
+                if (!pop || pop.classList.contains('hidden')) return;
+                if (pop.contains && pop.contains(ev.target)) return;
+                if (btn && btn.contains && btn.contains(ev.target)) return;
+                pop.classList.add('hidden');
+            });
+        }
+    }
+    // Akhir Modul Cuaca
+
     window.addEventListener('DOMContentLoaded', () => {
         restoreNativeGpsSession();
         refreshGpsBootStatus();
@@ -10094,6 +10516,7 @@
         setTimeout(() => { initSecureSync(); }, 250);
         initObdModule();
         initTpmsModule();
+        initWeatherModule();
     });
 </script>
 </body>
