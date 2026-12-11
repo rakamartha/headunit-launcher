@@ -273,4 +273,102 @@ assert.equal(h.el('fuel-used-val').innerText, '0,00 L terpakai');
 assert.equal(h.el('fuel-cost-val').innerText, 'Rp 0');
 assert.equal(h.run('totalMonthlyFuelLiters'), 0);
 
-console.log('OBD-II OK: ECU speedometer priority, tunnel immunity, GPS fallback, ECO colors, fuel & Rp math, overheat/XSS-safe DTC, 2-slide map sync.');
+// 8. Hybrid OBD-II Odometer: native session dist catch-up, zero GPS double-count, PID 01A6, scale %, Demo guard
+const h2 = createHarness();
+h2.run(`
+    odometerKm = 50000;
+    odometerCalibrated = true;
+    odoScalePct = 0;
+    let deductedKm = 0;
+    deductServiceComponentsKm = km => { deductedKm += km; };
+    window._getDeducted = () => deductedKm;
+`);
+const tWinStart = virtualNow;
+virtualNow += 180000; // 3 minutes elapsed (e.g. while user was in Camera/Maps)
+const tWinEnd = virtualNow;
+h2.run(`
+    window.onNativeObdUpdate({
+        speedKmh: 50, rpm: 1900, throttlePct: 18, loadPct: 35,
+        fuelLph: 3.0, fuelKmL: 16.7,
+        obdSessionId: 7, obdSessionDistKm: 2.50, obdSessionDrivingSec: 180,
+        obdWindowStartWall: ${tWinStart}, obdWindowEndWall: ${tWinEnd}
+    });
+`);
+assert(Math.abs(h2.run('odometerKm') - 50002.5) < 0.001, 'native OBD session dist advances odometer accurately');
+assert(Math.abs(h2.run('sessionDistKm') - 2.5) < 0.001, 'native OBD session dist advances trip dist');
+assert.equal(h2.run('sessionSeconds'), 180, 'native OBD driving seconds counted');
+assert(Math.abs(h2.run('window._getDeducted()') - 2.5) < 0.001, 'service components deducted by OBD km');
+assert(h2.el('odo-source-label').innerText.includes('OBD-II (ECU)'), 'shows OBD-II ECU odometer source');
+
+// Replaying GPS fixes inside the SAME OBD-covered window must NOT double-count odometer, while still recording route
+for (let i = 0; i < 10; i++) {
+    const fixWall = tWinStart + i * 2000;
+    const fixElap = 500000 + i * 2000;
+    const lat = -6.2 + i * 0.0002;
+    h2.run(`window.onNativeGpsUpdate(36, ${lat}, 106.8, 0, 5, true, ${fixElap}, 0, true, ${fixWall});`);
+}
+assert(Math.abs(h2.run('odometerKm') - 50002.5) < 0.001, 'GPS inside OBD window must NOT double-count odometer');
+assert(h2.run('sessionRouteSegments.length > 0 && sessionRouteSegments[0].length >= 2'), 'GPS route polyline still recorded while OBD owns distance');
+
+// Disconnect OBD -> GPS seamlessly resumes distance accounting after window
+virtualNow += 10000; // > OBD_STALE_MS + margin
+h2.run('obdWatchdogTick();');
+const afterObdWall = virtualNow;
+for (let i = 0; i < 5; i++) {
+    const fixWall = afterObdWall + i * 2000;
+    const fixElap = 700000 + i * 2000;
+    const lat = -6.19 + i * 0.0002;
+    h2.run(`window.onNativeGpsUpdate(36, ${lat}, 106.8, 0, 5, true, ${fixElap}, 0, true, ${fixWall});`);
+}
+assert(h2.run('odometerKm') > 50002.55, 'GPS seamlessly resumes odometer after OBD disconnects');
+
+// Direct ECU Odometer PID 01A6 syncs odometer cleanly & avoids double-adding 010D delta
+const beforeA6Odo = h2.run('odometerKm');
+virtualNow += 2000;
+h2.run(`
+    window.onNativeObdUpdate({
+        speedKmh: 60, rpm: 2000, throttlePct: 20, loadPct: 35,
+        fuelLph: 3.2, fuelKmL: 18.8,
+        obdSessionId: 8, obdSessionDistKm: 0.4, obdSessionDrivingSec: 24,
+        obdWindowStartWall: ${virtualNow - 24000}, obdWindowEndWall: ${virtualNow},
+        ecuOdoKm: 50010.4
+    });
+`);
+assert(Math.abs(h2.run('odometerKm') - 50010.4) < 0.01, 'PID 01A6 locks odometer directly to ECU value without double-adding 010D');
+assert(h2.el('odo-source-label').innerText.includes('01A6'), 'shows ECU 01A6 source label');
+
+// Calibration factor (+5%) applies cleanly to 010D distance
+h2.run(`
+    obdEcuOdoActive = false;
+    odoScalePct = 5;
+    odometerKm = 60000;
+`);
+virtualNow += 2000;
+h2.run(`
+    window.onNativeObdUpdate({
+        speedKmh: 60, rpm: 2000, throttlePct: 20, loadPct: 35,
+        fuelLph: 3.2, fuelKmL: 18.8,
+        obdSessionId: 9, obdSessionDistKm: 1.0, obdSessionDrivingSec: 60,
+        obdWindowStartWall: ${virtualNow - 60000}, obdWindowEndWall: ${virtualNow}
+    });
+`);
+assert(Math.abs(h2.run('odometerKm') - 60001.05) < 0.001, '+5% odometer scale factor scales 1.00 km to 1.05 km');
+
+// OBD Demo mode MUST NEVER pollute real odometer or session distance
+const odoBeforeDemo = h2.run('odometerKm');
+const distBeforeDemo = h2.run('sessionDistKm');
+h2.run('toggleObdDemoMode();');
+virtualNow += 2000;
+h2.run(`
+    window.onNativeObdUpdate({
+        speedKmh: 95, rpm: 3200, throttlePct: 45, loadPct: 65,
+        fuelLph: 8.0, fuelKmL: 11.9,
+        obdSessionId: 99, obdSessionDistKm: 5.0, obdSessionDrivingSec: 180,
+        ecuOdoKm: 99999.9
+    });
+`);
+assert.equal(h2.run('odometerKm'), odoBeforeDemo, 'OBD Demo mode must never modify real odometer');
+assert.equal(h2.run('sessionDistKm'), distBeforeDemo, 'OBD Demo mode must never modify real trip distance');
+h2.run('stopObdDemoMode(true);');
+
+console.log('OBD-II OK: ECU speedometer priority, tunnel immunity, GPS fallback, ECO colors, fuel & Rp math, overheat/XSS-safe DTC, hybrid OBD+GPS odometer, PID 01A6, zero double-count, Demo guard.');

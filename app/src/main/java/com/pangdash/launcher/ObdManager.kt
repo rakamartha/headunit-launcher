@@ -43,6 +43,7 @@ internal class ObdManager(
     @Volatile private var workerThread: Thread? = null
     @Volatile private var activeBtSocket: BluetoothSocket? = null
     @Volatile private var activeTcpSocket: Socket? = null
+    @Volatile private var latestConnectedPayloadJson: String? = null
 
     @Volatile var isDiesel: Boolean = false
     @Volatile var engineDisplacementCc: Int = 1500
@@ -146,10 +147,19 @@ internal class ObdManager(
         stopCurrentSession(notify = true)
     }
 
+    /** Kirim snapshot akumulasi jarak OBD terbaru segera saat WebView kembali tampil (mis. dari Kamera/Maps). */
+    fun onHostResume() {
+        val snapshot = latestConnectedPayloadJson
+        if (running.get() && !snapshot.isNullOrBlank()) {
+            onTelemetry(snapshot)
+        }
+    }
+
     private fun stopCurrentSession(notify: Boolean) {
         sessionSeq.incrementAndGet()
         running.set(false)
         dtcScanRequested.set(false)
+        latestConnectedPayloadJson = null
         closeActiveSockets()
         workerThread?.interrupt()
         workerThread = null
@@ -255,6 +265,13 @@ internal class ObdManager(
         onStatus("CONNECTED", "Terhubung • $protoDesc", label)
 
         var lastSpeed = 0
+        var prevSpeedKmh = 0
+        var lastSpeedElapsedMs: Long? = null
+        var speedMissCount = 0
+        var obdSessionDistKm = 0.0
+        var obdSessionDrivingMs = 0L
+        var obdWindowStartWall = 0L
+        var obdWindowEndWall = 0L
         var lastRpm = 0
         var lastThrottle = 0
         var lastLoad = 0
@@ -264,122 +281,169 @@ internal class ObdManager(
         var lastStft: Double? = null
         var lastMaf: Double? = null
         var lastMap: Int? = null
+        var lastEcuOdoKm: Double? = null
+        var ecuOdoSupported = false
         var mafMissCount = 0
         var useMapFallback = false
         var emptyCycles = 0
         var cycle = 0
 
-        // Baca coolant & aki segera di awal koneksi
+        // Baca coolant, aki, dan probe 1x odometer ECU standar (PID 01A6) di awal koneksi
         ObdProtocol.parseCoolantC(sendCommand(input, output, "0105"))?.let { lastCoolant = it }
         ObdProtocol.parseBatteryVoltage(sendCommand(input, output, "ATRV"))?.let { lastVolt = it }
+        ObdProtocol.parseOdometerKm(sendCommand(input, output, "01A6", timeoutMs = 1200L))?.let { odo ->
+            lastEcuOdoKm = odo
+            ecuOdoSupported = true
+        }
 
-        while (running.get() && sessionSeq.get() == seq) {
-            val cycleStart = SystemClock.elapsedRealtime()
-            var receivedAny = false
+        try {
+            while (running.get() && sessionSeq.get() == seq) {
+                val cycleStart = SystemClock.elapsedRealtime()
+                var receivedAny = false
 
-            // Tangani permintaan Scan DTC (Mode 03, read-only) jika diminta pengguna
-            if (dtcScanRequested.compareAndSet(true, false)) {
-                val rawDtc = sendCommand(input, output, "03", timeoutMs = 4000L)
-                val codes = ObdProtocol.parseDtcs(rawDtc)
-                val arr = JSONArray()
-                for (code in codes) {
-                    val info = ObdProtocol.describeDtc(code)
-                    arr.put(JSONObject().apply {
-                        put("code", info.code)
-                        put("title", info.title)
-                        put("desc", info.description)
-                    })
+                // Tangani permintaan Scan DTC (Mode 03, read-only) jika diminta pengguna
+                if (dtcScanRequested.compareAndSet(true, false)) {
+                    val rawDtc = sendCommand(input, output, "03", timeoutMs = 4000L)
+                    val codes = ObdProtocol.parseDtcs(rawDtc)
+                    val arr = JSONArray()
+                    for (code in codes) {
+                        val info = ObdProtocol.describeDtc(code)
+                        arr.put(JSONObject().apply {
+                            put("code", info.code)
+                            put("title", info.title)
+                            put("desc", info.description)
+                        })
+                    }
+                    onDtcResult(JSONObject().apply {
+                        put("count", codes.size)
+                        put("codes", arr)
+                        put("scannedAt", System.currentTimeMillis())
+                    }.toString())
                 }
-                onDtcResult(JSONObject().apply {
-                    put("count", codes.size)
-                    put("codes", arr)
-                    put("scannedAt", System.currentTimeMillis())
-                }.toString())
-            }
 
-            // Fast PIDs: kecepatan, RPM, throttle, engine load, dan MAF/MAP
-            val rawSpeed = sendCommand(input, output, "010D")
-            if (rawSpeed.isNotBlank()) receivedAny = true
-            ObdProtocol.parseSpeedKmh(rawSpeed)?.let { lastSpeed = it }
-
-            val rawRpm = sendCommand(input, output, "010C")
-            if (rawRpm.isNotBlank()) receivedAny = true
-            ObdProtocol.parseRpm(rawRpm)?.let { lastRpm = it }
-
-            if (!receivedAny) {
-                emptyCycles++
-                if (emptyCycles >= 3) {
-                    throw IllegalStateException("Adapter OBD tidak merespons")
-                }
-            } else {
-                emptyCycles = 0
-            }
-
-            ObdProtocol.parseThrottlePct(sendCommand(input, output, "0111"))?.let { lastThrottle = it }
-            ObdProtocol.parseEngineLoadPct(sendCommand(input, output, "0104"))?.let { lastLoad = it }
-
-            if (!useMapFallback) {
-                val maf = ObdProtocol.parseMafGramsPerSec(sendCommand(input, output, "0110"))
-                if (maf != null) {
-                    lastMaf = maf
-                    mafMissCount = 0
+                // Fast PIDs: kecepatan (PID 010D + integrasi jarak trapesium), RPM, throttle, load, MAF/MAP
+                val rawSpeed = sendCommand(input, output, "010D")
+                val speedNowElapsed = SystemClock.elapsedRealtime()
+                val speedNowWall = System.currentTimeMillis()
+                if (rawSpeed.isNotBlank()) receivedAny = true
+                val parsedSpeed = ObdProtocol.parseSpeedKmh(rawSpeed)
+                if (parsedSpeed != null) {
+                    speedMissCount = 0
+                    val prevElapsed = lastSpeedElapsedMs
+                    if (prevElapsed != null) {
+                        val dtMs = speedNowElapsed - prevElapsed
+                        if (dtMs in 1L..5000L) {
+                            obdSessionDistKm += ObdProtocol.integrateTrapezoidalDistanceKm(prevSpeedKmh, parsedSpeed, dtMs)
+                            if (parsedSpeed >= 2 || prevSpeedKmh >= 2) {
+                                obdSessionDrivingMs += dtMs
+                            }
+                        }
+                    }
+                    if (obdWindowStartWall == 0L) obdWindowStartWall = speedNowWall
+                    obdWindowEndWall = speedNowWall
+                    prevSpeedKmh = parsedSpeed
+                    lastSpeed = parsedSpeed
+                    lastSpeedElapsedMs = speedNowElapsed
                 } else {
-                    mafMissCount++
-                    if (mafMissCount >= 3) {
-                        useMapFallback = true
-                        lastMaf = null
+                    speedMissCount++
+                    if (speedMissCount >= 2) {
+                        lastSpeedElapsedMs = null
                     }
                 }
-            } else {
-                ObdProtocol.parseMapKpa(sendCommand(input, output, "010B"))?.let { lastMap = it }
+
+                val rawRpm = sendCommand(input, output, "010C")
+                if (rawRpm.isNotBlank()) receivedAny = true
+                ObdProtocol.parseRpm(rawRpm)?.let { lastRpm = it }
+
+                if (!receivedAny) {
+                    emptyCycles++
+                    if (emptyCycles >= 3) {
+                        throw IllegalStateException("Adapter OBD tidak merespons")
+                    }
+                } else {
+                    emptyCycles = 0
+                }
+
+                ObdProtocol.parseThrottlePct(sendCommand(input, output, "0111"))?.let { lastThrottle = it }
+                ObdProtocol.parseEngineLoadPct(sendCommand(input, output, "0104"))?.let { lastLoad = it }
+
+                if (!useMapFallback) {
+                    val maf = ObdProtocol.parseMafGramsPerSec(sendCommand(input, output, "0110"))
+                    if (maf != null) {
+                        lastMaf = maf
+                        mafMissCount = 0
+                    } else {
+                        mafMissCount++
+                        if (mafMissCount >= 3) {
+                            useMapFallback = true
+                            lastMaf = null
+                        }
+                    }
+                } else {
+                    ObdProtocol.parseMapKpa(sendCommand(input, output, "010B"))?.let { lastMap = it }
+                }
+
+                // Slow PIDs: rotasi 1 sensor tiap 4 siklus (~1-2 detik)
+                when (cycle % 4) {
+                    0 -> ObdProtocol.parseCoolantC(sendCommand(input, output, "0105"))?.let { lastCoolant = it }
+                    1 -> ObdProtocol.parseBatteryVoltage(sendCommand(input, output, "ATRV"))?.let { lastVolt = it }
+                    2 -> ObdProtocol.parseIntakeTempC(sendCommand(input, output, "010F"))?.let { lastIat = it }
+                    3 -> ObdProtocol.parseStftPct(sendCommand(input, output, "0106"))?.let { lastStft = it }
+                }
+                if (ecuOdoSupported && cycle % 8 == 0) {
+                    ObdProtocol.parseOdometerKm(sendCommand(input, output, "01A6", timeoutMs = 1000L))?.let { lastEcuOdoKm = it }
+                }
+                cycle++
+
+                val latencyMs = (SystemClock.elapsedRealtime() - cycleStart).coerceAtLeast(1L)
+                val fuel = ObdProtocol.estimateFuelRate(
+                    speedKmh = lastSpeed,
+                    rpm = lastRpm,
+                    mafGramsPerSec = lastMaf,
+                    mapKpa = lastMap,
+                    intakeTempC = lastIat,
+                    engineLoadPct = lastLoad,
+                    isDiesel = isDiesel,
+                    engineDisplacementCc = engineDisplacementCc
+                )
+
+                val payload = JSONObject().apply {
+                    put("connected", true)
+                    put("protocol", protoDesc)
+                    put("device", label)
+                    put("latencyMs", latencyMs)
+                    put("ts", System.currentTimeMillis())
+                    put("speedKmh", lastSpeed)
+                    put("rpm", lastRpm)
+                    put("throttlePct", lastThrottle)
+                    put("loadPct", lastLoad)
+                    if (lastCoolant != null) put("coolantC", lastCoolant)
+                    if (lastVolt != null) put("voltage", lastVolt)
+                    if (lastIat != null) put("intakeC", lastIat)
+                    if (lastStft != null) put("stftPct", lastStft)
+                    if (lastMaf != null) put("maf", lastMaf)
+                    if (lastMap != null) put("mapKpa", lastMap)
+                    put("fuelLph", fuel.litersPerHour)
+                    put("fuelKmL", fuel.kmPerLiter)
+                    put("fuelMethod", fuel.method)
+                    put("obdSessionId", seq)
+                    put("obdSessionDistKm", obdSessionDistKm)
+                    put("obdSessionDrivingSec", obdSessionDrivingMs / 1000.0)
+                    if (obdWindowStartWall > 0L) {
+                        put("obdWindowStartWall", obdWindowStartWall)
+                        put("obdWindowEndWall", obdWindowEndWall)
+                    }
+                    if (lastEcuOdoKm != null) put("ecuOdoKm", lastEcuOdoKm)
+                }.toString()
+                latestConnectedPayloadJson = payload
+                onTelemetry(payload)
+
+                // Beri jeda singkat bila ECU sangat cepat agar tidak membebani bus CAN / WebView.
+                val waitMs = (240L - latencyMs).coerceAtLeast(40L)
+                if (!sleepInterruptibly(waitMs)) break
             }
-
-            // Slow PIDs: rotasi 1 sensor tiap 4 siklus (~1-2 detik)
-            when (cycle % 4) {
-                0 -> ObdProtocol.parseCoolantC(sendCommand(input, output, "0105"))?.let { lastCoolant = it }
-                1 -> ObdProtocol.parseBatteryVoltage(sendCommand(input, output, "ATRV"))?.let { lastVolt = it }
-                2 -> ObdProtocol.parseIntakeTempC(sendCommand(input, output, "010F"))?.let { lastIat = it }
-                3 -> ObdProtocol.parseStftPct(sendCommand(input, output, "0106"))?.let { lastStft = it }
-            }
-            cycle++
-
-            val latencyMs = (SystemClock.elapsedRealtime() - cycleStart).coerceAtLeast(1L)
-            val fuel = ObdProtocol.estimateFuelRate(
-                speedKmh = lastSpeed,
-                rpm = lastRpm,
-                mafGramsPerSec = lastMaf,
-                mapKpa = lastMap,
-                intakeTempC = lastIat,
-                engineLoadPct = lastLoad,
-                isDiesel = isDiesel,
-                engineDisplacementCc = engineDisplacementCc
-            )
-
-            val payload = JSONObject().apply {
-                put("connected", true)
-                put("protocol", protoDesc)
-                put("device", label)
-                put("latencyMs", latencyMs)
-                put("ts", System.currentTimeMillis())
-                put("speedKmh", lastSpeed)
-                put("rpm", lastRpm)
-                put("throttlePct", lastThrottle)
-                put("loadPct", lastLoad)
-                if (lastCoolant != null) put("coolantC", lastCoolant)
-                if (lastVolt != null) put("voltage", lastVolt)
-                if (lastIat != null) put("intakeC", lastIat)
-                if (lastStft != null) put("stftPct", lastStft)
-                if (lastMaf != null) put("maf", lastMaf)
-                if (lastMap != null) put("mapKpa", lastMap)
-                put("fuelLph", fuel.litersPerHour)
-                put("fuelKmL", fuel.kmPerLiter)
-                put("fuelMethod", fuel.method)
-            }
-            onTelemetry(payload.toString())
-
-            // Beri jeda singkat bila ECU sangat cepat agar tidak membebani bus CAN / WebView.
-            val waitMs = (240L - latencyMs).coerceAtLeast(40L)
-            if (!sleepInterruptibly(waitMs)) break
+        } finally {
+            latestConnectedPayloadJson = null
         }
     }
 

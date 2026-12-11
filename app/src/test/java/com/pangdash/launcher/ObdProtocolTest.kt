@@ -149,4 +149,29 @@ class ObdProtocolTest {
         assertEquals("MAF", mafDiesel.method)
         assertTrue(mafDiesel.litersPerHour < mafGas.litersPerHour)
     }
+
+    @Test
+    fun parsesEcuOdometerPid01A6AndRejectsInvalidValues() {
+        // 0x0006D8E4 = 448740 tenths of km = 44874.0 km
+        assertEquals(44874.0, ObdProtocol.parseOdometerKm("SEARCHING...\r\n41 A6 00 06 D8 E4\r\n>")!!, 0.01)
+        // 0x00123456 = 1193046 -> 119304.6 km
+        assertEquals(119304.6, ObdProtocol.parseOdometerKm("41 A6 00 12 34 56 >")!!, 0.01)
+        assertNull(ObdProtocol.parseOdometerKm("41 A6 00 00 00 00"))
+        assertNull(ObdProtocol.parseOdometerKm("41 A6 FF FF FF FF"))
+        assertNull(ObdProtocol.parseOdometerKm("NO DATA\r\n>"))
+        assertNull(ObdProtocol.parseOdometerKm("41 A6 00 06"))
+    }
+
+    @Test
+    fun integratesTrapezoidalWheelSpeedDistanceAccurately() {
+        // Steady 72 km/h for 1000 ms = 0.02 km
+        assertEquals(0.02, ObdProtocol.integrateTrapezoidalDistanceKm(72, 72, 1000L), 0.0001)
+        // Linear acceleration 0 -> 72 km/h over 1000 ms = avg 36 km/h = 0.01 km
+        assertEquals(0.01, ObdProtocol.integrateTrapezoidalDistanceKm(0, 72, 1000L), 0.0001)
+        // Stationary
+        assertEquals(0.0, ObdProtocol.integrateTrapezoidalDistanceKm(0, 0, 1000L), 0.0001)
+        // Stale or invalid intervals rejected
+        assertEquals(0.0, ObdProtocol.integrateTrapezoidalDistanceKm(60, 60, 0L), 0.0001)
+        assertEquals(0.0, ObdProtocol.integrateTrapezoidalDistanceKm(60, 60, 6000L), 0.0001)
+    }
 }

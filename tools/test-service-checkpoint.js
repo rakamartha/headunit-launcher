@@ -10,6 +10,7 @@ const slice = (a, b) => html.slice(html.indexOf(a), html.indexOf(b));
 const applySection = slice('    function shouldApplyServiceComponent(', '    function handleServiceEnvelope(');
 const deductSection = slice('    // Kurangi sisa KM pada seluruh komponen saat mobil berjalan', '    let pendingResetCompId = null;');
 const noteSection = slice('    function saveCurrentServiceNote(', '    function markComponentServicedNow(');
+const odoApplySection = slice('    // Simpan kalibrasi odometer dari tab servis.', '    function updateVehicleName(');
 
 let checkpointCalls = [];
 let throttledCalls = [];
@@ -42,12 +43,21 @@ const context = vm.createContext({
     renderServiceDashboard() {},
     refreshServiceDetailUI() {},
     publishServiceSnapshot: () => { publishCalls++; },
+    queueAutoSyncPayload() {},
+    syncOdometerInput() {},
+    updateOdometerSourceLabel() {},
+    showToast() {},
+    localStorage: { setItem() {} },
+    odometerKm: 40000,
+    odometerCalibrated: true,
+    obdLastEcuOdoKm: null,
+    syncQuotaBlockedUntil: 0,
     setTimeout: fn => { timers.push(fn); return timers.length; },
     clearTimeout() {},
     console
 });
 
-vm.runInContext(applySection + '\n' + deductSection + '\n' + noteSection, context);
+vm.runInContext(applySection + '\n' + deductSection + '\n' + noteSection + '\n' + odoApplySection, context);
 
 // 1. Remote service snapshot from PangLink must force checkpoint so restart does not roll back
 vm.runInContext(`applyServiceSnapshot({ components: [{ id: 'oli_mesin', remKm: 9900, remDays: 180, rev: 2, origin: 'hp1', updatedAt: 2000 }] })`, context);
@@ -74,4 +84,10 @@ assert.strictEqual(timers.length, 1);
 timers[0]();
 assert.deepStrictEqual(checkpointCalls, [false, true], 'Queued service publish must force checkpoint');
 
-console.log('Service checkpoint & throttle OK: remote sync checkpointed, note checkpointed, GPS deduction throttled.');
+// 5. Manual odometer calibration must immediately force native SQLite checkpoint so ACC cut cannot revert it
+checkpointCalls = [];
+vm.runInContext('applyOdometerValue(42500)', context);
+assert.strictEqual(context.odometerKm, 42500);
+assert.deepStrictEqual(checkpointCalls, [true], 'applyOdometerValue must force GPS checkpoint immediately');
+
+console.log('Service checkpoint & throttle OK: remote sync checkpointed, note checkpointed, manual odometer checkpointed, GPS deduction throttled.');

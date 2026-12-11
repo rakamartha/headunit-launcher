@@ -86,6 +86,28 @@ internal object ObdProtocol {
         return b[0].coerceIn(0, 255)
     }
 
+    /** PID 01A6: ECU Odometer (km) = ((A * 2^24) + (B * 2^16) + (C * 2^8) + D) / 10 (SAE J1979) */
+    fun parseOdometerKm(raw: String): Double? {
+        val b = extractMode01DataBytes(raw, "A6", 4) ?: return null
+        val rawTenths = ((b[0].toLong() and 0xFFL) shl 24) or
+            ((b[1].toLong() and 0xFFL) shl 16) or
+            ((b[2].toLong() and 0xFFL) shl 8) or
+            (b[3].toLong() and 0xFFL)
+        if (rawTenths <= 0L || rawTenths >= 0xFFFFFFFFL) return null
+        val km = rawTenths / 10.0
+        return if (km in 1.0..5_000_000.0) (km * 10.0).roundToInt() / 10.0 else null
+    }
+
+    /** Integrasi trapesium jarak tempuh dari sensor kecepatan roda/ECU (PID 010D). */
+    fun integrateTrapezoidalDistanceKm(prevSpeedKmh: Int, currSpeedKmh: Int, dtMs: Long): Double {
+        if (dtMs !in 1L..5000L) return 0.0
+        val s1 = prevSpeedKmh.coerceIn(0, 255).toDouble()
+        val s2 = currSpeedKmh.coerceIn(0, 255).toDouble()
+        val avgSpeed = (s1 + s2) * 0.5
+        if (avgSpeed <= 0.0) return 0.0
+        return (avgSpeed / 3600.0) * (dtMs / 1000.0)
+    }
+
     /** PID 0105: Coolant Temperature (°C) = A - 40 */
     fun parseCoolantC(raw: String): Int? {
         val b = extractMode01DataBytes(raw, "05", 1) ?: return null

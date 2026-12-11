@@ -1186,22 +1186,26 @@
                     </div>
                 </div>
 
-                <!-- Profil Mesin & Harga BBM -->
-                <div style="display:grid; grid-template-columns:1.1fr 0.9fr 1fr; gap:10px; background:var(--panel-bg); border:1px solid var(--border-faint); border-radius:12px; padding:10px 12px;">
+                <!-- Profil Mesin, Harga BBM & Koreksi Odometer -->
+                <div style="display:grid; grid-template-columns:1.1fr 0.8fr 0.95fr 0.95fr; gap:8px; background:var(--panel-bg); border:1px solid var(--border-faint); border-radius:12px; padding:10px 12px;">
                     <div>
-                        <div style="font-size:9.5px; font-weight:800; color:var(--accent-light); margin-bottom:5px;">JENIS MESIN</div>
+                        <div style="font-size:10px; font-weight:800; color:var(--accent-light); margin-bottom:5px;">JENIS MESIN</div>
                         <div style="display:flex; gap:6px;">
                             <button id="obd-fueltype-gas" onclick="setObdDieselMode(false)" style="flex:1; padding:7px 8px; border-radius:8px; font-size:11px; font-weight:800; background:var(--btn-primary); color:#fff; border:1px solid var(--accent-light); cursor:pointer;">Bensin</button>
                             <button id="obd-fueltype-diesel" onclick="setObdDieselMode(true)" style="flex:1; padding:7px 8px; border-radius:8px; font-size:11px; font-weight:800; background:var(--squircle-bg); color:var(--text-muted); border:1px solid var(--border-faint); cursor:pointer;">Diesel</button>
                         </div>
                     </div>
                     <div>
-                        <label style="font-size:9.5px; font-weight:800; color:var(--accent-light); display:block; margin-bottom:5px;">KAPASITAS (CC)</label>
+                        <label style="font-size:10px; font-weight:800; color:var(--accent-light); display:block; margin-bottom:5px;">MESIN (CC)</label>
                         <input id="obd-engine-cc" type="number" min="600" max="8000" step="50" value="1500" style="width:100%; padding:7px 9px; border-radius:8px; background:var(--input-bg); border:1px solid var(--border-subtle); color:#fff; font-size:12px; font-weight:800;">
                     </div>
                     <div>
-                        <label style="font-size:9.5px; font-weight:800; color:var(--accent-light); display:block; margin-bottom:5px;">HARGA BBM (RP/L)</label>
+                        <label style="font-size:10px; font-weight:800; color:var(--accent-light); display:block; margin-bottom:5px;">BBM (RP/L)</label>
                         <input id="obd-custom-price" type="number" min="1000" max="50000" step="100" value="12400" style="width:100%; padding:7px 9px; border-radius:8px; background:var(--input-bg); border:1px solid var(--border-subtle); color:#facc15; font-size:12px; font-weight:900;">
+                    </div>
+                    <div>
+                        <label style="font-size:10px; font-weight:800; color:var(--accent-light); display:block; margin-bottom:5px;">KOREKSI ODO (%)</label>
+                        <input id="obd-odo-scale-pct" type="number" min="-10" max="10" step="0.5" value="0" style="width:100%; padding:7px 9px; border-radius:8px; background:var(--input-bg); border:1px solid var(--border-subtle); color:#6ee7b7; font-size:12px; font-weight:900;">
                     </div>
                 </div>
 
@@ -2051,7 +2055,7 @@
                         <div style="display:flex; align-items:center; gap:8px;">
                             <div style="text-align:right; line-height:1.25;">
                                 <span style="font-size:12.5px; color:var(--text-muted); font-weight:700;">Odometer Aktual (KM)</span><br>
-                                <span style="font-size:11px; color:var(--accent-light); font-weight:700;">Otomatis dari GPS</span>
+                                <span id="odo-source-label" style="font-size:11px; color:var(--accent-light); font-weight:700;">Otomatis dari OBD-II / GPS</span>
                             </div>
                             <input id="odo-input" type="number" value="0" style="width:112px; padding:7px 10px; border-radius:10px; background:var(--input-bg); border:1px solid var(--accent-main); color:#fff; font-weight:800; font-size:14px;">
                             <button onclick="updateOdometer()" style="padding:8px 13px; border-radius:10px; background:var(--btn-primary); color:#fff; font-weight:800; font-size:12.5px; border:none; cursor:pointer;">Simpan Odo</button>
@@ -3050,9 +3054,20 @@
     let lastLat = null;
     let lastLng = null;
     let lastDistanceFixElapsedMs = null;
+    let lastDistanceFixWallMs = null;
+    let previousGpsFixWallMs = null;
     let lastDistanceAccuracyMeters = null;
     let lastAcceptedGpsElapsedMs = null;
     let routeBreakPending = true;
+    let obdCoveredWindows = [];
+    let obdLastSessionId = null;
+    let obdLastAppliedDistKm = 0;
+    let obdLastAppliedDrivingSec = 0;
+    let obdLastLiveWall = 0;
+    let obdLastLiveSpeedKmh = 0;
+    let obdEcuOdoActive = false;
+    let obdLastEcuOdoKm = null;
+    let obdDrivingSecRemainder = 0;
     let lastCloudPushTime = 0;
     let lastForcedPushTime = 0;
     let lastSentStateSignature = '';
@@ -3069,12 +3084,16 @@
     let totalMaxSpeedKmh = parseInt(localStorage.getItem('gc_max_speed_kmh_v1') || '0');
     if (!isFinite(totalMaxSpeedKmh) || totalMaxSpeedKmh < 0) totalMaxSpeedKmh = 0;
     let longestTripKm = parseFloat(localStorage.getItem('gc_longest_km_v8') || '0.0');
-    // Odometer aktual mobil: diisi sekali oleh pengguna, lalu bertambah dari jarak GPS
-    // yang sudah lolos validasi. Nilai 0 berarti belum dikalibrasi.
+    // Odometer aktual mobil: diisi sekali oleh pengguna (atau otomatis dari ECU PID 01A6),
+    // lalu bertambah dari OBD-II (prioritas utama) atau GPS yang lolos validasi.
     let odometerKm = parseFloat(localStorage.getItem('gc_odo_km_v6') || '0') || 0;
     if (!isFinite(odometerKm) || odometerKm < 0) odometerKm = 0;
     // Instalasi lama yang sudah punya nilai odometer dianggap sudah dikalibrasi.
     let odometerCalibrated = localStorage.getItem('gc_odo_calibrated_v1') === '1' || odometerKm > 0;
+    // Koreksi faktor jarak opsional (-10% s/d +10%) untuk menyamakan profil ban / cluster mobil.
+    let odoScalePct = parseFloat(localStorage.getItem('gc_odo_scale_pct_v1') || '0') || 0;
+    if (!isFinite(odoScalePct)) odoScalePct = 0;
+    odoScalePct = Math.max(-10, Math.min(10, Math.round(odoScalePct * 2) / 2));
     let activeDaysArr = JSON.parse(localStorage.getItem('gc_active_days_v8') || '[]');
     let tripHistoryArr = JSON.parse(localStorage.getItem('gc_trip_history_v9') || '[]');
     if (!totalMaxSpeedKmh && tripHistoryArr.length) {
@@ -3211,8 +3230,11 @@
         lastLat = null;
         lastLng = null;
         lastDistanceFixElapsedMs = null;
+        lastDistanceFixWallMs = null;
+        previousGpsFixWallMs = null;
         lastDistanceAccuracyMeters = null;
         lastMovingTimestamp = null;
+        obdDrivingSecRemainder = 0;
         routeSegments = [];
         if (routePolyline && !gpsJournalDraining) {
             if (typeof isLiveMapVisible !== 'function' || isLiveMapVisible()) routePolyline.setLatLngs(routeSegments);
@@ -3791,6 +3813,7 @@
         document.getElementById('session-time').innerText = '00:00';
         document.getElementById('session-max').innerText = '0 km/j';
         if (typeof resetObdTripFuel === 'function') resetObdTripFuel();
+        if (typeof saveNativeGpsCheckpoint === 'function') saveNativeGpsCheckpoint(true);
         renderTotalKm();
         queueAutoSyncPayload(true);
         showToast('Seluruh data perjalanan direset kembali ke 0,0 KM');
@@ -3807,11 +3830,144 @@
     }
 
     const MAX_FIX_AGE_MS = 10000;
-    const MAX_GPS_ACCURACY_METERS = 40;
+    const MAX_GPS_ACCURACY_METERS = 50;
     const MAX_MAP_ACCURACY_METERS = 100;
-    const MAX_FIX_GAP_MS = 15000;
+    const MAX_FIX_GAP_MS = 20000;
     const MAX_PLAUSIBLE_SPEED_KMH = 200;
     const MIN_DISTANCE_DELTA_KM = 0.008;
+    const MIN_MOVING_DISTANCE_DELTA_KM = 0.005;
+
+    function applyOdoDistanceScale(rawKm) {
+        const km = Number(rawKm);
+        if (!isFinite(km) || km <= 0) return 0;
+        const pct = isFinite(odoScalePct) ? Math.max(-10, Math.min(10, odoScalePct)) : 0;
+        return km * (1 + pct / 100);
+    }
+
+    function registerObdCoveredWindow(startWall, endWall) {
+        const s = Number(startWall);
+        const e = Number(endWall);
+        if (!isFinite(s) || !isFinite(e) || s <= 0 || e < s) return;
+        const last = obdCoveredWindows.length ? obdCoveredWindows[obdCoveredWindows.length - 1] : null;
+        if (last && s <= last.e + 6000 && e >= last.s - 6000) {
+            if (s < last.s) last.s = s;
+            if (e > last.e) last.e = e;
+        } else {
+            obdCoveredWindows.push({ s, e });
+            if (obdCoveredWindows.length > 40) obdCoveredWindows = obdCoveredWindows.slice(-40);
+        }
+    }
+
+    function getObdCoverageRatio(startWall, endWall) {
+        if (!obdCoveredWindows.length) return 0;
+        const s = Number(startWall);
+        const e = Number(endWall);
+        if (!isFinite(s) || !isFinite(e) || e < s) return 0;
+        const pad = 1500;
+        if (e === s) {
+            for (let i = obdCoveredWindows.length - 1; i >= 0; i--) {
+                const w = obdCoveredWindows[i];
+                if (s >= w.s - pad && s <= w.e + pad) return 1;
+            }
+            return 0;
+        }
+        let covered = 0;
+        const total = e - s;
+        for (let i = 0; i < obdCoveredWindows.length; i++) {
+            const w = obdCoveredWindows[i];
+            const ovStart = Math.max(s, w.s - pad);
+            const ovEnd = Math.min(e, w.e + pad);
+            if (ovEnd > ovStart) covered += (ovEnd - ovStart);
+        }
+        return Math.max(0, Math.min(1, covered / total));
+    }
+
+    function updateOdometerSourceLabel() {
+        const el = document.getElementById('odo-source-label');
+        if (!el) return;
+        const isRealObd = typeof isObdSpeedActive === 'function' && isObdSpeedActive() &&
+            !(typeof obdState === 'object' && obdState && obdState.demoActive);
+        let text = 'Otomatis dari GPS';
+        if (isRealObd) {
+            text = obdEcuOdoActive ? 'Otomatis dari OBD-II (ECU 01A6)' : 'Otomatis dari OBD-II (ECU)';
+        }
+        if (isFinite(odoScalePct) && odoScalePct !== 0) {
+            text += ' \u2022 ' + (odoScalePct > 0 ? '+' : '') + odoScalePct + '%';
+        }
+        el.innerText = text;
+    }
+
+    function recordVehicleDistance(rawDeltaKm, dtSec, source, nowMs, skipOdoAndService) {
+        const now = Number.isFinite(nowMs) ? nowMs : Date.now();
+        const scaledKm = applyOdoDistanceScale(rawDeltaKm);
+        const secInc = isFinite(Number(dtSec)) && Number(dtSec) > 0 ? Number(dtSec) : 0;
+        if (scaledKm <= 0 && secInc <= 0) return 0;
+
+        if (source === 'OBD' && lastMovingTimestamp && now - lastMovingTimestamp > 300000 && sessionTripRecorded) {
+            upsertCurrentSessionToHistory(true, true);
+            startNewDrivingSession(now);
+        }
+        if (!sessionTripRecorded && sessionDistKm === 0 && sessionSeconds === 0) {
+            sessionStartClock = new Date(now).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }).replace(':', '.');
+            sessionDateIso = localDateIso(new Date(now));
+        }
+
+        if (scaledKm > 0) {
+            sessionDistKm += scaledKm;
+            totalMonthlyKm += scaledKm;
+            if (!skipOdoAndService) {
+                if (typeof deductServiceComponentsKm === 'function') deductServiceComponentsKm(scaledKm, gpsJournalDraining);
+                if (odometerCalibrated) {
+                    odometerKm += scaledKm;
+                    writeStorageThrottled('gc_odo_km_v6', odometerKm.toFixed(2));
+                    if (!gpsJournalDraining && typeof syncOdometerInput === 'function') syncOdometerInput();
+                }
+            }
+            if (sessionDistKm > longestTripKm) {
+                longestTripKm = sessionDistKm;
+                writeStorageThrottled('gc_longest_km_v8', longestTripKm.toFixed(2));
+            }
+            if (!sessionTripRecorded && sessionDistKm >= 0.05) {
+                sessionTripRecorded = true;
+                totalTripsCount += 1;
+                localStorage.setItem('gc_trips_count_v8', String(totalTripsCount));
+                const todayKey = localDateIso(new Date(now));
+                if (!activeDaysArr.includes(todayKey)) {
+                    activeDaysArr.push(todayKey);
+                    localStorage.setItem('gc_active_days_v8', JSON.stringify(activeDaysArr));
+                }
+            }
+            writeStorageThrottled('gc_total_km_v6', totalMonthlyKm.toFixed(2));
+            if (!gpsJournalDraining) {
+                const distEl = document.getElementById('session-dist');
+                if (distEl) distEl.innerText = sessionDistKm.toFixed(1) + ' km';
+                if (typeof renderTotalKm === 'function') renderTotalKm();
+            }
+        }
+
+        if (secInc > 0) {
+            obdDrivingSecRemainder += secInc;
+            const wholeSec = Math.floor(obdDrivingSecRemainder);
+            if (wholeSec > 0) {
+                obdDrivingSecRemainder -= wholeSec;
+                sessionSeconds += wholeSec;
+                totalDrivingSeconds += wholeSec;
+                writeStorageThrottled('gc_total_sec_v8', String(totalDrivingSeconds));
+                if (!gpsJournalDraining) {
+                    const mins = String(Math.floor(sessionSeconds / 60)).padStart(2, '0');
+                    const secs = String(sessionSeconds % 60).padStart(2, '0');
+                    const timeEl = document.getElementById('session-time');
+                    if (timeEl) timeEl.innerText = mins + ':' + secs;
+                }
+            }
+        }
+
+        if (!sessionTripRecorded && sessionSeconds <= 2) {
+            sessionStartClock = new Date(now).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }).replace(':', '.');
+        }
+        lastMovingTimestamp = now;
+        return scaledKm;
+    }
 
     function setGpsBadge(text, color) {
         if (gpsJournalDraining) return;
@@ -3845,8 +4001,10 @@
         lastLat = null;
         lastLng = null;
         lastDistanceFixElapsedMs = null;
+        lastDistanceFixWallMs = null;
         lastDistanceAccuracyMeters = null;
         lastGpsTime = null;
+        previousGpsFixWallMs = null;
         routeBreakPending = true;
     }
 
@@ -3989,6 +4147,7 @@
             sessionDateIso = localDateIso(new Date(now));
         }
         const previousFixElapsedMs = lastGpsTime;
+        const previousFixWallMs = previousGpsFixWallMs;
         const gapSincePreviousFix = previousFixElapsedMs === null ? null : fixElapsedMs - previousFixElapsedMs;
         if (reportedSpeed >= 2 && lastMovingTimestamp && now - lastMovingTimestamp > 300000 && sessionTripRecorded) {
             // Tutup sesi lama sebelum memproses jarak dari fix perjalanan baru.
@@ -3999,6 +4158,7 @@
         let inferredSpeedKmh = 0;
         let acceptedMovement = false;
         let distanceDeltaKm = 0;
+        let acceptedSegStartWall = now;
         let startsNewRouteSegment = routeBreakPending;
         let routeStartAnchor = lastLat !== null && lastLng !== null
             ? { lat: lastLat, lng: lastLng }
@@ -4008,6 +4168,7 @@
             lastLat = null;
             lastLng = null;
             lastDistanceFixElapsedMs = null;
+            lastDistanceFixWallMs = null;
             lastDistanceAccuracyMeters = null;
             routeStartAnchor = null;
             routeBreakPending = true;
@@ -4017,12 +4178,16 @@
         if (lastLat !== null && lastLng !== null && lastDistanceFixElapsedMs !== null) {
             const distanceDtMs = fixElapsedMs - lastDistanceFixElapsedMs;
             const deltaKm = haversineKm(lastLat, lastLng, lat, lng);
-            if (distanceDtMs <= 0 || distanceDtMs > MAX_FIX_GAP_MS) {
+            // Catatan: gap sinyal GPS (> MAX_FIX_GAP_MS) sudah dicek di gapSincePreviousFix di atas.
+            // Jangan hapus anchor hanya karena mobil berhenti di lampu merah / merayap macet > 20 detik
+            // sementara sinyal GPS tetap masuk terus setiap detik.
+            if (distanceDtMs <= 0) {
                 routeBreakPending = true;
                 startsNewRouteSegment = true;
                 lastLat = null;
                 lastLng = null;
                 lastDistanceFixElapsedMs = null;
+                lastDistanceFixWallMs = null;
                 lastDistanceAccuracyMeters = null;
                 routeStartAnchor = null;
             } else {
@@ -4030,25 +4195,32 @@
                 const maxSegmentSpeed = hasValidSpeed
                     ? (reportedSpeed >= 2 ? Math.min(MAX_PLAUSIBLE_SPEED_KMH, Math.max(50, reportedSpeed + 60)) : 35)
                     : 180;
-                if (deltaSpeedKmh > maxSegmentSpeed || deltaSpeedKmh > MAX_PLAUSIBLE_SPEED_KMH) {
+                if (deltaSpeedKmh > maxSegmentSpeed || deltaSpeedKmh > MAX_PLAUSIBLE_SPEED_KMH || deltaKm > 1.5) {
                     // Lonjakan GPS: titik baru hanya menjadi anchor, tidak
                     // menambah odometer dan tidak disambungkan ke garis lama.
                     lastLat = lat;
                     lastLng = lng;
                     lastDistanceFixElapsedMs = fixElapsedMs;
+                    lastDistanceFixWallMs = now;
                     lastDistanceAccuracyMeters = accuracyMeters;
                     routeBreakPending = true;
                     startsNewRouteSegment = true;
                 } else {
-                    const movementThresholdMeters = Math.max(10, Math.min(25,
-                        ((Number(lastDistanceAccuracyMeters) || accuracyMeters) + accuracyMeters) * 0.6));
-                    if (deltaKm >= MIN_DISTANCE_DELTA_KM && deltaKm * 1000 >= movementThresholdMeters) {
+                    const avgAcc = ((Number(lastDistanceAccuracyMeters) || accuracyMeters) + accuracyMeters) * 0.5;
+                    const movingByDoppler = hasValidSpeed && reportedSpeed >= 3;
+                    const minDeltaKm = movingByDoppler ? MIN_MOVING_DISTANCE_DELTA_KM : MIN_DISTANCE_DELTA_KM;
+                    const movementThresholdMeters = movingByDoppler
+                        ? Math.max(5, Math.min(12, avgAcc * 0.5))
+                        : Math.max(10, Math.min(20, avgAcc * 0.8));
+                    if (deltaKm >= minDeltaKm && deltaKm * 1000 >= movementThresholdMeters) {
                         distanceDeltaKm = deltaKm;
                         acceptedMovement = true;
+                        acceptedSegStartWall = lastDistanceFixWallMs !== null ? lastDistanceFixWallMs : now;
                         inferredSpeedKmh = deltaSpeedKmh;
                         lastLat = lat;
                         lastLng = lng;
                         lastDistanceFixElapsedMs = fixElapsedMs;
+                        lastDistanceFixWallMs = now;
                         lastDistanceAccuracyMeters = accuracyMeters;
                     }
                 }
@@ -4057,6 +4229,7 @@
             lastLat = lat;
             lastLng = lng;
             lastDistanceFixElapsedMs = fixElapsedMs;
+            lastDistanceFixWallMs = now;
             lastDistanceAccuracyMeters = accuracyMeters;
         }
 
@@ -4064,33 +4237,12 @@
         updateSpeedUI(effectiveSpeedKmh);
 
         if (acceptedMovement) {
-            sessionDistKm += distanceDeltaKm;
-            totalMonthlyKm += distanceDeltaKm;
-            if (typeof deductServiceComponentsKm === 'function') deductServiceComponentsKm(distanceDeltaKm, gpsJournalDraining);
-            // Odometer aktual ikut bertambah hanya setelah pengguna mengisi nilai awal.
-            if (odometerCalibrated) {
-                odometerKm += distanceDeltaKm;
-                writeStorageThrottled('gc_odo_km_v6', odometerKm.toFixed(2));
-                if (!gpsJournalDraining) syncOdometerInput();
-            }
-            if (sessionDistKm > longestTripKm) {
-                longestTripKm = sessionDistKm;
-                writeStorageThrottled('gc_longest_km_v8', longestTripKm.toFixed(2));
-            }
-            if (!sessionTripRecorded && sessionDistKm >= 0.05) {
-                sessionTripRecorded = true;
-                totalTripsCount += 1;
-                localStorage.setItem('gc_trips_count_v8', String(totalTripsCount));
-                const todayKey = localDateIso(new Date(now));
-                if (!activeDaysArr.includes(todayKey)) {
-                    activeDaysArr.push(todayKey);
-                    localStorage.setItem('gc_active_days_v8', JSON.stringify(activeDaysArr));
-                }
-            }
-            writeStorageThrottled('gc_total_km_v6', totalMonthlyKm.toFixed(2));
-            if (!gpsJournalDraining) {
-                document.getElementById('session-dist').innerText = sessionDistKm.toFixed(1) + ' km';
-                renderTotalKm();
+            // Jika interval ini sudah dihitung OBD-II (sensor kecepatan ECU), lewati penambahan
+            // jarak agar tidak ganda, tetapi tetap gambar rute perjalanan di peta.
+            const obdCov = getObdCoverageRatio(acceptedSegStartWall, now);
+            if (obdCov < 0.5) {
+                const uncoveredKm = obdCov > 0 ? distanceDeltaKm * (1 - obdCov) : distanceDeltaKm;
+                recordVehicleDistance(uncoveredKm, 0, 'GPS', now, false);
             }
 
             if (startsNewRouteSegment && lastDistanceFixElapsedMs !== null) {
@@ -4110,12 +4262,15 @@
         if (effectiveSpeedKmh >= 2 && previousFixElapsedMs !== null) {
             const dtSec = Math.round((fixElapsedMs - previousFixElapsedMs) / 1000);
             if (dtSec > 0 && dtSec <= MAX_FIX_GAP_MS / 1000) {
-                sessionSeconds += dtSec;
-                totalDrivingSeconds += dtSec;
-                writeStorageThrottled('gc_total_sec_v8', String(totalDrivingSeconds));
-                const mins = String(Math.floor(sessionSeconds / 60)).padStart(2, '0');
-                const secs = String(sessionSeconds % 60).padStart(2, '0');
-                if (!gpsJournalDraining) document.getElementById('session-time').innerText = mins + ':' + secs;
+                const timeCov = getObdCoverageRatio(previousFixWallMs !== null ? previousFixWallMs : now, now);
+                if (timeCov < 0.5) {
+                    sessionSeconds += dtSec;
+                    totalDrivingSeconds += dtSec;
+                    writeStorageThrottled('gc_total_sec_v8', String(totalDrivingSeconds));
+                    const mins = String(Math.floor(sessionSeconds / 60)).padStart(2, '0');
+                    const secs = String(sessionSeconds % 60).padStart(2, '0');
+                    if (!gpsJournalDraining) document.getElementById('session-time').innerText = mins + ':' + secs;
+                }
             }
         }
         if (effectiveSpeedKmh >= 2 || acceptedMovement) {
@@ -4125,6 +4280,7 @@
             lastMovingTimestamp = now;
         }
 
+        previousGpsFixWallMs = now;
         lastGpsTime = fixElapsedMs;
         if (!gpsJournalDraining) {
             upsertCurrentSessionToHistory();
@@ -4133,10 +4289,9 @@
     };
 
     // Dipanggil native saat tidak ada fix GPS baru (mis. masuk terowongan).
-    // Kecepatan dipaksa 0 tanpa menambah jarak atau menggeser peta (kecuali OBD-II aktif).
+    // Kecepatan dipaksa 0 tanpa membuang anchor GPS untuk jeda singkat (< 20 detik).
     window.onNativeGpsStale = function() {
         updateSpeedUI(0);
-        resetGpsDistanceAnchor();
         setSpeedSourceBadge('GPS TERTAHAN', 'yellow', false);
     };
 
@@ -4150,6 +4305,7 @@
             gc_total_sec_v8: String(totalDrivingSeconds), gc_max_speed_kmh_v1: String(totalMaxSpeedKmh),
             gc_longest_km_v8: String(longestTripKm), gc_odo_km_v6: String(odometerKm),
             gc_odo_calibrated_v1: odometerCalibrated ? '1' : '0',
+            gc_odo_scale_pct_v1: String(odoScalePct),
             gc_active_days_v8: JSON.stringify(activeDaysArr), gc_trip_history_v9: JSON.stringify(tripHistoryArr),
             gc_service_components_v13: JSON.stringify(serviceComponents),
             gc_month_key_v1: localStorage.getItem('gc_month_key_v1') || currentMonthKey()
@@ -4157,8 +4313,10 @@
         const active = {
             currentSessionId, sessionStartClock, sessionDateIso, sessionDistKm, sessionSeconds,
             sessionMaxSpeed, sessionTripRecorded, lastMovingTimestamp, lastGpsTime, lastLat, lastLng,
-            lastDistanceFixElapsedMs, lastDistanceAccuracyMeters, lastAcceptedGpsElapsedMs,
+            lastDistanceFixElapsedMs, lastDistanceFixWallMs, previousGpsFixWallMs,
+            lastDistanceAccuracyMeters, lastAcceptedGpsElapsedMs,
             routeBreakPending, sessionRouteSegments, routeSegments, currentLat, currentLng,
+            obdCoveredWindows: obdCoveredWindows.slice(-40),
             obdTripFuelLiters: typeof obdTripFuelLiters === 'number' ? obdTripFuelLiters : 0,
             obdTripDistKm: typeof obdTripDistKm === 'number' ? obdTripDistKm : 0,
             obdTripSessionId: typeof obdTripSessionId === 'string' ? obdTripSessionId : ''
@@ -4196,6 +4354,11 @@
                 sessionMaxSpeed, sessionTripRecorded, lastMovingTimestamp, lastGpsTime, lastLat, lastLng,
                 lastDistanceFixElapsedMs, lastDistanceAccuracyMeters, lastAcceptedGpsElapsedMs,
                 routeBreakPending, sessionRouteSegments, routeSegments, currentLat, currentLng } = s);
+            lastDistanceFixWallMs = typeof s.lastDistanceFixWallMs === 'number' ? s.lastDistanceFixWallMs : null;
+            previousGpsFixWallMs = typeof s.previousGpsFixWallMs === 'number' ? s.previousGpsFixWallMs : null;
+            obdCoveredWindows = Array.isArray(s.obdCoveredWindows)
+                ? s.obdCoveredWindows.filter(w => w && isFinite(w.s) && isFinite(w.e) && w.e >= w.s).slice(-40)
+                : [];
             if (typeof obdTripFuelLiters === 'number' && typeof s.obdTripFuelLiters === 'number') obdTripFuelLiters = s.obdTripFuelLiters;
             if (typeof obdTripDistKm === 'number' && typeof s.obdTripDistKm === 'number') obdTripDistKm = s.obdTripDistKm;
             if (typeof obdTripSessionId === 'string' && typeof s.obdTripSessionId === 'string') obdTripSessionId = s.obdTripSessionId;
@@ -6635,9 +6798,12 @@
         }
         odometerKm = val;
         odometerCalibrated = val > 0;
+        obdLastEcuOdoKm = null;
         localStorage.setItem('gc_odo_calibrated_v1', odometerCalibrated ? '1' : '0');
         writeStorageThrottled('gc_odo_km_v6', odometerKm.toFixed(2), true);
+        if (typeof saveNativeGpsCheckpoint === 'function') saveNativeGpsCheckpoint(true);
         syncOdometerInput();
+        if (typeof updateOdometerSourceLabel === 'function') updateOdometerSourceLabel();
         renderServiceDashboard();
         queueAutoSyncPayload(true);
         if (syncSession && navigator.onLine) publishServiceSnapshot(true);
@@ -6645,7 +6811,7 @@
             ? ' Kuota sync habis; data dikirim otomatis setelah pulih.'
             : '';
         const autoNote = val > 0
-            ? ' Odometer akan bertambah otomatis sesuai jarak GPS.'
+            ? ' Odometer akan bertambah otomatis sesuai jarak OBD-II / GPS.'
             : ' Isi odometer asli mobil untuk mulai menghitung.';
         showToast('Odometer (' + val.toLocaleString('id-ID') + ' KM) disimpan.' + autoNote + quotaNote);
         return val;
@@ -8551,6 +8717,11 @@
     }
 
     function fallbackSpeedometerToGps() {
+        obdLastLiveWall = 0;
+        obdLastLiveSpeedKmh = 0;
+        obdEcuOdoActive = false;
+        obdLastEcuOdoKm = null;
+        if (typeof updateOdometerSourceLabel === 'function') updateOdometerSourceLabel();
         applyEcoBadgeStyle(computeEcoDrivingState(null));
         if (typeof refreshLatestGpsDisplay === 'function' && typeof gpsLatestDisplayFix !== 'undefined' && gpsLatestDisplayFix) {
             refreshLatestGpsDisplay();
@@ -8607,6 +8778,7 @@
         const fuelLph = isFinite(Number(data.fuelLph)) && Number(data.fuelLph) > 0 ? Number(data.fuelLph) : 0;
         const fuelKmL = isFinite(Number(data.fuelKmL)) && Number(data.fuelKmL) >= 0 ? Number(data.fuelKmL) : 0;
 
+        const prevSpeedForTrip = obdState.speedKmh;
         if (!obdState.demoActive) obdState.connected = true;
         obdState.status = 'CONNECTED';
         if (data.device) obdState.deviceName = String(data.device);
@@ -8627,7 +8799,7 @@
         obdState.fuelMethod = data.fuelMethod ? String(data.fuelMethod) : obdState.fuelMethod;
         obdState.latencyMs = isFinite(Number(data.latencyMs)) ? Math.round(Number(data.latencyMs)) : obdState.latencyMs;
 
-        // Integrasi konsumsi BBM & jarak OBD untuk rata-rata trip yang sinkron
+        // Integrasi konsumsi BBM & jarak OBD untuk rata-rata trip + odometer utama saat OBD-II aktif
         const sessId = typeof currentSessionId !== 'undefined' ? currentSessionId : '';
         if (obdTripSessionId && sessId && obdTripSessionId !== sessId) {
             obdTripFuelLiters = 0;
@@ -8650,10 +8822,100 @@
                         }
                     }
                 }
-                if (speedKmh > 0) obdTripDistKm += (speedKmh / 3600) * dtSec;
+                const avgTripSpd = (prevSpeedForTrip + speedKmh) * 0.5;
+                if (avgTripSpd > 0) obdTripDistKm += (avgTripSpd / 3600) * dtSec;
             }
         }
         obdTripLastSampleAt = now;
+
+        // Odometer & jarak perjalanan dari OBD-II nyata (bukan Demo):
+        // Prioritas 1: Odometer ECU langsung (PID 01A6) bila didukung mobil.
+        // Prioritas 2: Integrasi trapesium kecepatan roda/ECU (PID 010D) dari native/JS.
+        if (!obdState.demoActive) {
+            let obdDeltaKm = 0;
+            let obdDeltaSec = 0;
+            const hasNativeDist = data.obdSessionId !== undefined && isFinite(Number(data.obdSessionDistKm));
+            if (hasNativeDist) {
+                const natSess = data.obdSessionId;
+                const natDist = Math.max(0, Number(data.obdSessionDistKm));
+                const natSec = Math.max(0, Number(data.obdSessionDrivingSec) || 0);
+                if (obdLastSessionId !== natSess) {
+                    obdLastSessionId = natSess;
+                    obdLastAppliedDistKm = 0;
+                    obdLastAppliedDrivingSec = 0;
+                }
+                const rawDiffKm = natDist - obdLastAppliedDistKm;
+                if (rawDiffKm > 0 && rawDiffKm <= 150) obdDeltaKm = rawDiffKm;
+                const rawDiffSec = natSec - obdLastAppliedDrivingSec;
+                if (rawDiffSec > 0 && rawDiffSec <= 7200) obdDeltaSec = rawDiffSec;
+                obdLastAppliedDistKm = natDist;
+                obdLastAppliedDrivingSec = natSec;
+                const wStart = Number(data.obdWindowStartWall);
+                const wEnd = Number(data.obdWindowEndWall);
+                if (isFinite(wStart) && isFinite(wEnd) && wStart > 0 && wEnd >= wStart) {
+                    registerObdCoveredWindow(wStart, wEnd);
+                } else {
+                    registerObdCoveredWindow(obdLastLiveWall > 0 && (now - obdLastLiveWall) <= 6000 ? obdLastLiveWall : now, now);
+                }
+            } else {
+                if (obdLastLiveWall > 0) {
+                    const liveDtSec = (now - obdLastLiveWall) / 1000;
+                    if (liveDtSec > 0 && liveDtSec <= 5) {
+                        const avgSpd = (obdLastLiveSpeedKmh + speedKmh) * 0.5;
+                        if (avgSpd > 0) obdDeltaKm = (avgSpd / 3600) * liveDtSec;
+                        if (speedKmh >= 2 || obdLastLiveSpeedKmh >= 2) obdDeltaSec = liveDtSec;
+                        registerObdCoveredWindow(obdLastLiveWall, now);
+                    } else {
+                        registerObdCoveredWindow(now, now);
+                    }
+                } else {
+                    registerObdCoveredWindow(now, now);
+                }
+            }
+            obdLastLiveWall = now;
+            obdLastLiveSpeedKmh = speedKmh;
+
+            const ecuOdoVal = Number(data.ecuOdoKm);
+            if (data.ecuOdoKm !== undefined && data.ecuOdoKm !== null && isFinite(ecuOdoVal) && ecuOdoVal >= 1 && ecuOdoVal <= 5000000) {
+                const ecuKm = Math.round(ecuOdoVal * 10) / 10;
+                obdEcuOdoActive = true;
+                if (!odometerCalibrated || odometerKm <= 0) {
+                    odometerKm = ecuKm;
+                    odometerCalibrated = true;
+                    localStorage.setItem('gc_odo_calibrated_v1', '1');
+                    writeStorageThrottled('gc_odo_km_v6', odometerKm.toFixed(2), true);
+                    if (typeof saveNativeGpsCheckpoint === 'function') saveNativeGpsCheckpoint(true);
+                    if (typeof syncOdometerInput === 'function') syncOdometerInput();
+                } else if (ecuKm > odometerKm) {
+                    const ecuDiff = ecuKm - odometerKm;
+                    if (ecuDiff <= 25) {
+                        if (typeof deductServiceComponentsKm === 'function') deductServiceComponentsKm(ecuDiff, false);
+                        odometerKm = ecuKm;
+                        writeStorageThrottled('gc_odo_km_v6', odometerKm.toFixed(2));
+                        if (typeof syncOdometerInput === 'function') syncOdometerInput();
+                    } else if (obdLastEcuOdoKm === null) {
+                        // Koneksi pertama dengan selisih besar: samakan angka ECU tanpa menguras umur servis.
+                        odometerKm = ecuKm;
+                        writeStorageThrottled('gc_odo_km_v6', odometerKm.toFixed(2), true);
+                        if (typeof saveNativeGpsCheckpoint === 'function') saveNativeGpsCheckpoint(true);
+                        if (typeof syncOdometerInput === 'function') syncOdometerInput();
+                    }
+                }
+                obdLastEcuOdoKm = ecuKm;
+            } else {
+                obdEcuOdoActive = false;
+            }
+
+            if (obdDeltaKm > 0 || obdDeltaSec > 0) {
+                if (typeof recordVehicleDistance === 'function') {
+                    recordVehicleDistance(obdDeltaKm, obdDeltaSec, 'OBD', now, obdEcuOdoActive);
+                }
+                if (typeof upsertCurrentSessionToHistory === 'function') upsertCurrentSessionToHistory(false);
+                if (typeof saveNativeGpsCheckpoint === 'function') saveNativeGpsCheckpoint(false);
+                if (typeof queueAutoSyncPayload === 'function') queueAutoSyncPayload(false);
+            }
+            if (typeof updateOdometerSourceLabel === 'function') updateOdometerSourceLabel();
+        }
 
         if (!obdState.demoActive) {
             if (obdState.coolantC !== null && obdState.coolantC >= 103) {
@@ -8974,12 +9236,14 @@
         const portInput = document.getElementById('obd-wifi-port');
         const ccInput = document.getElementById('obd-engine-cc');
         const priceInput = document.getElementById('obd-custom-price');
+        const odoScaleInput = document.getElementById('obd-odo-scale-pct');
         const autoChk = document.getElementById('obd-autoconnect-chk');
         const soundChk = document.getElementById('obd-soundalert-chk');
         if (hostInput) hostInput.value = obdConfig.wifiHost;
         if (portInput) portInput.value = String(obdConfig.wifiPort);
         if (ccInput) ccInput.value = String(obdConfig.engineCc);
         if (priceInput) priceInput.value = String(obdConfig.fuelPrice);
+        if (odoScaleInput) odoScaleInput.value = String(isFinite(odoScalePct) ? odoScalePct : 0);
         if (autoChk) autoChk.checked = obdConfig.autoConnect !== false;
         if (soundChk) soundChk.checked = obdConfig.soundAlert !== false;
 
@@ -8998,6 +9262,7 @@
         const portInput = document.getElementById('obd-wifi-port');
         const ccInput = document.getElementById('obd-engine-cc');
         const priceInput = document.getElementById('obd-custom-price');
+        const odoScaleInput = document.getElementById('obd-odo-scale-pct');
         const autoChk = document.getElementById('obd-autoconnect-chk');
         const soundChk = document.getElementById('obd-soundalert-chk');
 
@@ -9005,6 +9270,13 @@
         if (portInput) obdConfig.wifiPort = Math.max(1, Math.min(65535, parseInt(portInput.value, 10) || 35000));
         if (ccInput) obdConfig.engineCc = Math.max(600, Math.min(8000, parseInt(ccInput.value, 10) || 1500));
         if (priceInput) obdConfig.fuelPrice = Math.max(1000, Math.min(50000, parseInt(priceInput.value, 10) || 12400));
+        if (odoScaleInput) {
+            const parsedScale = parseFloat(odoScaleInput.value);
+            odoScalePct = isFinite(parsedScale) ? Math.max(-10, Math.min(10, Math.round(parsedScale * 2) / 2)) : 0;
+            try { localStorage.setItem('gc_odo_scale_pct_v1', String(odoScalePct)); } catch (_e) {}
+            if (typeof saveNativeGpsCheckpoint === 'function') saveNativeGpsCheckpoint(true);
+            if (typeof updateOdometerSourceLabel === 'function') updateOdometerSourceLabel();
+        }
         if (autoChk) obdConfig.autoConnect = autoChk.checked === true;
         if (soundChk) obdConfig.soundAlert = soundChk.checked === true;
 
@@ -9298,6 +9570,7 @@
         initCenterSlideGestures();
         renderObdTelemetryCards();
         renderObdDtcStatusBar();
+        if (typeof updateOdometerSourceLabel === 'function') updateOdometerSourceLabel();
         setInterval(obdWatchdogTick, 1000);
 
         if (obdConfig.autoConnect && window.AndroidBridge) {

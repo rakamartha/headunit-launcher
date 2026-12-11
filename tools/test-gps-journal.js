@@ -140,3 +140,35 @@ virtualNow += 20000;
 page.run('drainNativeGpsJournal()');
 assert.equal(+page.elements.get('speed-value').innerText, 0, 'cached stale live fix must not show moving speed');
 console.log('GPS display OK: latest-first position/speed, no historical pan or partial totals, single route render, full distance, stale fix.');
+
+// Macet / lampu merah (>25s diam di tengah pergerakan): anchor TIDAK boleh hangus selama fix GPS masuk kontinyu.
+checkpoint = ''; queue = []; id = 0;
+virtualNow = tripStart + 900000;
+let creepLat = -6.2;
+let tMs = 0;
+// 0) Anchor awal di 0m
+queue.push({ id: ++id, wall: tripStart + tMs, elapsed: 100000 + tMs, lat: creepLat, lng: 106.8, accuracy: 20, speed: 0, hasSpeed: true, bearing: 0, boot: 1 });
+tMs += 1000;
+// 1) Maju 10 meter (belum tembus ambang 16m saat akurasi 20m)
+for (let i = 0; i < 5; i++) {
+    creepLat += 0.000018; // ~2m per detik
+    queue.push({ id: ++id, wall: tripStart + tMs, elapsed: 100000 + tMs, lat: creepLat, lng: 106.8, accuracy: 20, speed: 2, hasSpeed: true, bearing: 0, boot: 1 });
+    tMs += 1000;
+}
+// 2) Berhenti di lampu merah 25 detik (fix GPS tetap datang setiap detik -> bug lama dulu menghapus anchor di detik ke-15)
+for (let i = 0; i < 25; i++) {
+    queue.push({ id: ++id, wall: tripStart + tMs, elapsed: 100000 + tMs, lat: creepLat, lng: 106.8, accuracy: 20, speed: 0, hasSpeed: true, bearing: 0, boot: 1 });
+    tMs += 1000;
+}
+// 3) Maju lagi 10 meter setelah lampu hijau (total 20m dari anchor awal -> menembus ambang 16m)
+for (let i = 0; i < 5; i++) {
+    creepLat += 0.000018;
+    queue.push({ id: ++id, wall: tripStart + tMs, elapsed: 100000 + tMs, lat: creepLat, lng: 106.8, accuracy: 20, speed: 2, hasSpeed: true, bearing: 0, boot: 1 });
+    tMs += 1000;
+}
+page = createPage();
+page.run('drainNativeGpsJournal()');
+const creepStats = page.stats();
+assert(creepStats.km >= 0.0155 && creepStats.km <= 0.022, `stop-and-go traffic must preserve distance across 25s red light, got ${(creepStats.km * 1000).toFixed(1)}m`);
+assert(creepStats.odo >= 50000.0155, 'odometer preserved stop-and-go distance');
+console.log('GPS stop-and-go OK: continuous fixes across >20s red light do not drop creeping distance.');
